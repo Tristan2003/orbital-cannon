@@ -1,0 +1,3 @@
+# Studio 2.9.10 — world load compatibility hotfix
+
+Removes the optional recipe-book advancement introduced in 2.9.9 after a report of Minecraft's generic data-pack loading error. Retains the shaped Rift Key recipe in the same format as the original recipe and retains the 3D key, animation, destructive-only targeting and locked settings. The recipe can be crafted manually, but the Nether Star recipe-book auto-unlock is removed. No world migration or save edits are required by this change. The advancement is a suspected cause, not a confirmed diagnosis without the actual latest.log. If world loading still fails, inspect the full data-pack reload exception and its Caused by chain before making further changes. Do not use Safe Mode on a modded main world without a backup.

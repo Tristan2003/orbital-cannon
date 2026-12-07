@@ -36,10 +36,10 @@ assert len(zlib.decompress(compressed))==192*(16*4+1)
 recipe=load(root/'data/orbitalcannon/recipe/rift_key.json')
 assert recipe['result']=={'id':'orbitalcannon:orbital_remote','count':1}
 assert set(''.join(recipe['pattern']).replace(' ',''))==set(recipe['key'])
-assert load(root/'data/orbitalcannon/advancement/recipes/tools/rift_key.json')['rewards']['recipes']==['orbitalcannon:rift_key']
+assert not (root/'data/orbitalcannon/advancement/recipes/tools/rift_key.json').exists()
 m=Path('src/main/java/com/example/orbitalcannon')
 for p in ['OrbitalRemoteItem.java','OrbitalStrike.java']:
     text=(m/p).read_text()
     assert 'ECHO' not in text and 'boolean breach' not in text
 assert 'OrbitalStrike.start(server,lock.pos(),sp)' in (m/'OrbitalRemoteItem.java').read_text()
-print('PASS 24 unique 3D poses, animated texture, recipe, unlock and destructive-only targeting')
+print('PASS 24 unique 3D poses, animated texture, recipe and destructive-only targeting')
