@@ -25,10 +25,10 @@ import net.minecraft.world.phys.Vec3;
 /** Smaller, non-terrain-destructive celestial abilities. All gameplay runs on server. */
 final class CelestialArsenal {
     enum Kind {
-        JUDGEMENT(64,24,100,3), HALO(48,120,240,9);
-        final int range,duration,cooldown,radius;
-        Kind(int range,int duration,int cooldown,int radius){
-            this.range=range;this.duration=duration;this.cooldown=cooldown;this.radius=radius;
+        JUDGEMENT(64,24,3), HALO(48,120,9);
+        final int range,duration,radius;
+        Kind(int range,int duration,int radius){
+            this.range=range;this.duration=duration;this.radius=radius;
         }
     }
     static Item SPEAR,HALO;
@@ -56,7 +56,9 @@ final class CelestialArsenal {
         return e instanceof LivingEntity living&&e instanceof Enemy&&living.isAlive()&&!RiftArmor.fullSet(living);
     }
     static boolean cast(ServerLevel level,ServerPlayer player,Kind kind){
-        if(ACTIVE.size()>=MAX_CASTS||ACTIVE.stream().anyMatch(c->c.owner==player&&c.kind==kind)){
+        // No per-item or per-caster cooldown; overlapping casts are allowed.
+        // Keep the existing global workload cap to bound particle/entity scans.
+        if(ACTIVE.size()>=MAX_CASTS){
             Fx.sound(level,player.position(),OrbitalSounds.BEEP,.35f,.55f);return false;
         }
         var hit=player.pick(kind.range,1f,false);

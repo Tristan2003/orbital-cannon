@@ -77,8 +77,6 @@ public class OrbitalRemoteItem extends Item {
         }
         LOCKS.remove(id);
         feedback(sp,null,RiftTargetPayload.COMMITTED,now);
-        int cooldown=StrikeCooldown.readTicks(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir());
-        if(cooldown>0)player.getCooldowns().addCooldown(player.getItemInHand(hand),cooldown);
         return InteractionResult.SUCCESS;
     }
 }

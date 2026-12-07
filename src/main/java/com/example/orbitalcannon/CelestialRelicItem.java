@@ -8,14 +8,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 
-/** Relics have separate cooldowns and are never routed to OrbitalStrike. */
+/** Relics are reusable without item cooldowns and never routed to OrbitalStrike. */
 final class CelestialRelicItem extends Item {
     private final CelestialArsenal.Kind kind;
     CelestialRelicItem(Properties properties,CelestialArsenal.Kind kind){super(properties);this.kind=kind;}
     @Override public InteractionResult use(Level level,Player player,InteractionHand hand){
         if(!(level instanceof ServerLevel server)||!(player instanceof ServerPlayer sp))return InteractionResult.SUCCESS;
         if(!CelestialArsenal.cast(server,sp,kind))return InteractionResult.FAIL;
-        player.getCooldowns().addCooldown(player.getItemInHand(hand),kind.cooldown);
         return InteractionResult.SUCCESS;
     }
 }

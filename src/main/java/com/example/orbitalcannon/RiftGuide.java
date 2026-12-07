@@ -23,8 +23,8 @@ final class RiftGuide {
         "06 / STUDIO\n\nF8 opens the locked preset. No cooldown, but only one strike can run at a time. The aiming preview cannot fire.\n\nCamera shake can be disabled in the render configuration.",
         "07 / SURVIVAL\n\nThe key is reusable. Back up important worlds before firing. Do not aim at your home or other players unless you intend to destroy the area.\n\nThe world does not recover automatically.",
         "08 / RIFT ARMOUR\n\nCraft each piece from matching netherite armour, a Nether Star and crying obsidian in one row. Wear all four to resist the Rift. The suit extracts you from the cut if safe ground is available.",
-        "09 / JUDGEMENT\n\nAim at a hostile mob or block within 64 blocks. Right-click to call a light spear after a brief charge. It strikes nearby hostile mobs, without cutting terrain. 5s cooldown.",
-        "10 / SERAPH HALO\n\nAim at a block within 48 blocks. Right-click to create a 6s prison. It lifts hostile mobs and redirects hostile projectiles. 12s cooldown. No terrain damage."
+        "09 / JUDGEMENT\n\nAim at a hostile mob or block within 64 blocks. Right-click to call a light spear after a brief charge. It strikes nearby hostile mobs, without cutting terrain. No cooldown.",
+        "10 / SERAPH HALO\n\nAim at a block within 48 blocks. Right-click to create a 6s prison. It lifts hostile mobs and redirects hostile projectiles. No cooldown or terrain damage."
     };
     static void grant(ServerPlayer player){
         // addTag returns false when this persistent marker already exists.
