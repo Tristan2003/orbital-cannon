@@ -5,10 +5,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
-/** Client-only live parameters. Invalid edits are rejected as a whole. */
+/** Studio settings, including the local server's cooldown. Invalid edits are rejected as a whole. */
 record StudioPreset(double mainOrbRadius, double burialPercent, double secondaryOrbRadius,
-                    double maximumOrbitalSpeed, double rimBrightness, double blackoutDuration, double secondaryBurialPercent, double secondaryOrbDistance) {
-    static final StudioPreset DEFAULT = new StudioPreset(30,50,5,9,100,40,0,1);
+                    double maximumOrbitalSpeed, double rimBrightness, double blackoutDuration, double secondaryBurialPercent, double secondaryOrbDistance, double cooldownSeconds) {
+    static final StudioPreset DEFAULT = new StudioPreset(30,50,5,9,100,40,0,1,45);
     private static volatile StudioPreset current = DEFAULT;
     private static long nextPoll;
     private static String attempted;
@@ -23,6 +23,7 @@ record StudioPreset(double mainOrbRadius, double burialPercent, double secondary
         maximumOrbitalSpeed=9
         rimBrightness=100
         blackoutDuration=40
+        cooldownSeconds=45
         """;
     static StudioPreset parse(String text) throws IOException {
         Properties p=new Properties();
@@ -34,7 +35,8 @@ record StudioPreset(double mainOrbRadius, double burialPercent, double secondary
                 value(p,"rimBrightness",100,0,100),
                 value(p,"blackoutDuration",40,20,60),
                 value(p,"secondaryBurialPercent",0,0,90),
-                value(p,"secondaryOrbDistance",1,0,100));
+                value(p,"secondaryOrbDistance",1,0,100),
+                value(p,"cooldownSeconds",45,0,120));
     }
     private static double value(Properties p,String key,double fallback,double min,double max){
         double n=Double.parseDouble(p.getProperty(key,Double.toString(fallback)).trim());
@@ -68,7 +70,8 @@ record StudioPreset(double mainOrbRadius, double burialPercent, double secondary
                 +"secondaryOrbDistance="+secondaryOrbDistance+"\n"
                 +"maximumOrbitalSpeed="+maximumOrbitalSpeed+"\n"
                 +"rimBrightness="+rimBrightness+"\n"
-                +"blackoutDuration="+blackoutDuration+"\n";
+                +"blackoutDuration="+blackoutDuration+"\n"
+                +"cooldownSeconds="+cooldownSeconds+"\n";
     }
     /** Publish the snapshot only after a complete validated file is saved. */
     static void save(Path config,StudioPreset candidate)throws IOException{

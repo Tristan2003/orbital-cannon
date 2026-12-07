@@ -18,7 +18,6 @@ import net.minecraft.world.phys.HitResult;
 /** Two-step, server-authoritative targeting. Sneak to switch mode/cancel. */
 public class OrbitalRemoteItem extends Item {
     private static final double RANGE = 512.0;
-    private static final int COOLDOWN_TICKS = 20 * 45;
     private record Lock(ServerLevel level, BlockPos pos, long expires) {}
     private static final Map<UUID,Lock> LOCKS = new HashMap<>();
     private static final Map<UUID,Boolean> BREACH = new HashMap<>();
@@ -34,7 +33,7 @@ public class OrbitalRemoteItem extends Item {
         boolean breach=BREACH.getOrDefault(id,false);
         if(player.isShiftKeyDown()) {
             if(lock!=null) { LOCKS.remove(id);say(player,"[RIFT] Target released."); }
-            else { BREACH.put(id,!breach);say(player,"[RIFT] Mode: "+(!breach?"BREACH (terrain destruction; anchor optional)":"ECHO (visual only)")); }
+            else { BREACH.put(id,!breach);say(player,"[RIFT] Mode: "+(!breach?"BREACH (terrain destruction and lethal impact; keep 50 blocks clear)":"ECHO (visual only)")); }
             return InteractionResult.SUCCESS;
         }
         if(lock==null) {
@@ -49,7 +48,8 @@ public class OrbitalRemoteItem extends Item {
         if(sp.distanceToSqr(new net.minecraft.world.phys.Vec3(lock.pos().getX()+.5,lock.pos().getY()+.5,lock.pos().getZ()+.5))>RANGE*RANGE) {LOCKS.remove(id);say(player,"[RIFT] Target out of range.");return InteractionResult.FAIL;}
         if(!OrbitalStrike.start(server,lock.pos(),sp,breach)) {say(player,"[RIFT] Strike already active or target area is not loaded.");return InteractionResult.FAIL;}
         LOCKS.remove(id);
-        player.getCooldowns().addCooldown(player.getItemInHand(hand),COOLDOWN_TICKS);
+        int cooldown=StrikeCooldown.readTicks(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir());
+        if(cooldown>0)player.getCooldowns().addCooldown(player.getItemInHand(hand),cooldown);
         return InteractionResult.SUCCESS;
     }
 }

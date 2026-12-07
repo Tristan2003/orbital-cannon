@@ -6,5 +6,6 @@
   "rimBrightness": 100,
   "blackoutDuration": 40,
   "secondaryBurialPercent": 0,
-  "secondaryOrbDistance": 1
+  "secondaryOrbDistance": 1,
+  "cooldownSeconds": 45
 }

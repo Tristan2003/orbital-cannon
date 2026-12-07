@@ -73,6 +73,23 @@ public final class OrbitalStrike {
         }
         announce("RIFT | "+removed+" blocks removed; "+skippedColumns+" unavailable columns skipped");
     }
+    /** Run vanilla server commands at the strike centre, not the shooter's location.
+     * Vanilla selectors use a three-dimensional distance and the current dimension. */
+    private void impactCommand(String command){
+        var server=level.getServer();
+        var source=server.createCommandSourceStack().withLevel(level).withPosition(center).withSuppressedOutput();
+        server.getCommands().performPrefixedCommand(source,command);
+    }
+    private void affectEntities(){
+        if(!breach)return;
+        // Include players and the shooter; no immunity from armour or health.
+        // Apply the status effects after the kill, to surviving players in the outer zone.
+        impactCommand("kill @e[distance=..30]");
+        impactCommand("effect give @a[distance=..50] minecraft:darkness 5 0 true");
+        impactCommand("effect give @a[distance=..50] minecraft:nausea 8 0 true");
+        impactCommand("effect give @a[distance=..50] minecraft:slowness 10 1 true");
+        impactCommand("effect give @a[distance=..50] minecraft:weakness 15 0 true");
+    }
     private boolean tick(){
         int d=age-CHARGE_TICKS;
         if(age==0){
@@ -86,6 +103,7 @@ public final class OrbitalStrike {
         if(age==215)sound(OrbitalSounds.BEEP,9f,.55f);
         if(age==CHARGE_TICKS){
             sound(OrbitalSounds.BLAST,35f,.7f);Fx.sound(level,center,SoundEvents.WARDEN_SONIC_BOOM,18f,.6f);
+            affectEntities();
             excavateImmediately();
         }
         if(age%10==0){String phase=age<40?"SEALING":age<145?"OPENING THE RIFT":age<215?"EVENT HORIZON":age<CHARGE_TICKS?"SINGULARITY CROSSING":d<60?"COLLAPSE":"AFTERMATH";
