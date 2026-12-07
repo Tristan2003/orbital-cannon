@@ -11,8 +11,10 @@
   "subtitles.orbitalcannon.discharge_crack": "Singularity discharges",
   "subtitles.orbitalcannon.discharge_thunder": "Discharge reverberates",
   "subtitles.orbitalcannon.aftermath": "Residual gravity hums",
-  "item.orbitalcannon.rift_helmet": "Rift Helmet",
-  "item.orbitalcannon.rift_chestplate": "Rift Chestplate",
-  "item.orbitalcannon.rift_leggings": "Rift Leggings",
-  "item.orbitalcannon.rift_boots": "Rift Boots"
+  "item.orbitalcannon.rift_helmet": "Seraph Helmet",
+  "item.orbitalcannon.rift_chestplate": "Seraph Chestplate",
+  "item.orbitalcannon.rift_leggings": "Seraph Leggings",
+  "item.orbitalcannon.rift_boots": "Seraph Boots",
+  "item.orbitalcannon.judgement_spear": "Judgement Spear",
+  "item.orbitalcannon.seraph_halo": "Seraph Halo"
 }

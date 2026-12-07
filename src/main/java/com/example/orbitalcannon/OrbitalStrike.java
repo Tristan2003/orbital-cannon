@@ -124,11 +124,14 @@ public final class OrbitalStrike {
         var field=GravityField.frame(age,radiusTenths/10.);
         double reach=gravity.radius(),reachSquared=reach*reach;
         for(Entity entity:level.getAllEntities()){
-            if(!entity.isAlive()||entity.isSpectator()||entity.isPassenger()
-                ||entity instanceof LivingEntity living&&RiftArmor.fullSet(living))continue;
+            if(!entity.isAlive()||entity.isSpectator()||entity.isPassenger())continue;
             double dx=entity.getX()-center.x,dy=entity.getY()-center.y,dz=entity.getZ()-center.z;
             double distanceSquared=dx*dx+dy*dy+dz*dz;
             if(distanceSquared>=reachSquared)continue;
+            if(entity instanceof LivingEntity living&&RiftArmor.fullSet(living)){
+                if(age%20==0&&!hold)CelestialArsenal.shield(level,living);
+                continue;
+            }
             var v=entity.getDeltaMovement();
             // Retain the original 200-block time-dilation range independently
             // of the newly expanded 500-block physical gravity field.

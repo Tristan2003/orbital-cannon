@@ -25,6 +25,7 @@ public class OrbitalCannonMod implements ModInitializer {
     public void onInitialize() {
         OrbitalSounds.init();
         RiftArmor.register();
+        CelestialArsenal.register();
         PayloadTypeRegistry.clientboundPlay().register(OrbitalBeamPayload.TYPE, OrbitalBeamPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(RiftTargetPayload.TYPE,RiftTargetPayload.CODEC);
         ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->RiftGuide.grant(handler.player));
@@ -42,13 +43,15 @@ public class OrbitalCannonMod implements ModInitializer {
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(entries -> {
             entries.accept(RiftArmor.HELMET);entries.accept(RiftArmor.CHESTPLATE);
             entries.accept(RiftArmor.LEGGINGS);entries.accept(RiftArmor.BOOTS);
+            entries.accept(CelestialArsenal.SPEAR);entries.accept(CelestialArsenal.HALO);
         });
 
-        ServerTickEvents.END_SERVER_TICK.register(server -> OrbitalStrike.tickAll());
+        ServerTickEvents.END_SERVER_TICK.register(server -> {OrbitalStrike.tickAll();CelestialArsenal.tick(server);});
         // effect entities are saved with the world, so sweep them on start and stop
         ServerLifecycleEvents.SERVER_STARTED.register(Disp::killEverything);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             OrbitalStrike.clear();
+            CelestialArsenal.clear();
             Disp.killEverything(server);
         });
     }

@@ -39,6 +39,8 @@ jobs:
         run: python3 tests/validate_immersive_hud.py
       - name: Rift armour asset and immunity regression
         run: python3 tests/validate_rift_armor.py
+      - name: Celestial arsenal regression
+        run: python3 tests/validate_celestial_arsenal.py
       - name: Install headless OpenGL dependencies
         run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libgl1-mesa-dri libegl-mesa0
       - name: Main, secondary and collapse refraction shader regressions

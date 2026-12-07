@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AS",
+    " NA",
+    "B  "
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "S": "minecraft:nether_star",
+    "N": "minecraft:netherite_ingot",
+    "B": "minecraft:blaze_rod"
+  },
+  "result": {
+    "id": "orbitalcannon:judgement_spear",
+    "count": 1
+  }
+}
