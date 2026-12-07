@@ -9,11 +9,11 @@ import net.fabricmc.loader.api.FabricLoader;
 
 /** Client-only editor; no server packet is sent. */
 final class StudioScreen extends Screen {
-    private static final String[] LABELS={"Main orb radius","Burial depth","Secondary orb radius","Maximum orbital speed","Rim brightness","Cinematic duration"};
-    private static final String[] UNITS={" blocks","%"," blocks","x","%"," s"};
-    private static final int[] MIN={5,0,1,1,0,20}, MAX={65,90,8,15,100,60};
+    private static final String[] LABELS={"Main orb radius","Main orb burial","Secondary orb radius","Secondary orb burial","Maximum orbital speed","Rim brightness","Cinematic duration"};
+    private static final String[] UNITS={" blocks","%"," blocks","%","x","%"," s"};
+    private static final int[] MIN={5,0,1,0,1,0,20}, MAX={65,90,8,90,15,100,60};
     private final double[] draft;
-    private final SettingSlider[] sliders=new SettingSlider[6];
+    private final SettingSlider[] sliders=new SettingSlider[LABELS.length];
     private String status="Adjust values, then Apply & return.";
     private boolean error;
     private int left,top,panelWidth;
@@ -22,18 +22,18 @@ final class StudioScreen extends Screen {
         draft=values(StudioPreset.current());
     }
     private static double[] values(StudioPreset p){
-        return new double[]{p.mainOrbRadius(),p.burialPercent(),p.secondaryOrbRadius(),
+        return new double[]{p.mainOrbRadius(),p.burialPercent(),p.secondaryOrbRadius(),p.secondaryBurialPercent(),
                 p.maximumOrbitalSpeed(),p.rimBrightness(),p.blackoutDuration()};
     }
-    private StudioPreset preset(){return new StudioPreset(draft[0],draft[1],draft[2],draft[3],draft[4],draft[5]);}
+    private StudioPreset preset(){return new StudioPreset(draft[0],draft[1],draft[2],draft[4],draft[5],draft[6],draft[3]);}
     @Override protected void init(){
         panelWidth=Math.min(400,width-16);
         left=(width-panelWidth)/2;
-        int columns=height<220?2:1;
-        int rows=(6+columns-1)/columns;
+        int columns=height<244?2:1;
+        int rows=(LABELS.length+columns-1)/columns;
         int widgetWidth=(panelWidth-24-(columns-1)*8)/columns;
         top=Math.max(4,(height-60-rows*24)/2);
-        for(int i=0;i<6;i++){
+        for(int i=0;i<LABELS.length;i++){
             int x=left+12+(i%columns)*(widgetWidth+8);
             int y=top+25+(i/columns)*24;
             sliders[i]=addRenderableWidget(new SettingSlider(x,y,widgetWidth,i));
@@ -41,7 +41,7 @@ final class StudioScreen extends Screen {
         int buttonY=top+27+rows*24;
         int bw=(panelWidth-32)/3;
         addRenderableWidget(Button.builder(Component.literal("Reset"),b -> {
-            System.arraycopy(values(StudioPreset.DEFAULT),0,draft,0,6);
+            System.arraycopy(values(StudioPreset.DEFAULT),0,draft,0,draft.length);
             for(SettingSlider slider:sliders)slider.sync();
             status="Defaults restored. Apply to save.";error=false;
         }).bounds(left+8,buttonY,bw,20).build());

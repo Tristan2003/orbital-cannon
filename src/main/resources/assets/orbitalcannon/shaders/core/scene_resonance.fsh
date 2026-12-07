@@ -1,5 +1,5 @@
 #version 330
-// EVENT_HORIZON_STUDIO_ABI=2
+// EVENT_HORIZON_STUDIO_ABI=3
 #extension GL_ARB_separate_shader_objects : require
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
@@ -10,6 +10,7 @@ layout(location=6) flat in vec4 shape;
 layout(location=7) flat in vec3 target;
 layout(location=8) flat in vec2 lensAnchor;
 layout(location=9) flat in vec4 studio;
+layout(location=10) flat in float secondaryBurial;
 layout(location=0) out vec4 fragColor;
 const vec3 COLD=vec3(.87,.94,.96);
 const vec3 WHITE=vec3(.96,.99,1.);
@@ -29,6 +30,18 @@ float sphereEntry(vec3 ray,vec3 center,float r){
     if(disc<0.||b<=0.)return 1e20;
     float root=sqrt(max(0.,disc));float near=b-root,far=b+root;
     return near>0.?near:(far>0.?far:1e20);
+}
+// Intersect the exposed part of the secondary sphere only. The cut plane
+// is the strike surface; actual world geometry is still tested by SceneDepth.
+float exposedSphereEntry(vec3 ray,vec3 center,float r,float groundY){
+    float b=dot(ray,center),disc=b*b-dot(center,center)+r*r;
+    if(disc<0.)return 1e20;
+    float root=sqrt(max(0.,disc));
+    float lo=max(0.,b-root),hi=b+root;
+    if(abs(ray.y)<1e-7){if(groundY>0.)return 1e20;}
+    else if(ray.y>0.)lo=max(lo,groundY/ray.y);
+    else hi=min(hi,groundY/ray.y);
+    return hi>=lo&&hi>0.?max(lo,1e-5):1e20;
 }
 // Analytic finite vertical cylinder, clipped against the visible scene depth.
 // The interval includes the flat end caps; parallel rays use the slab alone.
@@ -186,17 +199,16 @@ void main(){
             float phase=fi*1.04719755;
             float theta=phase+spin;
             float radial=mix(radius+max(5.,preset.y)+1.,0.,collapse);
-            // Keep smaller fragments above ground instead of lowering them with their radius.
-            float altitude=max(5.,preset.y) + .15*sin(theta*1.8+phase);
-            altitude*=1.-collapse*.70;
+            float r=max(.1,preset.y*(1.-.25*collapse));
+            // Percentage of diameter beneath the target plane; 50% means centre on plane.
+            float altitude=r*(1.-2.*secondaryBurial);
             vec3 center=target+vec3(cos(theta)*radial,altitude,sin(theta)*radial);
             float visibility=orbitIn*vanish;
             if(visibility<.002)continue;
-            float r=max(.1,preset.y*(1.-.25*collapse));
             float along=dot(ray,center);
             if(along<=0.)continue;
             float miss=length(center-ray*along)/r;
-            float entry=sphereEntry(ray,center,r);
+            float entry=exposedSphereEntry(ray,center,r,target.y);
             if(entry<best){
                 best=entry;fragmentColor=vec3(0.);fragmentMix=1.;opaqueCore=true;
             }
@@ -207,7 +219,7 @@ void main(){
             }
             // short light shafts spawning each orb from the ground during the early orbit stage
             float beamPhase=visibility*(1.-eased((p-.68)/.12));
-            if(beamPhase>.002){
+            if(beamPhase>.002 && altitude>.001){
                 float shaft=columnPath(ray,vec3(center.x,0.,center.z),.50,target.y,target.y+altitude,sceneDistance);
                 fragmentGlow+=WHITE*(1.-exp(-shaft*.35))*beamPhase*.28;
             }
