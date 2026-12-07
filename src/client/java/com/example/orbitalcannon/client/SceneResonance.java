@@ -42,28 +42,65 @@ final class SceneResonance implements AutoCloseable {
     private GpuSampler nearest;
     private StagedVertexBuffer buffer;
     private boolean failed, reported;
+    private long nextShaderPoll, revision;
+    private String attemptedVertex, attemptedFragment;
+    private GpuFormat attemptedFormat;
+    private static final java.nio.file.Path OVERRIDES=net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("event-horizon-studio");
 
+
+    /** Called only outside a render pass. Compile a replacement before retiring the old pipeline. */
     private boolean compile(GpuFormat targetFormat) throws IOException {
-        if(compiled!=null && !compiled.isClosed())return format==targetFormat;
+        long now=System.nanoTime();
+        boolean usable=compiled!=null&&!compiled.isClosed()&&format==targetFormat;
+        if(usable&&now<nextShaderPoll)return true;
+        nextShaderPoll=now+1_000_000_000L;
+        String vertex,fragment;
+        try {
+            vertex=Source.read("scene_resonance.vsh",true);
+            fragment=Source.read("scene_resonance.fsh",true);
+        } catch(IOException e){
+            if(usable){LOG.warn("Studio shader read failed; keeping previous pipeline: {}",e.getMessage());return true;}
+            vertex=Source.read("scene_resonance.vsh",false);
+            fragment=Source.read("scene_resonance.fsh",false);
+        }
+        if(usable&&attemptedFormat==targetFormat&&vertex.equals(attemptedVertex)&&fragment.equals(attemptedFragment))return true;
+        attemptedVertex=vertex;attemptedFragment=fragment;attemptedFormat=targetFormat;
+        try {
+            replacePipeline(targetFormat,vertex,fragment);
+            LOG.info("Studio scene shader compiled (revision {})",revision);
+        } catch(RuntimeException error){
+            LOG.warn("Studio shader rejected; retaining last working shader",error);
+            if(!usable){
+                // A broken override on first launch must not disable the built-in effect.
+                replacePipeline(targetFormat,Source.read("scene_resonance.vsh",false),Source.read("scene_resonance.fsh",false));
+                LOG.info("Studio loaded bundled shader as fallback");
+            }
+        }
+        return compiled!=null&&!compiled.isClosed()&&format==targetFormat;
+    }
+    private void replacePipeline(GpuFormat targetFormat,String vertex,String fragment){
+        long id=++revision;
+        Identifier shader=Identifier.fromNamespaceAndPath("orbitalcannon","core/scene_resonance_studio_"+id);
         var bindings=BindGroupLayout.builder()
                 .withUniform("SceneColor",UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("SceneDepth",UniformType.COMBINED_IMAGE_SAMPLER).build();
-        definition=RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
-                .withLocation(Identifier.fromNamespaceAndPath("orbitalcannon","pipeline/scene_resonance_optional"))
-                .withVertexShader(SHADER).withFragmentShader(SHADER)
+        var candidate=RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
+                .withLocation(Identifier.fromNamespaceAndPath("orbitalcannon","pipeline/scene_resonance_studio_"+id))
+                .withVertexShader(shader).withFragmentShader(shader)
                 .withBindGroupLayout(bindings)
                 .withPrimitiveTopology(PrimitiveTopology.QUADS).withCull(false)
                 .withColorTargetState(new ColorTargetState(Optional.of(new BlendFunction(BlendFactor.SRC_ALPHA,BlendFactor.ONE_MINUS_SRC_ALPHA,BlendFactor.ZERO,BlendFactor.ONE)),targetFormat,ColorTargetState.WRITE_ALL))
                 .withDepthStencilState(Optional.empty()).build();
-        try(ShaderSource source=new Source()){
-            var pending=RenderSystem.getDevice().compilePipeline(definition,source,Runnable::run).join();
+        CompiledRenderPipeline replacement;
+        try(ShaderSource source=new Source(shader,vertex,fragment)){
+            var pending=RenderSystem.getDevice().compilePipeline(candidate,source,Runnable::run).join();
             if(pending==null||pending==CompiledRenderPipeline.Pending.NULL)throw new IllegalStateException("No pending scene pipeline");
-            compiled=pending.finishCompile();
-            if(compiled==null||compiled.isClosed())throw new IllegalStateException("No usable scene pipeline");
+            replacement=pending.finishCompile();
+            if(replacement==null||replacement.isClosed())throw new IllegalStateException("No usable scene pipeline");
         }
-        format=targetFormat;
-        LOG.info("Optional depth-aware scene shader compiled");
-        return true;
+        var old=compiled;
+        definition=candidate;compiled=replacement;format=targetFormat;
+        if(old!=null&&!old.isClosed())old.close();
     }
     private void resize(int w,int h,GpuFormat f){
         if(sceneCopy!=null&&!sceneCopy.isClosed()&&sceneCopy.getWidth(0)==w&&sceneCopy.getHeight(0)==h&&sceneCopy.getFormat()==f)return;
@@ -153,9 +190,12 @@ final class SceneResonance implements AutoCloseable {
             if(info==null||info.indexCount()==0)return false;
             var indices=info.indexBuffer();if(indices==null)return false;
             // Same std140 transform layout as vanilla. Metadata is packed in the otherwise unused TextureMat.
+            StudioPreset preset=StudioPreset.current();
             Matrix4f data=new Matrix4f().zero()
                     .m00((float)f.age()).m01((float)f.charge()).m02((float)f.height()).m03((float)opacity)
                     .m10((float)RealisticRift.opening(f)).m11((float)RealisticRift.radius(f)).m12((float)excavationDepth).m13(1f)
+                    .m20((float)(preset.burialPercent()/100)).m21((float)preset.secondaryOrbRadius())
+                    .m22((float)preset.maximumOrbitalSpeed()).m23((float)(preset.rimBrightness()/100))
                     .m30((float)x).m31((float)y).m32((float)z).m33(1);
             var transforms=RenderSystem.getDynamicUniforms().writeTransform(view,WHITE,ZERO,data);
             var descriptor=RenderPassDescriptor.builder(()->"Event Horizon depth-aware scene resonance").withColorAttachment(color).build();
@@ -187,19 +227,25 @@ final class SceneResonance implements AutoCloseable {
         depthReady=false;earlyColorReady=false;depthLogged=false;depthWarning=false;colorWarning=false;
         if(nearest!=null){nearest.close();nearest=null;}
         if(compiled!=null){if(!compiled.isClosed())compiled.close();compiled=null;}
-        failed=false;reported=false;
+        failed=false;reported=false;nextShaderPoll=0;attemptedVertex=null;attemptedFragment=null;attemptedFormat=null;
     }
     private static final class Source implements ShaderSource {
-        private final String vertex=read("scene_resonance.vsh"),fragment=read("scene_resonance.fsh");
-        Source() throws IOException{}
-        private static String read(String name)throws IOException{
+        private final Identifier shader;
+        private final String vertex,fragment;
+        Source(Identifier shader,String vertex,String fragment){this.shader=shader;this.vertex=vertex;this.fragment=fragment;}
+        private static String read(String name,boolean override)throws IOException{
+            var path=OVERRIDES.resolve(name);
+            if(override&&java.nio.file.Files.exists(path)){
+                if(java.nio.file.Files.size(path)>262144)throw new IOException("Shader override too large: "+name);
+                return java.nio.file.Files.readString(path,StandardCharsets.UTF_8);
+            }
             try(InputStream in=SceneResonance.class.getResourceAsStream("/assets/orbitalcannon/shaders/core/"+name)){
                 if(in==null)throw new IOException("Missing shader "+name);
                 return new String(in.readAllBytes(),StandardCharsets.UTF_8);
             }
         }
         @Override public String getShader(Identifier id,ShaderType type){
-            if(!SHADER.equals(id))throw new IllegalArgumentException("Unexpected shader "+id);
+            if(!shader.equals(id))throw new IllegalArgumentException("Unexpected shader "+id);
             return switch(type){case VERTEX -> vertex;case FRAGMENT -> fragment;};
         }
         @Override public CachedIncludeSource getInclude(Identifier id){return CachedIncludeSource.createError("Self-contained shader: "+id);}

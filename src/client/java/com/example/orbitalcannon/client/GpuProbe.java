@@ -105,6 +105,7 @@ public final class GpuProbe {
         extractions++;
         eclipseView=null;
         long now = System.nanoTime();
+        StudioPreset.poll(FabricLoader.getInstance().getConfigDir(),now,LOG::info);
         if (lastWorld != ctx.level()) {
             STRIKES.removeIf(s -> s.world()!=ctx.level());
             lastWorld = ctx.level();
@@ -125,7 +126,7 @@ public final class GpuProbe {
             }
         }
         if (next.isEmpty()) previewStart = 0;
-        STRIKES.removeIf(s -> s.world()!=ctx.level() || (now-s.started())/50_000_000.0 >= s.packet().chargeTicks()+CinematicBlackout.RETIRE_AFTER_IMPACT_TICKS);
+        STRIKES.removeIf(s -> s.world()!=ctx.level() || (now-s.started())/50_000_000.0 >= s.packet().chargeTicks()+CinematicBlackout.retireAfterImpact(s.packet().chargeTicks()));
         for (Strike strike:STRIKES) {
             var p = strike.packet();
             double age = (now-strike.started())/50_000_000.0;

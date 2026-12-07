@@ -13,7 +13,7 @@ final class RealisticRift {
     private static final C DIM = new C(.58f,.80f,.90f);
 
     static double opening(RiftVisuals.Frame f){return smooth((f.age()/f.charge()-1./6)/.44)*(1-smooth((f.age()-f.charge()+2)/4));}
-    static double radius(RiftVisuals.Frame f){return f.unit()*(3.0+27.0*opening(f));}
+    static double radius(RiftVisuals.Frame f){return f.unit()*(3.0+(StudioPreset.current().mainOrbRadius()-3.0)*opening(f));}
 
     /** Camera-facing proxy for the optional analytic ray shader. Camera is origin. */
     static boolean proxy(RiftVisuals.Sink v,RiftVisuals.Frame f,double x,double y,double z){
@@ -61,19 +61,21 @@ final class RealisticRift {
             for(int i=0;i<6;i++){
                 double phase=i*TAU/6;
                 double elapsed=Math.max(0,p-.52), span=.46;
+                StudioPreset preset=StudioPreset.current();
+                double speedLimit=preset.maximumOrbitalSpeed();
                 double q=Math.min(elapsed,span);
-                double speed=.035*c*(q+8*q*q*q/(3*span*span)+9*Math.max(0,elapsed-span));
+                double speed=.035*c*(q+(speedLimit-1)*q*q*q/(3*span*span)+speedLimit*Math.max(0,elapsed-span));
                 double theta=phase+speed;
-                double radial=mix(36*u,0,collapse);
-                double altitude=y+u*(5 + .15*Math.sin(theta*1.8+phase))*(1-collapse*.7);
+                double radial=mix((preset.mainOrbRadius()+preset.secondaryOrbRadius()+1)*u,0,collapse);
+                double altitude=y+u*(preset.secondaryOrbRadius() + .15*Math.sin(theta*1.8+phase))*(1-collapse*.7);
                 double visibility=orbitIn*vanish;
                 if(visibility<.002)continue;
-                double sr=u*5*(1-.25*collapse);
+                double sr=u*preset.secondaryOrbRadius()*(1-.25*collapse);
                 double ox=x+radial*Math.cos(theta), oz=z+radial*Math.sin(theta);
                 // short white spawn beams rising from the ground into each orb
                 double beamA=visibility*(1-smooth((p-.68)/.12))*.55;
                 if(beamA>.001) streak(v,ox,y,oz,ox,altitude,oz,u*.18,WHITE,beamA);
-                fragmentRim(v,ox,altitude,oz,sr,n,visibility);
+                fragmentRim(v,ox,altitude,oz,sr,n,visibility*preset.rimBrightness()/100);
             }
         }
         // Upward strike geometry removed from fallback path; the detonation is now conveyed

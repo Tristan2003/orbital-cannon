@@ -8,6 +8,7 @@ layout(location=5) flat in vec4 timing;
 layout(location=6) flat in vec4 shape;
 layout(location=7) flat in vec3 target;
 layout(location=8) flat in vec2 lensAnchor;
+layout(location=9) flat in vec4 studio;
 layout(location=0) out vec4 fragColor;
 const vec3 COLD=vec3(.87,.94,.96);
 const vec3 WHITE=vec3(.96,.99,1.);
@@ -56,6 +57,8 @@ void main(){
     float age=timing.x,charge=max(1.,timing.y),height=timing.z,fade=sat(timing.w);
     float p=sat(age/charge),after=age-charge;
     float strike=discharge(after);
+    // Old test harnesses / zero-filled metadata use the established V2.5.6 defaults.
+    vec4 preset=studio.z>=1.?studio:vec4(.5,5.,9.,1.);
     // Minecraft 26.3 uses reverse depth: clear value 0, near 1.
     vec3 ray=normalize(unproject(uv,1.));
     bool surface=depth>0.0000001;
@@ -139,7 +142,7 @@ void main(){
     // Ground-level centre: only the exposed hemisphere may be drawn.
     // Test the actual ray intersection, not the front of a bounding box.
     float opening=shape.x*(1.-eased((after+2.)/4.)),radius=max(.01,shape.y);
-    vec3 mainCenter=target;
+    vec3 mainCenter=target+vec3(0.,radius*(1.-2.*preset.x),0.);
     float mainEntry=1e20;
     bool opaqueCore=false;
     if(opening>.002){
@@ -158,7 +161,7 @@ void main(){
             if(miss>=1. && along<sceneDistance && ray.y*along>=target.y){
                 float rim=bump(miss-1.004,.009+a*.65);
                 float halo=exp(-max(0.,miss-1.)*18.);
-                scene+=WHITE*rim + COLD*halo*.012;
+                scene+=(WHITE*rim + COLD*halo*.012)*preset.w;
             }
         }
     }
@@ -176,18 +179,18 @@ void main(){
         float vanish=1.-eased((after+.02)/.30);
         float elapsed=max(0.,p-.52), span=.46;
         float q=min(elapsed,span);
-        float spin=.035*charge*(q+8.*q*q*q/(3.*span*span)+9.*max(0.,elapsed-span));
+        float spin=.035*charge*(q+(preset.z-1.)*q*q*q/(3.*span*span)+preset.z*max(0.,elapsed-span));
         for(int i=0;i<6;i++){
             float fi=float(i);
             float phase=fi*1.04719755;
             float theta=phase+spin;
-            float radial=mix(36.,0.,collapse);
-            float altitude=5. + .15*sin(theta*1.8+phase);
+            float radial=mix(max(radius,shape.y)+preset.y+1.,0.,collapse);
+            float altitude=preset.y + .15*sin(theta*1.8+phase);
             altitude*=1.-collapse*.70;
             vec3 center=target+vec3(cos(theta)*radial,altitude,sin(theta)*radial);
             float visibility=orbitIn*vanish;
             if(visibility<.002)continue;
-            float r=max(.1,5.*(1.-.25*collapse));
+            float r=max(.1,preset.y*(1.-.25*collapse));
             float along=dot(ray,center);
             if(along<=0.)continue;
             float miss=length(center-ray*along)/r;
@@ -198,7 +201,7 @@ void main(){
             if(miss>=1. && along<nearest && ray.y*along>=target.y){
                 float rim=bump(miss-1.012,.028);
                 float fringe=exp(-max(0.,miss-1.)*10.)*smoothstep(.99,1.02,miss);
-                fragmentGlow+=visibility*(WHITE*rim+COLD*fringe*.025);
+                fragmentGlow+=visibility*(WHITE*rim+COLD*fringe*.025)*preset.w;
             }
             // short light shafts spawning each orb from the ground during the early orbit stage
             float beamPhase=visibility*(1.-eased((p-.68)/.12));
