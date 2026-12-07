@@ -110,15 +110,24 @@ public final class OrbitalStrike {
         impactCommand("effect give "+players+" minecraft:weakness 15 0 true");
     }
     private void attractEntities(){
-        if(!breach||gravity.strength()<=0||age<40||age>=StrikeTimeline.FORMATION)return;
-        // Loaded entities only, no chunk tickets, no block edits or teleporting.
+        if(!breach||gravity.strength()<=0||age<40||age>=StrikeTimeline.IMPACT)return;
+        // One loaded-entity scan for both localized effects. No skipped
+        // entity ticks, chunk tickets, teleporting, or persistent modifiers.
         for(Entity entity:level.getAllEntities()){
             if(!entity.isAlive()||entity.isSpectator()||entity.isPassenger())continue;
+            double dx=entity.getX()-center.x,dy=entity.getY()-center.y,dz=entity.getZ()-center.z;
+            double distanceSquared=dx*dx+dy*dy+dz*dz;
+            if(distanceSquared>=gravity.radius()*gravity.radius())continue;
             var v=entity.getDeltaMovement();
-            var a=GravityField.force(gravity,age,entity.getX()-center.x,entity.getY()-center.y,
-                    entity.getZ()-center.z,v.x,v.y,v.z,radiusTenths/10.);
-            if(a==GravityField.ZERO)continue;
-            entity.push(a.x(),a.y(),a.z());
+            // Slow ordinary motion first, then add the existing gravity
+            // steering. This keeps the singularity's pull active during
+            // convergence, while movement becomes nearly still in the hold.
+            double rate=TimeDilation.rate(age,Math.sqrt(distanceSquared),gravity.radius());
+            double vx=v.x*rate,vy=v.y*rate,vz=v.z*rate;
+            var a=GravityField.force(gravity,age,dx,dy,dz,vx,vy,vz,radiusTenths/10.);
+            double ax=vx-v.x+a.x(),ay=vy-v.y+a.y(),az=vz-v.z+a.z();
+            if(Math.abs(ax)+Math.abs(ay)+Math.abs(az)<1e-7)continue;
+            entity.push(ax,ay,az);
             // Player motion is locally simulated; explicitly synchronize the
             // authoritative pull rather than relying on ordinary mob tracking.
             if(entity instanceof ServerPlayer player)

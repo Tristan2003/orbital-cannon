@@ -25,6 +25,10 @@ jobs:
           mkdir -p build/gravity-test
           javac -d build/gravity-test src/main/java/com/example/orbitalcannon/StrikeTimeline.java src/main/java/com/example/orbitalcannon/GravityField.java src/main/java/com/example/orbitalcannon/LockedPreset.java tests/GravityFieldSmokeTest.java
           java -cp build/gravity-test com.example.orbitalcannon.GravityFieldSmokeTest
+      - name: Gravitational time dilation regression
+        run: |
+          javac -cp build/gravity-test -d build/gravity-test src/main/java/com/example/orbitalcannon/TimeDilation.java tests/TimeDilationSmokeTest.java
+          java -cp build/gravity-test com.example.orbitalcannon.TimeDilationSmokeTest
       - name: Locked preset regression
         run: |
           javac -cp build/gravity-test -d build/gravity-test src/main/java/com/example/orbitalcannon/StrikeRadius.java src/main/java/com/example/orbitalcannon/StrikeCooldown.java src/main/java/com/example/orbitalcannon/BedrockDestruction.java tests/LockedPresetSmokeTest.java
