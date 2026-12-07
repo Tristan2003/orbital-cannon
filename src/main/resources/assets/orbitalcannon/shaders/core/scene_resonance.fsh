@@ -1,5 +1,5 @@
 #version 330
-// EVENT_HORIZON_STUDIO_ABI=19
+// EVENT_HORIZON_STUDIO_ABI=20
 #extension GL_ARB_separate_shader_objects : require
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
@@ -291,6 +291,97 @@ float singularityArcs(vec3 ray,float age,float charge,float p,float radius,
         total+=light*intensity;
     }
     return min(1.3,total);
+}
+// Finite annular slab, not a screen billboard or a painted ground ring.
+// Return the horizontal-cylinder intersection; then clip the slab to Y,
+// the camera, and the original nearest opaque geometry.
+vec2 diskCylinder(vec3 ray,vec3 center,float radius){
+    vec2 d=ray.xz,o=-center.xz;
+    float a=dot(d,d),b=dot(o,d),c=dot(o,o)-radius*radius;
+    if(a<1e-8)return c<=0.?vec2(-1e20,1e20):vec2(1.,-1.);
+    float disc=b*b-a*c;
+    if(disc<0.)return vec2(1.,-1.);
+    float root=sqrt(max(0.,disc));
+    return vec2((-b-root)/a,(-b+root)/a);
+}
+float diskDensity(vec3 q,float inner,float outer,float age,float unstable){
+    float radius=length(q.xz);
+    float u=sat((radius-inner)/max(.001,outer-inner));
+    float edge=smoothstep(inner,inner+(outer-inner)*.045,radius)
+              *(1.-smoothstep(outer-(outer-inner)*.18,outer,radius));
+    float theta=atan(q.z,q.x+.00001);
+    // Differential rotation, with inner channels moving fastest.
+    float spin=age*.10*pow(max(radius/inner,1.),-1.5)*(1.+.85*unstable);
+    float angle=theta-spin;
+    float spiral=angle*5.+u*18.+2.*sin(angle*2.-u*9.);
+    float filament=pow(.5+.5*sin(spiral),7.);
+    float fine=pow(.5+.5*sin(angle*13.+u*51.+sin(angle*4.)*2.),10.);
+    float streak=.32+.68*pow(.5+.5*sin(angle*3.+u*14.),3.);
+    float hot=exp(-u*6.);
+    // White inner rim and sheared, inward-wound streams; no source RGB.
+    return edge*(.045+.42*hot+.56*filament*streak+.24*fine)*(.95+.25*unstable);
+}
+float diskIntegrate(vec3 ray,vec3 center,vec2 span,float inner,float outer,float thickness,float age,float unstable){
+    float distance=span.y-span.x;
+    if(distance<=.0001)return 0.;
+    float density=0.;
+    for(int i=0;i<4;i++){
+        float t=mix(span.x,span.y,(float(i)+.5)/4.);
+        vec3 q=ray*t-center;
+        density+=diskDensity(q,inner,outer,age,unstable);
+    }
+    return density*.25*min(2.2,distance/max(thickness*2.,.01));
+}
+float accretionDisk(vec3 ray,vec3 orb,float radius,float age,float p,float limit,float opening){
+    float birth=eased((p-.24)/.19)*opening;
+    float unstable=eased((p-.60)/.34);
+    float collapse=eased((p-.86)/.125);
+    float life=birth*(1.-eased((p-.935)/.06));
+    if(life<.001||radius<.1)return 0.;
+    float inner=radius*1.035;
+    float outer=mix(radius*2.45,inner+radius*.10,collapse);
+    float halfHeight=radius*mix(.075,.025,collapse);
+    // The main orb is half-buried in the fixed preset. Lift the disk just
+    // above the ground instead of drawing an invisible equatorial plane.
+    vec3 center=orb;
+    center.y=max(target.y+halfHeight+.12,orb.y+radius*.22);
+    vec2 span=diskCylinder(ray,center,outer);
+    span=vec2(max(0.,span.x),min(limit,span.y));
+    if(abs(ray.y)<1e-7){
+        if(abs(center.y)>halfHeight)span=vec2(1.,-1.);
+    }else{
+        float t0=(center.y-halfHeight)/ray.y,t1=(center.y+halfHeight)/ray.y;
+        span=vec2(max(span.x,min(t0,t1)),min(span.y,max(t0,t1)));
+    }
+    float direct=0.;
+    if(span.y>span.x){
+        vec2 hole=diskCylinder(ray,center,inner);
+        if(hole.y>hole.x && hole.y>span.x && hole.x<span.y){
+            direct+=diskIntegrate(ray,center,vec2(span.x,min(span.y,hole.x)),inner,outer,halfHeight,age,unstable);
+            direct+=diskIntegrate(ray,center,vec2(max(span.x,hole.y),span.y),inner,outer,halfHeight,age,unstable);
+        }else direct=diskIntegrate(ray,center,span,inner,outer,halfHeight,age,unstable);
+    }
+    // Approximate a secondary image of the far-side disk by bending a ray
+    // near the silhouette toward the mass. Never draw inside the opaque core
+    // or sample the actual scene texture. Both path lengths respect depth.
+    float lensed=0.;
+    float along=dot(ray,orb);
+    vec3 offset=orb-ray*along;
+    float miss=length(offset)/radius;
+    if(along>0. && along<limit && miss>1.025 && miss<1.65 && length(orb)>radius*1.1){
+        float profile=smoothstep(1.025,1.12,miss)*(1.-smoothstep(1.28,1.65,miss));
+        vec3 bent=normalize(ray+normalize(offset)*(.22*profile));
+        vec3 origin=ray*along;
+        if(abs(bent.y)>1e-6){
+            float t=(center.y-origin.y)/bent.y;
+            if(t>0. && along+t<limit){
+                vec3 q=origin+bent*t-center;
+                if(length(q.xz)>inner && length(q.xz)<outer)
+                    lensed=diskDensity(q,inner,outer,age,unstable)*profile*.85;
+            }
+        }
+    }
+    return life*min(1.35,direct+lensed);
 }
 void main(){
     vec3 baseColor=texture(SceneColor,uv).rgb;
@@ -629,6 +720,13 @@ void main(){
             scene=mix(scene,vec3(1.),core*spawnIntensity);
             scene+=WHITE*(1.-exp(-halo*.2))*.14*spawnIntensity*(1.-core);
         }
+    }
+    // Disk is layered in front of visible opaque geometry only. The back
+    // half is hidden by the main orb and foreground terrain. The bent far
+    // image is restricted to rays outside the core silhouette.
+    if(mod(floor(lensAnchor.w*16.+.01),2.)>.5 && after<0. && opening>.002){
+        float disk=accretionDisk(ray,mainCenter,radius,age,p,foregroundLimit,opening);
+        scene+=WHITE*disk;
     }
     // Electrical energy is occluded by the closest opaque sphere or terrain.
     // Draw before debris so foreground fragments retain their silhouettes.
