@@ -1,0 +1,5 @@
+# Studio 2.8.1 — stronger optical distortion
+
+Main orb lensing now uses a 1.85 projected-radius displacement coefficient instead of .72 (2.57x before the profile/envelope/cap). The UV displacement cap increases from .18 to .32 aspect-corrected UV units. Formation starts earlier, the radial falloff is broader, and the warped background can reveal up to 98% locally. A modest tone curve lifts background detail against the blackout without revealing the entire world. The optical sample is composited separately from the terrain illumination, preserving original terrain coordinates and depth checks. Foreground destination/source rejection and solid black orb rendering are retained. No secondary-orb lensing yet.
+
+F8 slider ranges and saved values are unchanged. Try strength 100% and radius 3.5x first. ABI 9 ignores old shader overrides. V2.8.0 Java build passed, but shader CI could not start because libEGL.so.1 was missing. CI now installs the Mesa EGL/GL packages before executing the optical regression tests. Actual shader results and Minecraft appearance still require verification.

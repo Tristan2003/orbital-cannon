@@ -111,13 +111,16 @@ def test_main_lensing():
     # change hue, not merely get brighter. Find a red/cyan reversal.
     # The input sky stripe colour is determined by x//4.
     shifted=0
+    visible=0
     for y in range(72,110):
         for x in range(128):
             r,g,b=pixel(on,x,y)
+            if max(r,g,b)>40: visible+=1
             if max(r,g,b)>8 and abs(r-b)>3:
                 expected_red=(x//4)%2==0
                 if (r>b)!=expected_red: shifted+=1
     assert shifted>0,'lensing did not bend patterned background'
+    assert visible>30,'strong lens is too dim on patterned background'
     setup(wall=True,pattern=True)
     off=render(**args,lens_strength=0)
     on=render(**args,lens_strength=1,lens_radius=4)

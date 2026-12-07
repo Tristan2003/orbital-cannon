@@ -1,5 +1,5 @@
 #version 330
-// EVENT_HORIZON_STUDIO_ABI=8
+// EVENT_HORIZON_STUDIO_ABI=9
 #extension GL_ARB_separate_shader_objects : require
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
@@ -120,8 +120,9 @@ void main(){
     // Destination AND source must lie behind the lens plane (or be sky).
     // Keep the original ray and sceneDistance for opaque geometry depth testing.
     float lensReveal=0.;
-    float lensLife=eased((p-.17)/.30)*(1.-eased((after+1.)/24.));
-    float lensPower=optical.x*lensLife*(.72+.28*eased((p-.78)/.19));
+    vec3 lensColor=vec3(0.);
+    float lensLife=eased((p-.12)/.23)*(1.-eased((after+1.)/24.));
+    float lensPower=optical.x*lensLife*(.85+.15*eased((p-.72)/.25));
     if(lensPower>.001 && mainLensProjection.z>.00001 && optical.z>.01){
         vec3 lensCenter=target+vec3(0.,optical.z*(1.-2.*preset.x),0.);
         float centerDist=length(lensCenter);
@@ -129,8 +130,11 @@ void main(){
         if(centerDist>optical.z*1.05 && along>0.){
             vec3 axis=lensCenter/centerDist;
             float miss=length(lensCenter-ray*along)/optical.z;
-            // Smooth inner edge avoids leaking colour through the opaque core.
-            float profile=smoothstep(.98,1.12,miss)*(1.-smoothstep(1.10,optical.y,miss))/max(miss,1.);
+            // Broad, smooth optical field. Inverse radius gives a strong
+            // near-rim bend without a watery, oscillating displacement.
+            float inner=smoothstep(.97,1.065,miss);
+            float outer=1.-smoothstep(1.+(optical.y-1.)*.55,optical.y,miss);
+            float profile=inner*outer/pow(max(miss,1.),.65);
             vec2 lensDelta=(uv-mainLensProjection.xy)*aspect;
             float lensDeltaLength=length(lensDelta);
             // The destination test uses unwarped world depth, not the ripple sample.
@@ -139,17 +143,21 @@ void main(){
             if(behind && profile>.00001 && lensDeltaLength>.00001){
                 // Backward ray mapping samples inward; background features are
                 // magnified and stretched outwards around the singularity.
-                float offset=min(.18,mainLensProjection.z*.72*lensPower*profile);
+                float offset=min(.32,mainLensProjection.z*1.85*lensPower*profile);
                 vec2 sampleUV=uv-lensDelta/lensDeltaLength/aspect*offset;
                 if(all(greaterThanEqual(sampleUV,vec2(.001)))&&all(lessThanEqual(sampleUV,vec2(.999)))){
                     float sourceDepth=texture(SceneDepth,sampleUV).r;
                     bool sourceSurface=sourceDepth>0.0000001;
                     vec3 sourceHit=sourceSurface?unproject(sampleUV,sourceDepth):ray*100000.;
                     if(!sourceSurface||dot(sourceHit,axis)>=centerDist){
-                        original=texture(SceneColor,sampleUV).rgb;
-                        hit=sourceHit;
-                        surface=sourceSurface;
-                        lensReveal=.64*lensPower*profile;
+                        // Keep the terrain illumination and actual occlusion on
+                        // the destination geometry. Reveal the optical sample as
+                        // its own layer, preventing warped terrain-normal seams.
+                        vec3 warpedColor=texture(SceneColor,sampleUV).rgb;
+                        float gray=dot(warpedColor,vec3(.2126,.7152,.0722));
+                        lensColor=mix(vec3(gray)*vec3(.86,.95,1.),warpedColor,.72);
+                        lensColor=pow(clamp(lensColor,0.,1.),vec3(.82));
+                        lensReveal=min(.98,1.30*lensPower*inner*outer);
                     }
                 }
             }
@@ -208,7 +216,7 @@ void main(){
     }
     // Reveal the lensed background locally in the otherwise dark cinematic.
     // Do this before any black core or secondary geometry is composited.
-    scene=mix(scene,original,lensReveal);
+    scene=mix(scene,lensColor,lensReveal);
     // Ground-level centre: only the exposed hemisphere may be drawn.
     // Test the actual ray intersection, not the front of a bounding box.
     float opening=shape.x*(1.-eased((after+2.)/4.)),radius=max(.01,shape.y);
