@@ -1,5 +1,5 @@
 #version 330
-// EVENT_HORIZON_STUDIO_ABI=15
+// EVENT_HORIZON_STUDIO_ABI=16
 #extension GL_ARB_separate_shader_objects : require
 layout(std140) uniform DynamicTransforms {mat4 ModelViewMat;mat4 TextureMat;vec4 ColorModulator;vec3 ModelOffset;};
 layout(std140) uniform Projection {mat4 ProjMat;};
@@ -10,7 +10,7 @@ layout(location=1) flat out mat4 inverseViewProjection;
 layout(location=5) flat out vec4 timing;
 layout(location=6) flat out vec4 shape;
 layout(location=7) flat out vec3 target;
-layout(location=8) flat out vec3 lensAnchor;
+layout(location=8) flat out vec4 lensAnchor;
 layout(location=9) flat out vec4 studio;
 layout(location=10) flat out float secondaryBurial;
 layout(location=11) flat out vec3 mainLensProjection;
@@ -32,7 +32,7 @@ void main(){
     studio=TextureMat[2];
     secondaryBurial=clamp(TextureMat[3].w-1.,0.,.9);
     vec4 clip=ProjMat*ModelViewMat*vec4(target,1.);
-    lensAnchor=vec3(clip.w>0.001?clip.xy/clip.w*.5+.5:vec2(-10.),clamp(ColorModulator.r,0.,1.));
+    lensAnchor=vec4(clip.w>0.001?clip.xy/clip.w*.5+.5:vec2(-10.),clamp(ColorModulator.r,0.,1.),clamp(ColorModulator.g,0.,1.));
     // Keep a fraction of the full lens radius during the final collapse.
     float animationAge=timing.x,animationCharge=timing.y;
     if(timing.y==320.){

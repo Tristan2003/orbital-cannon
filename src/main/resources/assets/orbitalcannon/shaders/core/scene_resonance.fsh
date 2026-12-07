@@ -1,5 +1,5 @@
 #version 330
-// EVENT_HORIZON_STUDIO_ABI=15
+// EVENT_HORIZON_STUDIO_ABI=16
 #extension GL_ARB_separate_shader_objects : require
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
@@ -8,7 +8,7 @@ layout(location=1) flat in mat4 inverseViewProjection;
 layout(location=5) flat in vec4 timing;
 layout(location=6) flat in vec4 shape;
 layout(location=7) flat in vec3 target;
-layout(location=8) flat in vec3 lensAnchor;
+layout(location=8) flat in vec4 lensAnchor;
 layout(location=9) flat in vec4 studio;
 layout(location=10) flat in float secondaryBurial;
 layout(location=11) flat in vec3 mainLensProjection;
@@ -106,6 +106,68 @@ float ringTrainPhase(float progress,float after,float strength){
     // Freeze the ring identities during convergence; rejoin the normal
     // scrolling phase smoothly by the end of the outward burst.
     return after<0.? .86*1.55 : mix(.86*1.55,normalPhase,eased(after/36.));
+}
+// Original procedural rigid fragments. No block edits, texture overlay,
+// or entity spawning. Ray-box intersection gives real faceted 3D silhouettes.
+float debrisHash(float n){return fract(sin(n*127.1+311.7)*43758.5453);}
+mat3 debrisRotation(float a,float b){
+    float c=cos(a),s=sin(a),d=cos(b),e=sin(b);
+    return mat3(c,0.,-s, s*e,d,c*e, s*d,-e,c*d);
+}
+float debrisBox(vec3 ray,vec3 center,mat3 rotation,vec3 size,out vec3 normal){
+    vec3 o=transpose(rotation)*(-center);
+    vec3 d=transpose(rotation)*ray;
+    vec3 safe=sign(d+vec3(1e-10))*max(abs(d),vec3(1e-6));
+    vec3 t0=(-size-o)/safe,t1=(size-o)/safe;
+    vec3 lo=min(t0,t1),hi=max(t0,t1);
+    float near=max(max(lo.x,lo.y),lo.z),far=min(min(hi.x,hi.y),hi.z);
+    if(far<max(near,0.))return 1e20;
+    float entry=near>0.?near:far;
+    vec3 q=(o+d*entry)/size;
+    vec3 aq=abs(q);
+    vec3 face=aq.x>=aq.y&&aq.x>=aq.z?vec3(sign(q.x),0.,0.):aq.y>=aq.z?vec3(0.,sign(q.y),0.):vec3(0.,0.,sign(q.z));
+    normal=rotation*face;
+    return entry;
+}
+vec4 debrisField(vec3 ray,float age,float p,float mainRadius,float orbit,float limit){
+    if(age<55.||age>=240.)return vec4(0.);
+    float convergence=pow(sat((p-.84)/.16),1.65);
+    float reach=min(130.,max(mainRadius*3.4,orbit+28.));
+    // Coarse bound rejects pixels outside the entire debris region.
+    if(sphereEntry(ray,target+vec3(0.,20.,0.),reach+30.)>=limit)return vec4(0.);
+    float nearest=limit;
+    vec3 color=vec3(0.);
+    float alpha=0.;
+    for(int i=0;i<36;i++){
+        float n=float(i),seed=debrisHash(n+2.);
+        float birth=55.+mod(n*17.,100.);
+        if(age<=birth)continue;
+        float life=eased((age-birth)/48.);
+        float size=mix(.48,1.65,debrisHash(n+21.));
+        float radial=mix(mainRadius+7.,reach,seed);
+        float angle=n*2.399963+(.011+.019*debrisHash(n+6.))*(age-birth)*life+3.5*convergence;
+        radial*=mix(1.,.65,life)*(1.-convergence);
+        float altitude=mix(0.,12.+34.*debrisHash(n+10.),life)*(1.-convergence);
+        vec3 center=target+vec3(cos(angle)*radial,altitude+size*(1.-convergence),sin(angle)*radial);
+        float visibility=eased((age-birth)/7.)*(1.-eased((convergence-.85)/.15));
+        if(visibility<.001)continue;
+        size*=1.-.72*convergence;
+        float along=dot(ray,center);
+        if(along<=0.||along-size*2.>nearest)continue;
+        vec3 miss=center-ray*along;
+        if(dot(miss,miss)>size*size*3.)continue;
+        mat3 rotation=debrisRotation(age*.035+n,age*.025+n*1.7);
+        vec3 normal=vec3(0.);
+        float entry=debrisBox(ray,center,rotation,vec3(size,size*.77,size*.90),normal);
+        if(entry<nearest){
+            nearest=entry;
+            float shade=.12+.42*max(0.,dot(normal,normalize(vec3(.4,.9,.3))));
+            float edge=pow(1.-abs(dot(normal,ray)),2.);
+            color=vec3(shade+.16*edge);
+            alpha=visibility;
+        }
+    }
+    return vec4(color,alpha);
 }
 void main(){
     vec3 baseColor=texture(SceneColor,uv).rgb;
@@ -333,6 +395,7 @@ void main(){
     float opening=shape.x*(1.-eased((after+2.)/4.)),radius=max(.01,shape.y);
     vec3 mainCenter=target+vec3(0.,radius*(1.-2.*preset.x),0.);
     float mainEntry=1e20;
+    float foregroundLimit=sceneDistance;
     bool opaqueCore=false;
     if(opening>.002){
         float along=dot(ray,mainCenter);
@@ -342,6 +405,7 @@ void main(){
             float a=max(.003,min(.035,fwidth(miss)));
             if(entry<sceneDistance && entry<1e19 && ray.y*entry>=target.y){
                 mainEntry=entry;
+                foregroundLimit=min(foregroundLimit,entry);
                 opaqueCore=true;
                 scene=vec3(0.);
             }
@@ -400,6 +464,7 @@ void main(){
                 fragmentGlow+=visibility*(WHITE*rim+COLD*fringe*.025)*preset.w;
             }
         }
+        foregroundLimit=min(foregroundLimit,best);
         scene=mix(scene,fragmentColor,fragmentMix)+(opaqueCore?vec3(0.):fragmentGlow);
         // Render the active descending shaft in front of the nearest opaque
         // sphere or world surface only. Its core is independent of rim brightness.
@@ -410,6 +475,12 @@ void main(){
             scene=mix(scene,vec3(1.),core*spawnIntensity);
             scene+=WHITE*(1.-exp(-halo*.2))*.14*spawnIntensity*(1.-core);
         }
+    }
+    // Debris is visible only in front of the original scene depth and orb cores.
+    // It vanishes before the complete silent-horizon blackout.
+    if(lensAnchor.w>.5 && after<0.){
+        vec4 debris=debrisField(ray,age,p,mainRadius,fragmentOrbit,foregroundLimit);
+        scene=mix(scene,debris.rgb,debris.a);
     }
     // A world-anchored, finite analytic cylinder: no sprites or screen-space beam.
     // The core fills the configured main orb's excavation footprint.

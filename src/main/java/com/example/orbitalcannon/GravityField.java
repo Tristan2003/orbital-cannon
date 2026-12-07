@@ -1,30 +1,14 @@
 package com.example.orbitalcannon;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Properties;
 
 /** Pure server-side velocity steering; no teleporting or permanent entity flags. */
 final class GravityField {
     record Settings(double strength,double radius){}
     record Force(double x,double y,double z){}
-    static final Settings DEFAULT=new Settings(80,120);
+    static final Settings DEFAULT=new Settings(LockedPreset.GRAVITY_STRENGTH,LockedPreset.GRAVITY_RADIUS);
     static final Force ZERO=new Force(0,0,0);
-    static Settings read(Path config){
-        try{
-            Path file=config.resolve("event-horizon-studio.properties");
-            if(!Files.isRegularFile(file)||Files.size(file)>16384)return DEFAULT;
-            Properties p=new Properties();
-            try(var reader=Files.newBufferedReader(file)){p.load(reader);}
-            return new Settings(value(p,"gravityStrength",80,0,100),value(p,"gravityRadius",120,30,200));
-        }catch(Exception e){return DEFAULT;}
-    }
-    private static double value(Properties p,String key,double fallback,double min,double max){
-        try{
-            double n=Double.parseDouble(p.getProperty(key,Double.toString(fallback)).trim());
-            return Double.isFinite(n)&&n>=min&&n<=max?n:fallback;
-        }catch(RuntimeException e){return fallback;}
-    }
+    static Settings read(Path config){return DEFAULT;}
     private static double clamp(double n,double lo,double hi){return Math.max(lo,Math.min(hi,n));}
     private static double smooth(double n){n=clamp(n,0,1);return n*n*(3-2*n);}
     static Force force(Settings settings,int age,double dx,double dy,double dz,double vx,double vy,double vz,double mainRadius){

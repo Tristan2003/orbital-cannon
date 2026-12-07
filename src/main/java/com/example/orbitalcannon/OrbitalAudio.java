@@ -1,8 +1,5 @@
 package com.example.orbitalcannon;
 
-import java.nio.file.Files;
-import java.util.Properties;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.phys.Vec3;
@@ -15,22 +12,8 @@ final class OrbitalAudio {
     private final double orbit, speed;
     OrbitalAudio(ServerLevel level,Vec3 center,double mainRadius){
         this.level=level;this.center=center;
-        var properties=new Properties();
-        try{
-            var path=FabricLoader.getInstance().getConfigDir().resolve("event-horizon-studio.properties");
-            if(Files.isRegularFile(path)&&Files.size(path)<=16384)
-                try(var reader=Files.newBufferedReader(path)){properties.load(reader);}
-        }catch(Exception ignored){}
-        orbit=mainRadius
-             +setting(properties,"secondaryOrbRadius",5,1,8)
-             +setting(properties,"secondaryOrbDistance",1,0,100);
-        speed=setting(properties,"maximumOrbitalSpeed",9,1,15);
-    }
-    private static double setting(Properties p,String key,double fallback,double min,double max){
-        try{
-            double value=Double.parseDouble(p.getProperty(key,Double.toString(fallback)));
-            return Double.isFinite(value)&&value>=min&&value<=max?value:fallback;
-        }catch(RuntimeException e){return fallback;}
+        orbit=mainRadius+LockedPreset.SECONDARY_RADIUS+LockedPreset.SECONDARY_DISTANCE;
+        speed=LockedPreset.ORBIT_SPEED;
     }
     private void play(SoundEvent event,Vec3 at,float volume,float pitch){
         Fx.sound(level,at,event,volume,pitch);

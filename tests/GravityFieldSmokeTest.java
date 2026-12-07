@@ -3,7 +3,7 @@ public final class GravityFieldSmokeTest {
     public static void main(String[] args){
         var s=GravityField.DEFAULT;
         var start=GravityField.force(s,0,20,0,0,0,0,0,30);
-        var outside=GravityField.force(s,180,121,0,0,0,0,0,30);
+        var outside=GravityField.force(s,180,201,0,0,0,0,0,30);
         var hold=GravityField.force(s,240,20,0,0,0,0,0,30);
         var disabled=GravityField.force(new GravityField.Settings(0,120),180,20,0,0,0,0,0,30);
         if(start!=GravityField.ZERO||outside!=GravityField.ZERO||hold!=GravityField.ZERO||disabled!=GravityField.ZERO)throw new AssertionError("inactive zone");
