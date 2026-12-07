@@ -233,7 +233,7 @@ public final class GpuProbe {
         if(selected!=null)eclipseView=new EclipseView(selected,preparedCamera,view,projection,
                 terrainSnapshot!=null&&terrainSnapshot.matches(selected.x(),selected.z())?terrainSnapshot:null);
     }
-    static boolean cameraShakeEnabled(){return settings!=null&&settings.cameraShake();}
+    static boolean cameraShakeEnabled(){return settings!=null&&settings.cameraShake()&&!com.example.orbitalcannon.RiftArmor.fullSet(Minecraft.getInstance().player);}
     public static boolean blackoutVisible(){return CINEMATIC.visible();}
     /** Gate only presentation, not game options or player input. A failed
      * compositor or world transition cannot leave the vanilla HUD hidden. */

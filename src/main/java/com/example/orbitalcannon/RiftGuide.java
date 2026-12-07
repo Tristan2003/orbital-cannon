@@ -21,7 +21,8 @@ final class RiftGuide {
         "04 / TIMELINE\n\n0-12s: Formation\n4-9s: Six fragments\n7s: Motion slows\n12-16s: Silent horizon\n16s: Impact\n\nThe impact releases a pressure dome and a vertical discharge.",
         "05 / THE RIFT\n\nOrbiting debris, energy arcs, an accretion disk and plasma jets build around the singularity. Gravity lifts entities into orbital paths.\n\nVisual effects require the depth-aware renderer.",
         "06 / STUDIO\n\nF8 opens the locked preset. No cooldown, but only one strike can run at a time. The aiming preview cannot fire.\n\nCamera shake can be disabled in the render configuration.",
-        "07 / SURVIVAL\n\nThe key is reusable. Back up important worlds before firing. Do not aim at your home or other players unless you intend to destroy the area.\n\nThe world does not recover automatically."
+        "07 / SURVIVAL\n\nThe key is reusable. Back up important worlds before firing. Do not aim at your home or other players unless you intend to destroy the area.\n\nThe world does not recover automatically.",
+        "08 / RIFT ARMOUR\n\nCraft each piece from matching netherite armour, a Nether Star and crying obsidian in one row. Wear all four to resist the Rift. The suit extracts you from the cut if safe ground is available."
     };
     static void grant(ServerPlayer player){
         // addTag returns false when this persistent marker already exists.

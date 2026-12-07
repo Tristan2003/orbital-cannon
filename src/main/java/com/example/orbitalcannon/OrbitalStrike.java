@@ -9,6 +9,7 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -28,6 +29,7 @@ public final class OrbitalStrike {
     private final GravityField.Settings gravity;
     private record CutColumn(int x,int z,int top) {}
     private int age, removed, skippedColumns;
+    private final List<BlockPos> emergencyFooting=new ArrayList<>();
     private OrbitalStrike(ServerLevel level,BlockPos ground){
         this.level=level;this.ground=ground;
         center=new Vec3(ground.getX()+.5,ground.getY(),ground.getZ()+.5);
@@ -56,6 +58,8 @@ public final class OrbitalStrike {
             for(int dz=-extent;dz<=extent;dz++){
                 if(!RiftShape.contains(dx,dz,radiusTenths))continue;
                 int x=ground.getX()+dx,z=ground.getZ()+dz;
+                // Last-resort support if no safe loaded extraction point exists.
+                if(emergencyFooting.stream().anyMatch(pos->Math.abs(pos.getX()-x)<=1&&Math.abs(pos.getZ()-z)<=1))continue;
                 if(!level.hasChunkAt(new BlockPos(x,ground.getY(),z))){
                     skippedColumns++;continue;
                 }
@@ -88,17 +92,30 @@ public final class OrbitalStrike {
         // Snapshot first: killing entities may mutate the entity collection.
         var victims=new ArrayList<Entity>();
         for(var entity:level.getAllEntities()){
-            if(entity.isAlive()&&ImpactZone.lethal(entity.getX()-center.x,entity.getZ()-center.z))
+            if(entity.isAlive()&&!(entity instanceof LivingEntity living&&RiftArmor.fullSet(living))
+                &&ImpactZone.lethal(entity.getX()-center.x,entity.getZ()-center.z))
                 victims.add(entity);
         }
         for(Entity entity:victims)if(entity.isAlive())entity.kill(level);
         // The outer status-effect zone remains a true 3D radius. Effects
         // apply to surviving players after the lethal impact.
-        String players="@a[distance=.."+ImpactZone.EFFECT_RADIUS+"]";
-        impactCommand("effect give "+players+" minecraft:darkness 5 0 true");
-        impactCommand("effect give "+players+" minecraft:nausea 8 0 true");
-        impactCommand("effect give "+players+" minecraft:slowness 10 1 true");
-        impactCommand("effect give "+players+" minecraft:weakness 15 0 true");
+        for(ServerPlayer player:level.players()){
+            if(!player.isAlive()||RiftArmor.fullSet(player)||player.distanceToSqr(center)>ImpactZone.EFFECT_RADIUS*ImpactZone.EFFECT_RADIUS)continue;
+            String target=player.getUUID().toString();
+            impactCommand("effect give "+target+" minecraft:darkness 5 0 true");
+            impactCommand("effect give "+target+" minecraft:nausea 8 0 true");
+            impactCommand("effect give "+target+" minecraft:slowness 10 1 true");
+            impactCommand("effect give "+target+" minecraft:weakness 15 0 true");
+        }
+    }
+    private void protectFooting(){
+        for(ServerPlayer p:level.players()){
+            if(!p.isAlive()||p.isSpectator()||!RiftArmor.fullSet(p))continue;
+            if(!RiftRescue.extract(level,p,ground,radiusTenths/10.)){
+                emergencyFooting.add(p.blockPosition());
+                p.resetFallDistance();
+            }
+        }
     }
     private void attractEntities(){
         if(gravity.strength()<=0||age<40||age>=StrikeTimeline.IMPACT)return;
@@ -107,7 +124,8 @@ public final class OrbitalStrike {
         var field=GravityField.frame(age,radiusTenths/10.);
         double reach=gravity.radius(),reachSquared=reach*reach;
         for(Entity entity:level.getAllEntities()){
-            if(!entity.isAlive()||entity.isSpectator()||entity.isPassenger())continue;
+            if(!entity.isAlive()||entity.isSpectator()||entity.isPassenger()
+                ||entity instanceof LivingEntity living&&RiftArmor.fullSet(living))continue;
             double dx=entity.getX()-center.x,dy=entity.getY()-center.y,dz=entity.getZ()-center.z;
             double distanceSquared=dx*dx+dy*dy+dz*dz;
             if(distanceSquared>=reachSquared)continue;
@@ -145,6 +163,7 @@ public final class OrbitalStrike {
         audio.tick(age,CHARGE_TICKS);
         attractEntities();
         if(age==CHARGE_TICKS){
+            protectFooting();
             affectEntities();
             excavateImmediately();
         }

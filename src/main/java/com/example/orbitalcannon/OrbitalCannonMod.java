@@ -24,6 +24,7 @@ public class OrbitalCannonMod implements ModInitializer {
     @Override
     public void onInitialize() {
         OrbitalSounds.init();
+        RiftArmor.register();
         PayloadTypeRegistry.clientboundPlay().register(OrbitalBeamPayload.TYPE, OrbitalBeamPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(RiftTargetPayload.TYPE,RiftTargetPayload.CODEC);
         ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->RiftGuide.grant(handler.player));
@@ -38,6 +39,10 @@ public class OrbitalCannonMod implements ModInitializer {
 
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
                 .register(entries -> entries.accept(ORBITAL_REMOTE));
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(entries -> {
+            entries.accept(RiftArmor.HELMET);entries.accept(RiftArmor.CHESTPLATE);
+            entries.accept(RiftArmor.LEGGINGS);entries.accept(RiftArmor.BOOTS);
+        });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> OrbitalStrike.tickAll());
         // effect entities are saved with the world, so sweep them on start and stop
