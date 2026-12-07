@@ -78,8 +78,12 @@ final class RealisticRift {
                 fragmentRim(v,ox,altitude,oz,sr,n,visibility*preset.rimBrightness()/100,y);
             }
         }
-        // Upward strike geometry removed from fallback path; the detonation is now conveyed
-        // by the implosion pulse and pressure shell only.
+        // Compatibility renderer: actual cylindrical geometry, never a billboard.
+        // Skip the miniature aiming preview and keep the same impact envelope as GLSL.
+        if(!groundTrace && d>=0 && d<28){
+            double a=1-smooth((d-14)/14);
+            column(v,x,z,y,y+1024*u,8*u,n,new C(1,1,1),a);
+        }
     }
 
     private static void fragmentRim(RiftVisuals.Sink v,double x,double y,double z,double r,int n,double a,double ground){

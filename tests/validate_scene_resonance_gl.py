@@ -157,3 +157,18 @@ wide=render(age=172,studio=(.5,5,9,1),secondary_distance=25)
 assert tight!=wide, 'secondary orbit distance ignored'
 assert render(age=100,studio=(.5,5,9,1),secondary_distance=0)==render(age=100,studio=(.5,5,9,1),secondary_distance=25), 'distance affects main orb before satellites spawn'
 print('PASS independent secondary orb orbit distance')
+
+# A ray through the central sky shaft must turn white on the impact frame.
+setup()
+before=render(age=239,opening=0,studio=(.5,5,9,1))
+impact=render(age=240,opening=0,studio=(.5,5,9,1))
+held=render(age=252,opening=0,studio=(.5,5,9,1))
+ended=render(age=270,opening=0,studio=(.5,5,9,1))
+assert min(pixel(impact,64,104))>=245, 'white sky shaft missing at impact'
+assert min(pixel(held,64,104))>=245, 'shaft not held'
+assert max(pixel(ended,64,104))<40, 'shaft did not end'
+assert max(pixel(before,64,104))<40, 'shaft starts before impact'
+assert max(pixel(impact,100,104))<40, 'shaft not spatially bounded'
+setup(True)
+assert max(pixel(render(age=240,opening=0,studio=(.5,5,9,1)),64,80))<245, 'shaft leaks through foreground wall'
+print('PASS immediate white sky shaft, duration and occlusion')

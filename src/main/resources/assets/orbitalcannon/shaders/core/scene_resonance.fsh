@@ -1,5 +1,5 @@
 #version 330
-// EVENT_HORIZON_STUDIO_ABI=4
+// EVENT_HORIZON_STUDIO_ABI=5
 #extension GL_ARB_separate_shader_objects : require
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
@@ -63,7 +63,10 @@ float columnPath(vec3 ray,vec3 center,float radius,float low,float high,float li
     }
     return max(0.,hi-lo);
 }
-float discharge(float after){return eased((after+.03)/.06)*(1.-eased((after-.55)/.42));}
+// Time is measured in ticks. Full-height discharge starts at impact.
+float discharge(float after){
+    return after<0.?0.:(1.-eased((after-14.)/14.));
+}
 void main(){
     vec3 baseColor=texture(SceneColor,uv).rgb;
     vec3 original=baseColor;
@@ -229,14 +232,17 @@ void main(){
         }
         scene=mix(scene,fragmentColor,fragmentMix)+(opaqueCore?vec3(0.):fragmentGlow);
     }
-    // Stage 4: replace the upward column with a compact near-ground detonation flash.
+    // A world-anchored, finite analytic cylinder: no sprites or screen-space beam.
+    // The core fills the eight-block-radius excavation footprint.
     if(strike>0.){
-        float blastRadius=24.*(1.-.35*eased(after/.55));
-        float blast=sphereEntry(ray,target+vec3(0.,radius*.10,0.),blastRadius);
-        if(blast<sceneDistance){
-            float opacity=(1.-exp(-blast*0.55))*strike;
-            scene=mix(scene,vec3(.972,.989,1.),opacity*.72);
-        }
+        vec3 axis=vec3(target.x,0.,target.z);
+        float top=target.y+max(1024.,height);
+        float path=columnPath(ray,axis,8.,target.y,top,sceneDistance);
+        float halo=columnPath(ray,axis,10.5,target.y,top,sceneDistance);
+        float core=1.-exp(-path*2.4);
+        float fringe=(1.-exp(-halo*.12))*.16;
+        scene=mix(scene,vec3(1.),core*strike);
+        scene+=WHITE*fringe*strike*(1.-core);
         scene+=WHITE*exp(-dist*dist/1600.)*strike*.35;
     }
     // A depth-occluded atmospheric pressure shell gives the impact a sense of scale.
