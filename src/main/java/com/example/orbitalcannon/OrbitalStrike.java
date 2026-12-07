@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -88,13 +89,22 @@ public final class OrbitalStrike {
     }
     private void affectEntities(){
         if(!breach)return;
-        // Include players and the shooter; no immunity from armour or health.
-        // Apply the status effects after the kill, to surviving players in the outer zone.
-        impactCommand("kill @e[distance=..30]");
-        impactCommand("effect give @a[distance=..50] minecraft:darkness 5 0 true");
-        impactCommand("effect give @a[distance=..50] minecraft:nausea 8 0 true");
-        impactCommand("effect give @a[distance=..50] minecraft:slowness 10 1 true");
-        impactCommand("effect give @a[distance=..50] minecraft:weakness 15 0 true");
+        // Select only loaded entities in the strike's dimension. Ignore Y,
+        // so the lethal cylinder extends both above and below the strike.
+        // Snapshot first: killing entities may mutate the entity collection.
+        var victims=new ArrayList<Entity>();
+        for(var entity:level.getAllEntities()){
+            if(entity.isAlive()&&ImpactZone.lethal(entity.getX()-center.x,entity.getZ()-center.z))
+                victims.add(entity);
+        }
+        for(Entity entity:victims)if(entity.isAlive())entity.kill(level);
+        // The outer status-effect zone remains a true 3D radius. Effects
+        // apply to surviving players after the lethal impact.
+        String players="@a[distance=.."+ImpactZone.EFFECT_RADIUS+"]";
+        impactCommand("effect give "+players+" minecraft:darkness 5 0 true");
+        impactCommand("effect give "+players+" minecraft:nausea 8 0 true");
+        impactCommand("effect give "+players+" minecraft:slowness 10 1 true");
+        impactCommand("effect give "+players+" minecraft:weakness 15 0 true");
     }
     private boolean tick(){
         int d=age-CHARGE_TICKS;
