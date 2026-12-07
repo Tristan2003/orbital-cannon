@@ -68,13 +68,16 @@ for unit,name in enumerate([b'SceneColor',b'SceneDepth']):
     active(0x84C0+unit);t=U();gen(1,C.byref(t));bindtex(0x0DE1,t.value);textures.append(t.value)
     for k,v in [(0x2801,0x2600),(0x2800,0x2600),(0x2802,0x812F),(0x2803,0x812F)]:param(0x0DE1,k,v)
     loc=gl('GetUniformLocation',I,U,S)(program,name);assert loc>=0;gl('Uniform1i',None,I,I)(loc,unit)
-def setup(wall=False,pattern=False):
+def setup(wall=False,pattern=False,background=False,sky_only=False):
     depth=[];color=[]
     for iy in range(H):
         y=2*(iy+.5)/H-1
         for ix in range(W):
             x=2*(ix+.5)/W-1
             distance=(-20/y) if y<-.02 else 1e9
+            # A rear surface gives the blackout's contours real geometry to bend.
+            if background and y>=-.02:distance=115.
+            if sky_only:distance=1e9
             # A foreground slab occludes the elevated orb without changing the far ground.
             if wall and abs(x)<.28 and .02<y<.48:distance=35.
             if distance<far:
@@ -95,45 +98,36 @@ def render(age=180,opening=1,fade=1,refraction=1,radius=30,studio=(0,0,0,0),seco
     pixels=(C.c_ubyte*(W*H*4))();read(0,0,W,H,0x1908,0x1401,C.cast(pixels,P));assert gl('GetError',U)()==0;return bytes(pixels)
 def pixel(im,x,y):return im[(y*W+x)*4:(y*W+x)*4+3]
 def test_main_lensing():
-    setup(pattern=True)
-    # 68 ticks precedes any secondary arrival/shaft. Disable old terrain ripple.
+    # A solid, distant surface allows the procedural contours themselves to bend.
+    # A patterned sky has no contour illumination and must never be revealed.
     args=dict(age=68,opening=1,refraction=0,studio=(.5,5,9,1))
+    setup(pattern=True,sky_only=True)
+    off=render(**args,lens_strength=0)
+    on=render(**args,lens_strength=1,lens_radius=4)
+    assert on==off, 'lens reveals ordinary sky during blackout'
+
+    setup(background=True)
     off=render(**args,lens_strength=0)
     on=render(**args,lens_strength=1,lens_radius=2.5)
     small=render(**args,lens_strength=1,lens_radius=1.3)
     wide=render(**args,lens_strength=1,lens_radius=3.5)
-    # Opaque hemisphere and sky well outside the field must be untouched.
     assert pixel(on,64,64)==pixel(off,64,64)==bytes([0,0,0]), 'opaque main orb changed'
-    assert pixel(on,4,120)==pixel(off,4,120), 'distant sky changed'
+    assert pixel(on,4,120)==pixel(off,4,120), 'outside lens changed'
     count=lambda im:sum(pixel(im,x,y)!=pixel(off,x,y) for y in range(66,128) for x in range(128))
-    assert count(on)>0 and count(wide)>count(small), 'lens size ignored'
-    # Compare complementary patterns: their relative luminance reverses
-    # where the lens samples across a stripe boundary. No hue is required.
-    setup(pattern='inverted')
-    inverted=render(**args,lens_strength=1,lens_radius=2.5)
-    shifted=0
-    visible=0
-    for y in range(72,110):
-        for x in range(128):
-            r,g,b=pixel(on,x,y)
-            if max(r,g,b)>40: visible+=1
-            if pixel(off,x,y)==bytes([0,0,0]) and max(r,g,b)>8:
-                assert max(r,g,b)-min(r,g,b)<=1,'lens restored source colour'
-                other=pixel(inverted,x,y)[0]
-                if abs(r-other)>3 and ((r>other)!=((x//4)%2==1)):
-                    shifted+=1
-    assert shifted>0,'monochrome lens did not bend patterned background'
-    assert visible>30,'strong lens is too dim on patterned background'
-    setup(wall=True,pattern=True)
+    assert count(on)>0, 'illuminated terrain contours did not bend'
+    assert count(wide)>count(small), 'lens radius ignored'
+
+    setup(wall=True,background=True)
     off=render(**args,lens_strength=0)
     on=render(**args,lens_strength=1,lens_radius=4)
-    for y in range(70,90):
-        for x in range(52,76):
+    for y in range(71,89):
+        for x in range(53,75):
+            # Ignore the one-pixel derivative boundary around the slab.
             assert pixel(on,x,y)==pixel(off,x,y),'foreground wall changed'
-    setup(pattern=True)
+    setup(pattern=True,background=True)
     late=dict(age=300,opening=0,refraction=0,studio=(.5,5,9,1))
     assert render(**late,lens_strength=0)==render(**late,lens_strength=1),'lens did not recover'
-    print('PASS main lens: displaced background, adjustable radius, opaque core, foreground occlusion and recovery')
+    print('PASS main lens: warped cinematic contours, black sky, adjustable radius, opaque core, foreground occlusion and recovery')
 
 if '--lensing-only' in sys.argv:
     test_main_lensing()

@@ -1,5 +1,5 @@
 #version 330
-// EVENT_HORIZON_STUDIO_ABI=10
+// EVENT_HORIZON_STUDIO_ABI=11
 #extension GL_ARB_separate_shader_objects : require
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
@@ -119,8 +119,7 @@ void main(){
     // inverse-impact-parameter deflection, not the old oscillating terrain ripple.
     // Destination AND source must lie behind the lens plane (or be sky).
     // Keep the original ray and sceneDistance for opaque geometry depth testing.
-    float lensReveal=0.;
-    vec3 lensColor=vec3(0.);
+    // Warp only the inputs to the cinematic terrain shader, not raw world RGB.
     float lensLife=eased((p-.12)/.23)*(1.-eased((after+1.)/24.));
     float lensPower=optical.x*lensLife*(.85+.15*eased((p-.72)/.25));
     if(lensPower>.001 && mainLensProjection.z>.00001 && optical.z>.01){
@@ -150,15 +149,15 @@ void main(){
                     bool sourceSurface=sourceDepth>0.0000001;
                     vec3 sourceHit=sourceSurface?unproject(sampleUV,sourceDepth):ray*100000.;
                     if(!sourceSurface||dot(sourceHit,axis)>=centerDist){
-                        // Keep the terrain illumination and actual occlusion on
-                        // the destination geometry. Reveal the optical sample as
-                        // its own layer, preventing warped terrain-normal seams.
+                        // Evaluate the existing blackout and contour lighting at
+                        // the displaced world position. Do not reveal or blend
+                        // ordinary world imagery, even as grayscale. Sky stays
+                        // unlit and only illuminated surfaces carry the bend.
                         vec3 warpedColor=texture(SceneColor,sampleUV).rgb;
                         float gray=dot(warpedColor,vec3(.2126,.7152,.0722));
-                        // Preserve the monochrome blackout: luminance only.
-                        // No RGB scene colour is restored by optical lensing.
-                        lensColor=vec3(pow(clamp(gray,0.,1.),.82));
-                        lensReveal=min(.98,1.30*lensPower*inner*outer);
+                        hit=sourceHit;
+                        surface=sourceSurface;
+                        original=vec3(gray);
                     }
                 }
             }
@@ -215,9 +214,7 @@ void main(){
         scene+=WHITE*groundReach*(.88*flash+.30*strike)*(.55+.45*luma);
         scene+=WHITE*wave*.55;
     }
-    // Reveal the lensed background locally in the otherwise dark cinematic.
-    // Do this before any black core or secondary geometry is composited.
-    scene=mix(scene,lensColor,lensReveal);
+    // The optical warp is already included in the cinematic contour shading.
     // Ground-level centre: only the exposed hemisphere may be drawn.
     // Test the actual ray intersection, not the front of a bounding box.
     float opening=shape.x*(1.-eased((after+2.)/4.)),radius=max(.01,shape.y);
