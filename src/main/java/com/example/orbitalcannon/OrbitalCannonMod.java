@@ -3,6 +3,8 @@ package com.example.orbitalcannon;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import com.example.orbitalcannon.network.OrbitalBeamPayload;
+import com.example.orbitalcannon.network.RiftTargetPayload;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -23,6 +25,9 @@ public class OrbitalCannonMod implements ModInitializer {
     public void onInitialize() {
         OrbitalSounds.init();
         PayloadTypeRegistry.clientboundPlay().register(OrbitalBeamPayload.TYPE, OrbitalBeamPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(RiftTargetPayload.TYPE,RiftTargetPayload.CODEC);
+        ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->RiftGuide.grant(handler.player));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->OrbitalRemoteItem.forget(handler.player.getUUID()));
 
         Identifier id = Identifier.fromNamespaceAndPath(MOD_ID, "orbital_remote");
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id);
