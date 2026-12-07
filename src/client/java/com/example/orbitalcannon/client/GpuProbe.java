@@ -121,8 +121,8 @@ public final class GpuProbe {
             if (hit instanceof BlockHitResult block && hit.getType()==HitResult.Type.BLOCK) {
                 var pos = block.getBlockPos();
                 if (previewStart == 0) previewStart = now;
-                double previewAge = ((now-previewStart)/50_000_000.0)%200;
-                next.add(new Column(pos.getX()+.5,pos.getY()+1.15,pos.getZ()+.5,10,previewAge,120,true));
+                double previewAge = ((now-previewStart)/50_000_000.0)%320;
+                next.add(new Column(pos.getX()+.5,pos.getY()+1.15,pos.getZ()+.5,10,previewAge,240,true));
             }
         }
         if (next.isEmpty()) previewStart = 0;

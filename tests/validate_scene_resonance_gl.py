@@ -94,20 +94,20 @@ def render(age=180,opening=1,fade=1,refraction=1,radius=30,studio=(0,0,0,0),seco
 def pixel(im,x,y):return im[(y*W+x)*4:(y*W+x)*4+3]
 # V2.5.6: half-buried opaque orb, foreground occlusion, 40-second recovery.
 original=setup()
-a=render(age=100); b=render(age=105)
+a=render(age=60); b=render(age=65)
 assert a!=b, 'terrain illumination not animated'
 assert max(pixel(a,8,112))==0, 'empty sky not dark'
 assert max(a[:W*40*4][0::4])>65, 'terrain contours missing'
 # The sphere is centred on the ground plane (y=-20); its upper cap intersects this ray.
-assert pixel(render(age=80,opening=.1,fade=.4),64,64)==bytes([0,0,0]), 'core not opaque at partial scene fade'
+assert pixel(render(age=60,opening=.1,fade=.4),64,64)==bytes([0,0,0]), 'core not opaque at partial scene fade'
 # On rays below the ground plane, the cap cannot change the terrain.
-with_core=render(age=100); without_core=render(age=100,opening=0)
+with_core=render(age=68); without_core=render(age=68,opening=0)
 assert with_core!=without_core, 'orb missing'
 for y in range(0,44):
     for x in range(W):
         assert pixel(with_core,x,y)==pixel(without_core,x,y), 'buried core leaks onto ground'
 # For a foreground slab in front of the upper cap, output is independent of the orb.
-setup(True); a=render(age=100); b=render(age=100,opening=0)
+setup(True); a=render(age=68); b=render(age=68,opening=0)
 for y in range(70,90):
     for x in range(52,76):
         assert pixel(a,x,y)==pixel(b,x,y), 'orb leaked through foreground slab'
@@ -122,10 +122,10 @@ assert render(age=245,opening=0,refraction=1)!=render(age=245,opening=0,refracti
 print('PASS extended aftermath, restoration and refraction')
 # Peak orb rotation is 9 times the starting angular speed. Position is continuous.
 import math
-charge=240; span=.46
-angle=lambda p: .035*charge*(min(max(0,p-.52),span)+8*min(max(0,p-.52),span)**3/(3*span**2)+9*max(0,p-.52-span))
+charge=240; span=charge*.98-80
+angle=lambda p: .035*(min(max(0,p*charge-80),span)+8*min(max(0,p*charge-80),span)**3/(3*span**2)+9*max(0,p*charge-80-span))
 vel=lambda p: (angle(p+1e-6)-angle(p-1e-6))/(2e-6*charge)
-assert abs(vel(.98)/vel(.5201)-9)<.001
+assert abs(vel(.98)/vel(80/240+.0001)-9)<.001
 assert all(vel(a)<vel(b) for a,b in zip([.53,.6,.7,.8,.9],[.6,.7,.8,.9,.97]))
 print('PASS orbit angular speed ramps to 9x (formula check)')
 
@@ -144,7 +144,7 @@ above=render(age=172,studio=(.5,5,9,1),secondary_burial=0)
 half=render(age=172,studio=(.5,5,9,1),secondary_burial=.5)
 deep=render(age=172,studio=(.5,5,9,1),secondary_burial=.9)
 assert above!=half and half!=deep and above!=deep, 'secondary burial ignored'
-assert render(age=100,secondary_burial=0)==render(age=100,secondary_burial=.9), 'main orb changed by secondary burial'
+assert render(age=68,secondary_burial=0)==render(age=68,secondary_burial=.9), 'main orb changed by secondary burial'
 for y in range(32):
     for x in range(W):
         assert pixel(above,x,y)==pixel(deep,x,y), 'secondary burial leaked into foreground ground'
@@ -155,7 +155,7 @@ setup()
 tight=render(age=172,studio=(.5,5,9,1),secondary_distance=0)
 wide=render(age=172,studio=(.5,5,9,1),secondary_distance=25)
 assert tight!=wide, 'secondary orbit distance ignored'
-assert render(age=100,studio=(.5,5,9,1),secondary_distance=0)==render(age=100,studio=(.5,5,9,1),secondary_distance=25), 'distance affects main orb before satellites spawn'
+assert render(age=68,studio=(.5,5,9,1),secondary_distance=0)==render(age=68,studio=(.5,5,9,1),secondary_distance=25), 'distance affects main orb before satellites spawn'
 print('PASS independent secondary orb orbit distance')
 
 # A ray through the central sky shaft must turn white on the impact frame.
@@ -172,3 +172,14 @@ assert max(pixel(impact,100,104))<40, 'shaft not spatially bounded'
 setup(True)
 assert max(pixel(render(age=240,opening=0,studio=(.5,5,9,1)),64,80))<245, 'shaft leaks through foreground wall'
 print('PASS immediate white sky shaft, duration and occlusion')
+
+# First downward column, projected onto the synthetic sky. The later five
+# have the same fixed 20-tick spacing, checked in the standalone sequence test.
+setup()
+before=render(age=71,studio=(.5,5,9,1))
+incoming=render(age=78,studio=(.5,5,9,1))
+arrived=render(age=89,studio=(.5,5,9,1))
+assert max(pixel(before,87,100))<40, 'spawn shaft starts too early'
+assert min(pixel(incoming,87,100))>200, 'descending sky shaft not visible'
+assert max(pixel(arrived,87,100))<40, 'spawn shaft did not fade'
+print('PASS first staggered descending sky shaft')

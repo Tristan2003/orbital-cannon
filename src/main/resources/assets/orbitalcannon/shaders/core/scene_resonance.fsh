@@ -1,5 +1,5 @@
 #version 330
-// EVENT_HORIZON_STUDIO_ABI=5
+// EVENT_HORIZON_STUDIO_ABI=6
 #extension GL_ARB_separate_shader_objects : require
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
@@ -66,6 +66,14 @@ float columnPath(vec3 ray,vec3 center,float radius,float low,float high,float li
 // Time is measured in ticks. Full-height discharge starts at impact.
 float discharge(float after){
     return after<0.?0.:(1.-eased((after-14.)/14.));
+}
+// Six impacts 20 ticks apart. This matches SecondaryOrbSequence.java.
+float orbArrival(int i){return 80.+float(i)*20.;}
+float orbSpin(float age,float charge,float maximumSpeed){
+    float elapsed=max(0.,age-80.);
+    float span=max(1.,charge*.98-80.);
+    float q=min(elapsed,span);
+    return .035*(q+(maximumSpeed-1.)*q*q*q/(3.*span*span)+maximumSpeed*max(0.,elapsed-span));
 }
 void main(){
     vec3 baseColor=texture(SceneColor,uv).rgb;
@@ -182,34 +190,44 @@ void main(){
             }
         }
     }
-    // Six smaller void fragments sit near the ground, orbit the huge ground orb faster and faster,
-    // then collapse magnetically into the centre before the main detonation.
-    if(p>.52 && after<2.2){
-        float nearest=sceneDistance;
-        nearest=min(nearest,mainEntry);
+    // Six separate sky strikes create orbiting void fragments, never billboards.
+    if(age>=72. && after<2.2){
+        float nearest=min(sceneDistance,mainEntry);
         float best=nearest;
         vec3 fragmentColor=scene;
         float fragmentMix=0.;
         vec3 fragmentGlow=vec3(0.);
-        float orbitIn=eased((p-.52)/.09);
         float collapse=eased((p-.86)/.12);
         float vanish=1.-eased((after+.02)/.30);
-        float elapsed=max(0.,p-.52), span=.46;
-        float q=min(elapsed,span);
-        float spin=.035*charge*(q+(preset.z-1.)*q*q*q/(3.*span*span)+preset.z*max(0.,elapsed-span));
+        // Recover the configured final main radius from its current animated
+        // radius. This keeps the incoming shafts vertically fixed during formation.
+        float orbitMain=shape.x>.001?clamp(3.+(shape.y-3.)/shape.x,5.,65.):radius;
+        float gap=studio.z>=1.?clamp(shape.z,0.,100.):1.;
+        float fullOrbit=orbitMain+preset.y+gap;
+        vec3 spawnAxis=vec3(0.);
+        float spawnLow=0.,spawnHigh=0.,spawnIntensity=0.;
         for(int i=0;i<6;i++){
-            float fi=float(i);
-            float phase=fi*1.04719755;
-            float theta=phase+spin;
-            // shape.z carries the configurable horizontal edge gap (blocks).
-            // The original smooth inward collapse still ends at the main centre.
-            float gap=studio.z>=1.?clamp(shape.z,0.,100.):1.;
-            float radial=mix(radius+preset.y+gap,0.,collapse);
-            float r=max(.1,preset.y*(1.-.25*collapse));
-            // Percentage of diameter beneath the target plane; 50% means centre on plane.
+            float arrival=orbArrival(i);
+            float since=age-arrival;
+            float phase=float(i)*1.04719755;
+            // A stationary column grows downwards from the sky, then fades
+            // at the original landing point as its newly born orb moves away.
+            if(since>=-8. && since<8.){
+                float landing=phase+orbSpin(arrival,charge,preset.z);
+                spawnAxis=target+vec3(cos(landing)*fullOrbit,0.,sin(landing)*fullOrbit);
+                float heightAbove=max(160.,height);
+                spawnHigh=target.y+heightAbove;
+                spawnLow=target.y+heightAbove*(1.-eased((since+8.)/8.));
+                spawnIntensity=1.-eased((since-2.)/6.);
+            }
+            if(since<0.)continue;
+            float growth=eased(since/4.);
+            float theta=phase+orbSpin(age,charge,preset.z);
+            float radial=mix(fullOrbit,0.,collapse);
+            float r=max(.01,preset.y*growth*(1.-.25*collapse));
             float altitude=r*(1.-2.*secondaryBurial);
             vec3 center=target+vec3(cos(theta)*radial,altitude,sin(theta)*radial);
-            float visibility=orbitIn*vanish;
+            float visibility=growth*vanish;
             if(visibility<.002)continue;
             float along=dot(ray,center);
             if(along<=0.)continue;
@@ -223,14 +241,17 @@ void main(){
                 float fringe=exp(-max(0.,miss-1.)*10.)*smoothstep(.99,1.02,miss);
                 fragmentGlow+=visibility*(WHITE*rim+COLD*fringe*.025)*preset.w;
             }
-            // short light shafts spawning each orb from the ground during the early orbit stage
-            float beamPhase=visibility*(1.-eased((p-.68)/.12));
-            if(beamPhase>.002 && altitude>.001){
-                float shaft=columnPath(ray,vec3(center.x,0.,center.z),.50,target.y,target.y+altitude,sceneDistance);
-                fragmentGlow+=WHITE*(1.-exp(-shaft*.35))*beamPhase*.28;
-            }
         }
         scene=mix(scene,fragmentColor,fragmentMix)+(opaqueCore?vec3(0.):fragmentGlow);
+        // Render the active descending shaft in front of the nearest opaque
+        // sphere or world surface only. Its core is independent of rim brightness.
+        if(spawnIntensity>.001 && spawnHigh>spawnLow){
+            float path=columnPath(ray,spawnAxis,1.25,spawnLow,spawnHigh,best);
+            float halo=columnPath(ray,spawnAxis,2.,spawnLow,spawnHigh,best);
+            float core=1.-exp(-path*2.4);
+            scene=mix(scene,vec3(1.),core*spawnIntensity);
+            scene+=WHITE*(1.-exp(-halo*.2))*.14*spawnIntensity*(1.-core);
+        }
     }
     // A world-anchored, finite analytic cylinder: no sprites or screen-space beam.
     // The core fills the eight-block-radius excavation footprint.

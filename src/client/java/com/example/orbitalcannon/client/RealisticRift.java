@@ -52,29 +52,32 @@ final class RealisticRift {
             // No additive portal shell here. The analytic shader now supplies the solid black orb directly.
         }
 
-        // Stage 5 fallback: six smaller void fragments spawn from light shafts near the ground,
-        // orbit the huge ground orb faster and faster, then collapse into the centre.
-        if(p>.52 && d<2.2){
-            double orbitIn=smooth((p-.52)/.09);
+        // Same staggered formation schedule as the depth-aware GPU shader.
+        if(t>=SecondaryOrbSequence.FIRST_ARRIVAL-SecondaryOrbSequence.DESCENT && d<2.2){
             double collapse=smooth((p-.86)/.12);
             double vanish=1-smooth((d+.02)/.30);
-            for(int i=0;i<6;i++){
-                double phase=i*TAU/6;
-                double elapsed=Math.max(0,p-.52), span=.46;
-                StudioPreset preset=StudioPreset.current();
-                double speedLimit=preset.maximumOrbitalSpeed();
-                double q=Math.min(elapsed,span);
-                double speed=.035*c*(q+(speedLimit-1)*q*q*q/(3*span*span)+speedLimit*Math.max(0,elapsed-span));
-                double theta=phase+speed;
-                double radial=mix(preset.secondaryOrbitRadius(r,u),0,collapse);
-                double visibility=orbitIn*vanish;
+            StudioPreset preset=StudioPreset.current();
+            double orbit=preset.secondaryOrbitRadius(preset.mainOrbRadius()*u,u);
+            for(int i=0;i<SecondaryOrbSequence.COUNT;i++){
+                double phase=i*TAU/SecondaryOrbSequence.COUNT;
+                double arrival=SecondaryOrbSequence.arrival(i),since=t-arrival;
+                if(since>=-SecondaryOrbSequence.DESCENT && since<SecondaryOrbSequence.FADE_END){
+                    double landing=phase+SecondaryOrbSequence.spin(arrival,c,preset.maximumOrbitalSpeed());
+                    double bx=x+orbit*Math.cos(landing),bz=z+orbit*Math.sin(landing);
+                    double h=Math.max(160*u,f.height());
+                    double low=y+h*(1-smooth((since+SecondaryOrbSequence.DESCENT)/SecondaryOrbSequence.DESCENT));
+                    double alpha=1-smooth((since-2)/6);
+                    if(low<y+h && alpha>.001)column(v,bx,bz,low,y+h,1.25*u,n,new C(1,1,1),alpha);
+                }
+                if(since<0)continue;
+                double growth=smooth(since/4);
+                double theta=phase+SecondaryOrbSequence.spin(t,c,preset.maximumOrbitalSpeed());
+                double radial=mix(orbit,0,collapse);
+                double visibility=growth*vanish;
                 if(visibility<.002)continue;
-                double sr=u*preset.secondaryOrbRadius()*(1-.25*collapse);
+                double sr=u*preset.secondaryOrbRadius()*growth*(1-.25*collapse);
                 double altitude=y+preset.secondaryCenterHeight(sr);
-                double ox=x+radial*Math.cos(theta), oz=z+radial*Math.sin(theta);
-                // short white spawn beams rising from the ground into each orb
-                double beamA=visibility*(1-smooth((p-.68)/.12))*.55;
-                if(beamA>.001 && altitude>y+.001) streak(v,ox,y,oz,ox,altitude,oz,u*.18,WHITE,beamA);
+                double ox=x+radial*Math.cos(theta),oz=z+radial*Math.sin(theta);
                 fragmentRim(v,ox,altitude,oz,sr,n,visibility*preset.rimBrightness()/100,y);
             }
         }
