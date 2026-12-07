@@ -2,11 +2,7 @@ package com.example.orbitalcannon.client;
 
 import com.example.orbitalcannon.network.OrbitalBeamPayload;
 import com.example.orbitalcannon.network.RiftTargetPayload;
-import com.example.orbitalcannon.LockedPreset;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.level.levelgen.Heightmap;
 import java.util.Locale;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -26,6 +22,7 @@ public final class OrbitalCannonClient implements ClientModInitializer {
                 KeyMapping.Category.register(Identifier.fromNamespaceAndPath("orbitalcannon","studio"))));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             TargetHudState.tick(mc);
+            TargetHudState.updateAim(mc);
             while(studioKey.consumeClick()){
                 if(mc.level!=null && mc.player!=null && mc.gui.screen()==null && mc.gui.overlay()==null)
                     mc.gui.setScreen(new StudioScreen());
@@ -39,42 +36,37 @@ public final class OrbitalCannonClient implements ClientModInitializer {
             Minecraft mc=Minecraft.getInstance();
             if(mc.player==null||mc.level==null||mc.gui.screen()!=null||mc.gui.overlay()!=null
                     ||!GpuProbe.holdingRemote(mc)||GpuProbe.realStrike()||GpuProbe.blackoutVisible())return;
-            BlockPos pos=TargetHudState.target();
-            boolean locked=pos!=null;
-            if(!locked){
-                var hit=mc.player.pick(512,1f,false);
-                if(hit instanceof BlockHitResult block&&hit.getType()==HitResult.Type.BLOCK){
-                    var bp=block.getBlockPos();
-                    if(mc.level.hasChunkAt(bp))pos=new BlockPos(bp.getX(),mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING,bp.getX(),bp.getZ()),bp.getZ());
+            BlockPos pos=TargetHudState.displayTarget();
+            boolean locked=TargetHudState.target()!=null;
+            int w=g.guiWidth(),h=g.guiHeight(),cx=w/2,cy=h/2;
+            // Reference: transparent green scan sweeps across the world, with
+            // crisp horizontal edges and pale illuminated target geometry.
+            // No opaque panel or added crosshair over the vanilla one.
+            if(locked){
+                double elapsed=20.-TargetHudState.remaining();
+                double scan=Math.max(0.,Math.min(1.,elapsed/1.15));
+                int edge=(int)(scan*h);
+                int tint=0x2221C96A;
+                if(edge>0)g.fill(0,0,w,edge,tint);
+                if(scan<1.){
+                    int half=Math.max(5,h/22);
+                    int lo=Math.max(0,edge-half),hi=Math.min(h,edge+half);
+                    if(hi>lo){
+                        g.fill(0,lo,w,hi,0x4430EB75);
+                        g.fill(0,lo,w,Math.min(hi,lo+1),0xCC26CE62);
+                        g.fill(0,Math.max(lo,hi-1),w,hi,0xCC26CE62);
+                    }
                 }
             }
-            int w=g.guiWidth(),h=g.guiHeight(),cx=w/2,cy=h/2;
-            int accent=locked?0xFFFFD8A2:0xFFB5D9E8;
-            // Compact brackets around the vanilla crosshair. Animate inward
-            // briefly on authoritative lock, then remain steady.
-            int gap=locked?10+(int)(8*Math.max(0,(TargetHudState.remaining()-19.5)/.5)):18;
-            for(int sx:new int[]{-1,1})for(int sy:new int[]{-1,1}){
-                int x=cx+sx*gap,y=cy+sy*gap;
-                g.fill(Math.min(x,x+sx*7),y,Math.max(x,x+sx*7)+1,y+1,accent);
-                g.fill(x,Math.min(y,y+sy*7),x+1,Math.max(y,y+sy*7)+1,accent);
+            // Retain concise safety/status text near the hotbar, not a panel.
+            if(locked&&pos!=null){
+                double dx=mc.player.getX()-pos.getX()-.5,dy=mc.player.getY()-pos.getY(),dz=mc.player.getZ()-pos.getZ()-.5;
+                double horizontal=Math.hypot(dx,dz),distance=Math.sqrt(dx*dx+dy*dy+dz*dz);
+                String status=String.format(Locale.ROOT,"LOCKED  %d / %d / %d   %.0fm   %.1fs",pos.getX(),pos.getY(),pos.getZ(),distance,TargetHudState.remaining());
+                g.text(mc.font,status,Math.max(3,cx-mc.font.width(status)/2),Math.max(3,h-65),0xFFD2FFD8,true);
+                String warning=horizontal<=30?"LETHAL COLUMN":distance<=200?"GRAVITY ZONE":"FIRE / SNEAK TO CANCEL";
+                g.text(mc.font,warning,Math.max(3,cx-mc.font.width(warning)/2),Math.max(14,h-53),horizontal<=30||distance<=200?0xFFFF7777:0xFFD2FFD8,true);
             }
-            int panelW=Math.min(210,w-12),left=(w-panelW)/2,top=Math.min(cy+28,h-88);
-            if(top<0)return;
-            g.fill(left,top,left+panelW,top+63,0xD9101720);
-            g.fill(left,top,left+panelW,top+1,accent);
-            g.text(mc.font,locked?"RIFT // TARGET LOCKED":"RIFT // TARGET ACQUISITION",left+5,top+5,accent,true);
-            if(pos==null){
-                g.text(mc.font,"Aim at a loaded block",left+5,top+20,0xFFBBC7D0,true);
-                g.text(mc.font,"Right-click to lock",left+5,top+34,0xFFBBC7D0,true);
-                return;
-            }
-            double dx=mc.player.getX()-pos.getX()-.5,dy=mc.player.getY()-pos.getY(),dz=mc.player.getZ()-pos.getZ()-.5;
-            double horizontal=Math.hypot(dx,dz),distance=Math.sqrt(dx*dx+dy*dy+dz*dz);
-            g.text(mc.font,String.format(Locale.ROOT,"%d / %d / %d  |  %.0fm",pos.getX(),pos.getY(),pos.getZ(),distance),left+5,top+17,0xFFE6EEF2,true);
-            String warning=horizontal<=30?"LETHAL COLUMN — MOVE AWAY":distance<=200?"GRAVITY ZONE — MOVE AWAY":"OUTSIDE KNOWN EFFECT ZONE";
-            g.text(mc.font,warning,left+5,top+30,horizontal<=30||distance<=200?0xFFFF7777:0xFFAED3BA,true);
-            g.text(mc.font,locked?String.format(Locale.ROOT,"FIRE / CANCEL   %.1fs",TargetHudState.remaining()):"LOCK  |  20m cut / bedrock ON",left+5,top+43,accent,true);
-            if(locked)g.fill(left+5,top+57,left+5+(int)((panelW-10)*TargetHudState.remaining()/20.),top+60,accent);
         });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("orbitalcannon", "cinematic_hud"), (g, delta) -> {
             Minecraft mc = Minecraft.getInstance();

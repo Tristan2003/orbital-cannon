@@ -117,17 +117,18 @@ public final class GpuProbe {
         if (pipeline == null || failed) { extracted = List.of(); terrainBuilder=null;terrainSnapshot=null;report(now); return; }
         List<Column> next = new ArrayList<>();
         Minecraft mc = Minecraft.getInstance();
-        // Non-destructive preview: aim the remote at a nearby block; do not fire.
-        if (settings.preview() && holdingRemote(mc) && STRIKES.isEmpty()) {
-            HitResult hit = mc.player.pick(48,1.0f,false);
-            if (hit instanceof BlockHitResult block && hit.getType()==HitResult.Type.BLOCK) {
-                var pos = block.getBlockPos();
-                if (previewStart == 0) previewStart = now;
-                double previewAge = ((now-previewStart)/50_000_000.0)%320;
-                next.add(new Column(pos.getX()+.5,pos.getY()+1.15,pos.getZ()+.5,10,previewAge,240,true,StudioPreset.current().mainOrbRadius()));
+        // The non-firing preview is now the reference-style target reticle,
+        // not a miniature singularity. Use the same lock/aim as the HUD.
+        if(settings.preview()&&holdingRemote(mc)&&STRIKES.isEmpty()
+                &&mc.gui.screen()==null&&mc.gui.overlay()==null){
+            var pos=TargetHudState.displayTarget();
+            if(pos!=null){
+                if(previewStart==0)previewStart=now;
+                next.add(new Column(pos.getX()+.5,pos.getY()+.14,pos.getZ()+.5,10,
+                        (now-previewStart)/50_000_000.0,240,true,StudioPreset.current().mainOrbRadius()));
             }
         }
-        if (next.isEmpty()) previewStart = 0;
+        if(next.isEmpty())previewStart=0;
         STRIKES.removeIf(s -> s.world()!=ctx.level() || (now-s.started())/50_000_000.0 >= s.packet().chargeTicks()+CinematicBlackout.retireAfterImpact(s.packet().chargeTicks()));
         for (Strike strike:STRIKES) {
             var p = strike.packet();
@@ -170,7 +171,7 @@ public final class GpuProbe {
             preparedPipeline = RenderSystem.getCompiledPipelineNullable(pipeline);
             preparedPlasma = false;
             if (preparedPipeline == null) { skipped++; status="stock pipeline unavailable"; return; }
-            if (settings.experimentalShader() && !plasmaDrawFailed) {
+            if (settings.experimentalShader() && !plasmaDrawFailed && !extracted.get(0).preview()) {
                 var advanced = PLASMA.getOrCompile();
                 if (advanced != null && !advanced.isClosed()) {
                     preparedPipeline = advanced;
@@ -239,6 +240,11 @@ public final class GpuProbe {
     }
     private static void mesh(VertexConsumer v,Column c,Vec3 camera) {
         double x=c.x()-camera.x,y=c.y()-camera.y,z=c.z()-camera.z;
+        if(c.preview()){
+            TargetReticle.mesh((vx,vy,vz,r,g,b,a)->v.addVertex((float)vx,(float)vy,(float)vz).setColor(r,g,b,a),
+                    x,y,z,c.age(),TargetHudState.target()!=null);
+            return;
+        }
         int sides=settings.quality().sides;
         // Only cosmetic LOD; leave the shared GPU lifecycle untouched.
         if (!c.preview() && x*x+z*z>256*256) sides=Math.min(sides,24);

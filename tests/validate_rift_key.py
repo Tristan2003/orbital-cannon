@@ -16,7 +16,7 @@ for e in dispatch['entries']:
     rotors.append(model)
 assert len({json.dumps(r,sort_keys=True) for r in rotors})==24
 chassis=load(a/'models/item/rift_key_chassis.json')
-assert len(chassis['elements'])==26
+assert len(chassis['elements'])==32
 assert 'firstperson_righthand' in chassis['display'] and 'gui' in chassis['display']
 for model in [chassis]+rotors:
     for e in model['elements']:
@@ -41,6 +41,7 @@ assert set(adv['criteria'])=={'has_nether_star'}
 assert adv['requirements']==[['has_nether_star']]
 assert adv['rewards']['recipes']==['orbitalcannon:rift_key']
 assert all(tex.split(':')[1].startswith('block/') for tex in chassis['textures'].values()), 'mixed atlas references'
+assert (a/'textures/block/rift_controller_palette.png').read_bytes()[:8]==b'\x89PNG\r\n\x1a\n'
 assert (a/'textures/block/rift_key_energy.png.mcmeta').exists()
 assert not (a/'textures/item/rift_key_energy.png').exists()
 m=Path('src/main/java/com/example/orbitalcannon')
