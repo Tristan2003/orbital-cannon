@@ -1,5 +1,5 @@
 #version 330
-// EVENT_HORIZON_STUDIO_ABI=20
+// EVENT_HORIZON_STUDIO_ABI=21
 #extension GL_ARB_separate_shader_objects : require
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
@@ -383,6 +383,54 @@ float accretionDisk(vec3 ray,vec3 orb,float radius,float age,float p,float limit
     }
     return life*min(1.35,direct+lensed);
 }
+// Each polar jet is an analytic, finite column containing a narrow core,
+// diffuse sheath and three twisting filaments. A broad cylinder bound
+// avoids integration for rays that cannot intersect the jet.
+float polarJet(vec3 ray,vec3 orb,float radius,float age,float p,float limit,float polarity){
+    float growth=eased((p-.40)/.25);
+    float unstable=eased((p-.65)/.29);
+    float collapse=eased((p-.86)/.12);
+    float life=growth*(1.-eased((p-.935)/.055));
+    if(life<.001||radius<.1)return 0.;
+    float extent=radius*mix(2.,8.,growth)*(1.-.84*collapse);
+    if(polarity<0.)extent*=.70;
+    float base=orb.y+polarity*radius*.995;
+    float end=base+polarity*extent;
+    float low=min(base,end),high=max(base,end);
+    float maxWidth=radius*.34;
+    vec2 span=diskCylinder(ray,orb,maxWidth);
+    span=vec2(max(0.,span.x),min(limit,span.y));
+    if(abs(ray.y)<1e-7){
+        if(low>0.||high<0.)return 0.;
+    }else{
+        float t0=low/ray.y,t1=high/ray.y;
+        span=vec2(max(span.x,min(t0,t1)),min(span.y,max(t0,t1)));
+    }
+    if(span.y<=span.x)return 0.;
+    float lengthAlong=span.y-span.x;
+    float optical=0.;
+    // Fixed eight samples in a bounded interval, independent of world size.
+    for(int i=0;i<8;i++){
+        float t=mix(span.x,span.y,(float(i)+.5)/8.);
+        vec3 q=ray*t-orb;
+        float h=clamp((q.y*polarity-radius*.995)/extent,0.,1.);
+        float phase=h*13.-age*(.24+.25*unstable)*polarity;
+        float width=radius*(.12+.13*h)*(1.-.38*collapse);
+        vec2 bend=vec2(sin(phase*.41),cos(phase*.38))*radius*.065*h*unstable;
+        vec2 local=q.xz-bend;
+        float r=length(local);
+        float theta=atan(local.y,local.x+.00001);
+        float pulse=.72+.28*sin(h*32.-age*.42);
+        float core=exp(-pow(r/max(.04,width*.23),2.));
+        float sheath=exp(-pow(r/max(.04,width*.88),2.));
+        float helix=pow(.5+.5*cos(theta*3.+phase*3.),10.);
+        float filament=bump(r-width*.63,max(.05,width*.13))*helix;
+        float axial=(1.-eased((h-.72)/.28))*(.8+.2*eased(h/.08));
+        optical+=(core*.92+sheath*.14+filament*(.62+.35*unstable))*pulse*axial;
+    }
+    optical*=lengthAlong/(8.*max(.05,radius*.10));
+    return life*(1.-exp(-optical*1.7));
+}
 void main(){
     vec3 baseColor=texture(SceneColor,uv).rgb;
     vec3 original=baseColor;
@@ -720,6 +768,13 @@ void main(){
             scene=mix(scene,vec3(1.),core*spawnIntensity);
             scene+=WHITE*(1.-exp(-halo*.2))*.14*spawnIntensity*(1.-core);
         }
+    }
+    // The bipolar jets follow the main singularity's poles. Lower energy
+    // is naturally hidden by solid terrain via the original scene depth.
+    if(mod(floor(lensAnchor.w*32.+.01),2.)>.5 && after<0. && opening>.002){
+        float jets=polarJet(ray,mainCenter,radius,age,p,foregroundLimit,1.)
+                  +polarJet(ray,mainCenter,radius,age,p,foregroundLimit,-1.);
+        scene+=WHITE*min(1.25,jets)*opening;
     }
     // Disk is layered in front of visible opaque geometry only. The back
     // half is hidden by the main orb and foreground terrain. The bent far

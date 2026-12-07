@@ -93,9 +93,9 @@ def setup(wall=False,pattern=False,background=False,sky_only=False,foreground_on
     active(0x84C1);bindtex(0x0DE1,textures[1]);dd=(F*len(depth))(*depth);teximage(0x0DE1,0,0x822E,W,H,0,0x1903,0x1406,C.cast(dd,P))
     return bytes(rgb)
 clear=gl('Clear',None,U);draw=gl('DrawArrays',None,U,I,I);read=gl('ReadPixels',None,I,I,I,I,U,U,P)
-def render(age=180,opening=1,fade=1,refraction=1,radius=30,studio=(0,0,0,0),secondary_burial=0,secondary_distance=1,main_radius=30,lens_strength=0,lens_radius=2.5,secondary_lens=0,collapse_refraction=0,charge=240,debris=0,shake=0,target_xyz=(0,-20,-100),pressure=0,arcs=0,disk=0):
+def render(age=180,opening=1,fade=1,refraction=1,radius=30,studio=(0,0,0,0),secondary_burial=0,secondary_distance=1,main_radius=30,lens_strength=0,lens_radius=2.5,secondary_lens=0,collapse_refraction=0,charge=240,debris=0,shake=0,target_xyz=(0,-20,-100),pressure=0,arcs=0,disk=0,jets=0):
     tex=[0.]*16;tex[0:4]=[age,charge,main_radius,fade];tex[4:8]=[opening,radius,secondary_distance,refraction];tex[8:12]=studio;tex[12:16]=[*target_xyz,1+secondary_burial]
-    upload(ubo,dyn,identity+tex+[collapse_refraction,debris*.25+pressure*.5+arcs*.125+disk*.0625,shake,1]+[lens_strength,lens_radius,secondary_lens,0]);clear(0x4000);draw(4,0,6)
+    upload(ubo,dyn,identity+tex+[collapse_refraction,debris*.25+pressure*.5+arcs*.125+disk*.0625+jets*.03125,shake,1]+[lens_strength,lens_radius,secondary_lens,0]);clear(0x4000);draw(4,0,6)
     pixels=(C.c_ubyte*(W*H*4))();read(0,0,W,H,0x1908,0x1401,C.cast(pixels,P));assert gl('GetError',U)()==0;return bytes(pixels)
 def pixel(im,x,y):return im[(y*W+x)*4:(y*W+x)*4+3]
 def test_main_lensing():
@@ -289,6 +289,29 @@ def test_accretion_disk():
     assert off==on,'disk visible through foreground'
     print('PASS accretion disk formation, rotating emissivity, depth occlusion, blackout and retirement')
 
+def test_polar_jets():
+    args=dict(charge=320,studio=(.5,8,15,1),secondary_distance=50,
+              secondary_burial=.501,main_radius=20,radius=20,refraction=0)
+    def compare(age,**kw):
+        return render(age=age,**args,**kw,jets=0),render(age=age,**args,**kw,jets=1)
+    setup(pattern=True,sky_only=True)
+    for age in (80,239,240,280,319.9,330):
+        off,on=compare(age)
+        assert off==on,'jets outside formation'
+    off,on=compare(160)
+    assert off!=on,'polar jets invisible'
+    assert any(pixel(on,x,y)!=pixel(off,x,y) for y in range(70,H) for x in range(55,73)), 'upper jet absent'
+    assert any(pixel(on,x,y)!=pixel(off,x,y) for y in range(0,45) for x in range(55,73)), 'lower jet absent in unobstructed synthetic scene'
+    off2,on2=compare(195)
+    assert off2!=on2,'jets absent during instability'
+    assert bytes(abs(a-b) for a,b in zip(off,on))!=bytes(abs(a-b) for a,b in zip(off2,on2)), 'jet plasma not animated'
+    setup(pattern='inverted',sky_only=True)
+    assert compare(160)[1]==on,'jets revealed sky texture'
+    setup(foreground_only=True)
+    off,on=compare(160,target_xyz=(0,-20,-180))
+    assert off==on,'jets visible through foreground'
+    print('PASS bipolar jets, plasma animation, depth occlusion, silent horizon and retirement')
+
 if '--lensing-only' in sys.argv:
     test_main_lensing()
     test_secondary_lensing()
@@ -299,6 +322,7 @@ if '--lensing-only' in sys.argv:
     test_pressure_dome()
     test_energy_arcs()
     test_accretion_disk()
+    test_polar_jets()
     sys.exit(0)
 
 # V2.5.6: half-buried opaque orb, foreground occlusion, 40-second recovery.
@@ -417,3 +441,5 @@ test_pressure_dome()
 test_energy_arcs()
 
 test_accretion_disk()
+
+test_polar_jets()
