@@ -93,9 +93,9 @@ def setup(wall=False,pattern=False,background=False,sky_only=False,foreground_on
     active(0x84C1);bindtex(0x0DE1,textures[1]);dd=(F*len(depth))(*depth);teximage(0x0DE1,0,0x822E,W,H,0,0x1903,0x1406,C.cast(dd,P))
     return bytes(rgb)
 clear=gl('Clear',None,U);draw=gl('DrawArrays',None,U,I,I);read=gl('ReadPixels',None,I,I,I,I,U,U,P)
-def render(age=180,opening=1,fade=1,refraction=1,radius=30,studio=(0,0,0,0),secondary_burial=0,secondary_distance=1,main_radius=30,lens_strength=0,lens_radius=2.5,secondary_lens=0):
+def render(age=180,opening=1,fade=1,refraction=1,radius=30,studio=(0,0,0,0),secondary_burial=0,secondary_distance=1,main_radius=30,lens_strength=0,lens_radius=2.5,secondary_lens=0,collapse_refraction=0):
     tex=[0.]*16;tex[0:4]=[age,240,main_radius,fade];tex[4:8]=[opening,radius,secondary_distance,refraction];tex[8:12]=studio;tex[12:16]=[0,-20,-100,1+secondary_burial]
-    upload(ubo,dyn,identity+tex+[1,1,1,1]+[lens_strength,lens_radius,secondary_lens,0]);clear(0x4000);draw(4,0,6)
+    upload(ubo,dyn,identity+tex+[collapse_refraction,1,1,1]+[lens_strength,lens_radius,secondary_lens,0]);clear(0x4000);draw(4,0,6)
     pixels=(C.c_ubyte*(W*H*4))();read(0,0,W,H,0x1908,0x1401,C.cast(pixels,P));assert gl('GetError',U)()==0;return bytes(pixels)
 def pixel(im,x,y):return im[(y*W+x)*4:(y*W+x)*4+3]
 def test_main_lensing():
@@ -150,9 +150,34 @@ def test_secondary_lensing():
     assert render(age=270,**args,secondary_lens=0)==render(age=270,**args,secondary_lens=1),'secondary lens persists after impact'
     print('PASS secondary lenses: formation, moving contour distortion, blackout, foreground and retirement')
 
+def test_collapse_refraction():
+    args=dict(refraction=0,studio=(.5,5,9,1))
+    setup(background=True)
+    def compare(age,opening=1):
+        off=render(age=age,opening=opening,**args,collapse_refraction=0)
+        on=render(age=age,opening=opening,**args,collapse_refraction=1)
+        return off,on
+    assert compare(185)[0]==compare(185)[1],'collapse starts too soon'
+    off,on=compare(226)
+    assert off!=on,'no inward contour refraction'
+    assert pixel(off,64,64)==pixel(on,64,64),'collapse changes opaque core'
+    off1,on1=compare(250,0)
+    off2,on2=compare(265,0)
+    diff=lambda a,b:{i for i in range(0,len(a),4) if a[i:i+3]!=b[i:i+3]}
+    assert diff(off1,on1) and diff(off2,on2),'outward refraction missing'
+    assert diff(off1,on1)!=diff(off2,on2),'outward front did not move'
+    off,on=compare(300,0)
+    assert off==on,'collapse refraction persists after recovery'
+    setup(pattern=True,sky_only=True)
+    for age in (226,250,265):
+        off,on=compare(age,1 if age<240 else 0)
+        assert off==on,'collapse refraction lights empty sky'
+    print('PASS collapse refraction: inward phase displacement, expanding pulse, opaque core, blackout and recovery')
+
 if '--lensing-only' in sys.argv:
     test_main_lensing()
     test_secondary_lensing()
+    test_collapse_refraction()
     sys.exit(0)
 
 # V2.5.6: half-buried opaque orb, foreground occlusion, 40-second recovery.
@@ -257,3 +282,5 @@ print('PASS discharge radius matches snapshotted main orb radius')
 test_main_lensing()
 
 test_secondary_lensing()
+
+test_collapse_refraction()

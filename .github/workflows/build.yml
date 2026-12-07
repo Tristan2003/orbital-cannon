@@ -12,7 +12,7 @@ jobs:
       - run: chmod +x gradlew && ./gradlew build
       - name: Install headless OpenGL dependencies
         run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libgl1-mesa-dri libegl-mesa0
-      - name: Main and secondary lensing shader regressions
+      - name: Main, secondary and collapse refraction shader regressions
         run: |
           python3 tests/validate_scene_resonance_gl.py --lensing-only
           python3 tests/validate_scene_resonance_gl.py --lensing-only --zero-to-one
