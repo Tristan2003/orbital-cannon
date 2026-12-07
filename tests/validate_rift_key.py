@@ -22,7 +22,7 @@ for model in [chassis]+rotors:
     for e in model['elements']:
         assert all(x<y for x,y in zip(e['from'],e['to']))
         assert set(e['faces'])=={'up','down','north','south','east','west'}
-png=(a/'textures/item/rift_key_energy.png').read_bytes()
+png=(a/'textures/block/rift_key_energy.png').read_bytes()
 assert png[:8]==b'\x89PNG\r\n\x1a\n'
 assert struct.unpack('>II',png[16:24])==(16,192)
 pos=8;compressed=b''
@@ -36,7 +36,13 @@ assert len(zlib.decompress(compressed))==192*(16*4+1)
 recipe=load(root/'data/orbitalcannon/recipe/rift_key.json')
 assert recipe['result']=={'id':'orbitalcannon:orbital_remote','count':1}
 assert set(''.join(recipe['pattern']).replace(' ',''))==set(recipe['key'])
-assert not (root/'data/orbitalcannon/advancement/recipes/tools/rift_key.json').exists()
+adv=load(root/'data/orbitalcannon/advancement/recipes/tools/rift_key.json')
+assert set(adv['criteria'])=={'has_nether_star'}
+assert adv['requirements']==[['has_nether_star']]
+assert adv['rewards']['recipes']==['orbitalcannon:rift_key']
+assert all(tex.split(':')[1].startswith('block/') for tex in chassis['textures'].values()), 'mixed atlas references'
+assert (a/'textures/block/rift_key_energy.png.mcmeta').exists()
+assert not (a/'textures/item/rift_key_energy.png').exists()
 m=Path('src/main/java/com/example/orbitalcannon')
 for p in ['OrbitalRemoteItem.java','OrbitalStrike.java']:
     text=(m/p).read_text()

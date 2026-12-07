@@ -6,7 +6,7 @@
     "dark": "minecraft:block/polished_blackstone",
     "metal": "minecraft:block/netherite_block",
     "silver": "minecraft:block/iron_block",
-    "energy": "orbitalcannon:item/rift_key_energy"
+    "energy": "orbitalcannon:block/rift_key_energy"
   },
   "display": {
     "gui": {
