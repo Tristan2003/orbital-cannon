@@ -1,5 +1,7 @@
 package com.example.orbitalcannon.client;
 
+import com.example.orbitalcannon.StrikeTimeline;
+
 import com.example.orbitalcannon.OrbitalCannonMod;
 import com.example.orbitalcannon.network.OrbitalBeamPayload;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -36,7 +38,7 @@ public final class GpuProbe {
     private static final Vector3f ZERO = new Vector3f();
     private static final Matrix4f IDENTITY = new Matrix4f();
     private record Strike(OrbitalBeamPayload packet, ClientLevel world, long started) {}
-    private record Column(double x,double y,double z,double height,double age,double charge, boolean preview) {}
+    private record Column(double x,double y,double z,double height,double age,double charge, boolean preview,double mainRadius) {}
     private static final List<Strike> STRIKES = new ArrayList<>();
     private static List<Column> extracted = List.of();
     private static ClientLevel lastWorld;
@@ -105,6 +107,7 @@ public final class GpuProbe {
         extractions++;
         eclipseView=null;
         long now = System.nanoTime();
+        StudioPreset.poll(FabricLoader.getInstance().getConfigDir(),now,LOG::info);
         if (lastWorld != ctx.level()) {
             STRIKES.removeIf(s -> s.world()!=ctx.level());
             lastWorld = ctx.level();
@@ -114,23 +117,24 @@ public final class GpuProbe {
         if (pipeline == null || failed) { extracted = List.of(); terrainBuilder=null;terrainSnapshot=null;report(now); return; }
         List<Column> next = new ArrayList<>();
         Minecraft mc = Minecraft.getInstance();
-        // Non-destructive preview: aim the remote at a nearby block; do not fire.
-        if (settings.preview() && holdingRemote(mc) && STRIKES.isEmpty()) {
-            HitResult hit = mc.player.pick(48,1.0f,false);
-            if (hit instanceof BlockHitResult block && hit.getType()==HitResult.Type.BLOCK) {
-                var pos = block.getBlockPos();
-                if (previewStart == 0) previewStart = now;
-                double previewAge = ((now-previewStart)/50_000_000.0)%200;
-                next.add(new Column(pos.getX()+.5,pos.getY()+1.15,pos.getZ()+.5,10,previewAge,120,true));
+        // The non-firing preview is now the reference-style target reticle,
+        // not a miniature singularity. Use the same lock/aim as the HUD.
+        if(settings.preview()&&holdingRemote(mc)&&STRIKES.isEmpty()
+                &&mc.gui.screen()==null&&mc.gui.overlay()==null){
+            var pos=TargetHudState.displayTarget();
+            if(pos!=null){
+                if(previewStart==0)previewStart=now;
+                next.add(new Column(pos.getX()+.5,pos.getY()+.14,pos.getZ()+.5,10,
+                        (now-previewStart)/50_000_000.0,240,true,StudioPreset.current().mainOrbRadius()));
             }
         }
-        if (next.isEmpty()) previewStart = 0;
-        STRIKES.removeIf(s -> s.world()!=ctx.level() || (now-s.started())/50_000_000.0 >= s.packet().chargeTicks()+CinematicBlackout.RETIRE_AFTER_IMPACT_TICKS);
+        if(next.isEmpty())previewStart=0;
+        STRIKES.removeIf(s -> s.world()!=ctx.level() || (now-s.started())/50_000_000.0 >= s.packet().chargeTicks()+CinematicBlackout.retireAfterImpact(s.packet().chargeTicks()));
         for (Strike strike:STRIKES) {
             var p = strike.packet();
             double age = (now-strike.started())/50_000_000.0;
             next.add(new Column(p.x()+.5,p.groundY()+.4,p.z()+.5,
-                    Math.max(1,p.satelliteY()-p.groundY()),age,p.chargeTicks(),false));
+                    Math.max(1,p.satelliteY()-p.groundY()),age,p.chargeTicks(),false,Math.max(5,Math.min(65,p.radiusTenths()/10.0))));
         }
         extracted = List.copyOf(next);
         extractContours(ctx.level(), now);
@@ -167,7 +171,7 @@ public final class GpuProbe {
             preparedPipeline = RenderSystem.getCompiledPipelineNullable(pipeline);
             preparedPlasma = false;
             if (preparedPipeline == null) { skipped++; status="stock pipeline unavailable"; return; }
-            if (settings.experimentalShader() && !plasmaDrawFailed) {
+            if (settings.experimentalShader() && !plasmaDrawFailed && !extracted.get(0).preview()) {
                 var advanced = PLASMA.getOrCompile();
                 if (advanced != null && !advanced.isClosed()) {
                     preparedPipeline = advanced;
@@ -214,7 +218,7 @@ public final class GpuProbe {
         double x=c.x()-camera.x,y=c.y()-camera.y,z=c.z()-camera.z;
         if(x*x+z*z>256*256)sides=Math.min(sides,24);
         if(x*x+z*z>512*512)sides=Math.min(sides,12);
-        CINEMATIC.render(renderer,new RiftVisuals.Frame(c.age(),c.charge(),c.height(),1,sides),
+        CINEMATIC.render(renderer,new RiftVisuals.Frame(c.age(),c.charge(),c.height(),1,sides,c.mainRadius()),
                 x,y,z,snapshot.view(),snapshot.projection(),settings.realisticPortal(),camera.y,snapshot.terrain(),settings.depthAwareEclipse());
     }
     private static void captureEclipse(Matrix4f view,GpuBufferSlice projection){
@@ -229,18 +233,33 @@ public final class GpuProbe {
         if(selected!=null)eclipseView=new EclipseView(selected,preparedCamera,view,projection,
                 terrainSnapshot!=null&&terrainSnapshot.matches(selected.x(),selected.z())?terrainSnapshot:null);
     }
+    static boolean cameraShakeEnabled(){return settings!=null&&settings.cameraShake()&&!com.example.orbitalcannon.RiftArmor.fullSet(Minecraft.getInstance().player);}
     public static boolean blackoutVisible(){return CINEMATIC.visible();}
+    /** Gate only presentation, not game options or player input. A failed
+     * compositor or world transition cannot leave the vanilla HUD hidden. */
+    public static boolean suppressVanillaHud(){
+        if(!realStrike()||!CINEMATIC.visible()||Minecraft.getInstance().level!=lastWorld)return false;
+        Column c=extracted.get(0);
+        return CinematicBlackout.opacity(c.age(),c.charge())>.78;
+    }
     private static float wrap256(double value) {
         return (float)(value - Math.floor(value / 256.0) * 256.0);
     }
     private static void mesh(VertexConsumer v,Column c,Vec3 camera) {
         double x=c.x()-camera.x,y=c.y()-camera.y,z=c.z()-camera.z;
+        if(c.preview()){
+            TargetReticle.mesh((vx,vy,vz,r,g,b,a)->v.addVertex((float)vx,(float)vy,(float)vz).setColor(r,g,b,a),
+                    x,y,z,c.age(),TargetHudState.target()!=null);
+            return;
+        }
         int sides=settings.quality().sides;
         // Only cosmetic LOD; leave the shared GPU lifecycle untouched.
         if (!c.preview() && x*x+z*z>256*256) sides=Math.min(sides,24);
         if (!c.preview() && x*x+z*z>512*512) sides=Math.min(sides,12);
-        RealisticRift.mesh((vx,vy,vz,r,g,b,a) -> v.addVertex((float)vx,(float)vy,(float)vz).setColor(r,g,b,a),
-                new RiftVisuals.Frame(c.age(),c.charge(),c.height(),c.preview()?.19:1.0,sides),x,y,z,true);
+        if(StrikeTimeline.silent(c.age(),c.charge()))return;
+        float visibility=(float)StrikeTimeline.visibility(c.age(),c.charge());
+        RealisticRift.mesh((vx,vy,vz,r,g,b,a) -> v.addVertex((float)vx,(float)vy,(float)vz).setColor(r,g,b,a*visibility),
+                RiftVisuals.visualFrame(new RiftVisuals.Frame(c.age(),c.charge(),c.height(),c.preview()?.19:1.0,sides,c.mainRadius())),x,y,z,true,c.preview());
     }
     public static String hudPhase() {
         if(extracted.isEmpty()) return "IDLE | "+settings.quality();
@@ -316,13 +335,13 @@ public final class GpuProbe {
         failed=true;
         prepared=null;
         status="disabled: "+phase;
-        LOG.error("GPU overlay disabled at {}; original server display effects remain",phase,e);
+        LOG.error("GPU overlay disabled at {}; server audio and strike mechanics remain",phase,e);
     }
     private static void report(long now) {
         if(now-lastReport<3_000_000_000L) return;
         lastReport=now;
         if(!extracted.isEmpty() && now-lastDraw>3_000_000_000L && !failed && uploads>0) {
-            LOG.warn("GPU requested but no recent draw; classic transparency hook may be bypassed. Original display renderer remains.");
+            LOG.warn("GPU requested but no recent draw; classic transparency hook may be bypassed. Check renderer compatibility; no legacy display entities are spawned.");
         }
         LOG.info("mode={} status={} extracts={} prepares={} uploads={} hooks={} draws={} skips={} activeColumns={} sodium={} iris={} shader={} plasmaDraws={} stockDraws={}",
                 settings.mode(),status,extractions,prepares,uploads,hooks,draws,skipped,extracted.size(),sodium,iris,shaderStatus(),plasmaDraws,stockDraws);

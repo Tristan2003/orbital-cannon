@@ -1,0 +1,5 @@
+# Studio 2.9.11 — verified log diagnosis
+
+The user log identified the obsolete recipe_unlocked condition (expected recipes, not recipe), which invalidated the advancement and prevented world registry loading. Although 2.9.10 removed the advancement in GitHub, the local game still loaded it. This patch restores the recipe-book advancement with only the accepted inventory_changed criterion; its requirements match that one criterion. Obtaining a Nether Star unlocks the recipe. This overwrites the obsolete file rather than relying on its deletion from old outputs.
+
+The separate CuboidItemModelWrapper error reported mixed blocks and items texture atlases. Move the animated Rift Key energy texture and metadata to textures/block, and reference orbitalcannon:block/rift_key_energy in the common chassis model. All other inherited textures already use the block atlas. The 24 rotor poses and model clock remain. Tests check the single atlas and consistent advancement criteria. These changes do not edit world saves. Clean rebuild and restart required. Exact runtime verification still pending.

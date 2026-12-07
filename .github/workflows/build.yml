@@ -10,6 +10,47 @@ jobs:
           distribution: temurin
           java-version: 25
       - run: chmod +x gradlew && ./gradlew build
+      - name: Strike clock and audio schedule regression
+        run: |
+          mkdir -p build/timeline-test
+          javac -d build/timeline-test src/main/java/com/example/orbitalcannon/StrikeTimeline.java src/main/java/com/example/orbitalcannon/OrbitalAudioTimeline.java tests/OrbitalAudioTimelineSmokeTest.java
+          java -cp build/timeline-test com.example.orbitalcannon.OrbitalAudioTimelineSmokeTest
+      - name: Impact zone regression
+        run: |
+          mkdir -p build/impact-test
+          javac -d build/impact-test src/main/java/com/example/orbitalcannon/ImpactZone.java tests/ImpactZoneSmokeTest.java
+          java -cp build/impact-test com.example.orbitalcannon.ImpactZoneSmokeTest
+      - name: Physical gravity regression
+        run: |
+          mkdir -p build/gravity-test
+          javac -d build/gravity-test src/main/java/com/example/orbitalcannon/StrikeTimeline.java src/main/java/com/example/orbitalcannon/GravityField.java src/main/java/com/example/orbitalcannon/LockedPreset.java tests/GravityFieldSmokeTest.java
+          java -cp build/gravity-test com.example.orbitalcannon.GravityFieldSmokeTest
+      - name: Gravitational time dilation regression
+        run: |
+          javac -cp build/gravity-test -d build/gravity-test src/main/java/com/example/orbitalcannon/TimeDilation.java tests/TimeDilationSmokeTest.java
+          java -cp build/gravity-test com.example.orbitalcannon.TimeDilationSmokeTest
+      - name: Locked preset regression
+        run: |
+          javac -cp build/gravity-test -d build/gravity-test src/main/java/com/example/orbitalcannon/StrikeRadius.java src/main/java/com/example/orbitalcannon/StrikeCooldown.java src/main/java/com/example/orbitalcannon/BedrockDestruction.java tests/LockedPresetSmokeTest.java
+          java -cp build/gravity-test com.example.orbitalcannon.LockedPresetSmokeTest
+      - name: Rift Key asset and single-mode regression
+        run: python3 tests/validate_rift_key.py
+      - name: Immersive HUD regression
+        run: python3 tests/validate_immersive_hud.py
+      - name: Rift armour asset and immunity regression
+        run: python3 tests/validate_rift_armor.py
+      - name: Celestial arsenal regression
+        run: |
+          python3 tests/validate_celestial_arsenal.py
+          mkdir -p build/celestial-test
+          javac -d build/celestial-test src/main/java/com/example/orbitalcannon/CelestialPattern.java tests/CelestialPatternSmokeTest.java
+          java -cp build/celestial-test com.example.orbitalcannon.CelestialPatternSmokeTest
+      - name: Install headless OpenGL dependencies
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libgl1-mesa-dri libegl-mesa0
+      - name: Main, secondary and collapse refraction shader regressions
+        run: |
+          python3 tests/validate_scene_resonance_gl.py --lensing-only
+          python3 tests/validate_scene_resonance_gl.py --lensing-only --zero-to-one
       - uses: actions/upload-artifact@v4
         with:
           name: orbital-cannon-jar

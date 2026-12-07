@@ -1,1 +1,20 @@
-{"type":"minecraft:crafting_shaped","category":"equipment","pattern":[" A ","ONO"," G "],"key":{"A":"minecraft:amethyst_shard","O":"minecraft:crying_obsidian","N":"minecraft:nether_star","G":"minecraft:gold_ingot"},"result":{"id":"orbitalcannon:orbital_remote","count":1}}
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " E ",
+    "NSN",
+    "OAO"
+  ],
+  "key": {
+    "E": "minecraft:ender_eye",
+    "N": "minecraft:netherite_ingot",
+    "S": "minecraft:nether_star",
+    "O": "minecraft:crying_obsidian",
+    "A": "minecraft:amethyst_shard"
+  },
+  "result": {
+    "id": "orbitalcannon:orbital_remote",
+    "count": 1
+  }
+}

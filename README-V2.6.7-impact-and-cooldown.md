@@ -1,0 +1,7 @@
+# Studio 2.6.7 — impact zone and adjustable cooldown
+
+BREACH executes vanilla kill on entities within a spherical 30-block radius at the impact tick, including players and the shooter. Existing items, vehicles and other entities selected by vanilla can also be removed; the game may spawn new drops during death. Surviving players within 50 blocks receive darkness I (5s), nausea I (8s), slowness II (10s), and weakness I (15s). Selectors are relative to the strike centre in its own dimension. ECHO remains visual-only. Terrain excavation and the white shaft are unchanged.
+
+The F8 cooldown slider ranges from 0 to 120 seconds, defaults to 45, and saves cooldownSeconds in the same properties file. The local server reads the value on each successful confirmation. Remote clients cannot set a dedicated server's cooldown; its administrator can edit that server's config/event-horizon-studio.properties. The slider does not clear a cooldown already running. The existing single-active-strike restriction remains: a strike occupies about 20 server seconds from confirmation to completion even when cooldown is 0. The client cinematic can outlast that restriction.
+
+Test only in a disposable or backed-up world; BREACH can kill your own character, pets and other players. Confirm ECHO does not affect entities. Place entities at 29, 31 and 51 blocks at the same height as the target to verify spherical ranges. Test the slider by setting 0 and firing again after the active strike ends. Java compilation does not prove runtime command behavior.

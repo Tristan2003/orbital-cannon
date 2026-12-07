@@ -13,7 +13,7 @@ final class RealisticRift {
     private static final C DIM = new C(.58f,.80f,.90f);
 
     static double opening(RiftVisuals.Frame f){return smooth((f.age()/f.charge()-1./6)/.44)*(1-smooth((f.age()-f.charge()+2)/4));}
-    static double radius(RiftVisuals.Frame f){return f.unit()*(3.0+27.0*opening(f));}
+    static double radius(RiftVisuals.Frame f){return f.unit()*(3.0+(f.mainRadius()-3.0)*opening(f));}
 
     /** Camera-facing proxy for the optional analytic ray shader. Camera is origin. */
     static boolean proxy(RiftVisuals.Sink v,RiftVisuals.Frame f,double x,double y,double z){
@@ -52,35 +52,44 @@ final class RealisticRift {
             // No additive portal shell here. The analytic shader now supplies the solid black orb directly.
         }
 
-        // Stage 5 fallback: six smaller void fragments spawn from light shafts near the ground,
-        // orbit the huge ground orb faster and faster, then collapse into the centre.
-        if(p>.52 && d<2.2){
-            double orbitIn=smooth((p-.52)/.09);
+        // Same staggered formation schedule as the depth-aware GPU shader.
+        if(t>=SecondaryOrbSequence.FIRST_ARRIVAL-SecondaryOrbSequence.DESCENT && d<2.2){
             double collapse=smooth((p-.86)/.12);
             double vanish=1-smooth((d+.02)/.30);
-            for(int i=0;i<6;i++){
-                double phase=i*TAU/6;
-                double elapsed=Math.max(0,p-.52), span=.46;
-                double q=Math.min(elapsed,span);
-                double speed=.035*c*(q+8*q*q*q/(3*span*span)+9*Math.max(0,elapsed-span));
-                double theta=phase+speed;
-                double radial=mix(36*u,0,collapse);
-                double altitude=y+u*(5 + .15*Math.sin(theta*1.8+phase))*(1-collapse*.7);
-                double visibility=orbitIn*vanish;
+            StudioPreset preset=StudioPreset.current();
+            double orbit=preset.secondaryOrbitRadius(f.mainRadius()*u,u);
+            for(int i=0;i<SecondaryOrbSequence.COUNT;i++){
+                double phase=i*TAU/SecondaryOrbSequence.COUNT;
+                double arrival=SecondaryOrbSequence.arrival(i),since=t-arrival;
+                if(since>=-SecondaryOrbSequence.DESCENT && since<SecondaryOrbSequence.FADE_END){
+                    double landing=phase+SecondaryOrbSequence.spin(arrival,c,preset.maximumOrbitalSpeed());
+                    double bx=x+orbit*Math.cos(landing),bz=z+orbit*Math.sin(landing);
+                    double h=Math.max(160*u,f.height());
+                    double low=y+h*(1-smooth((since+SecondaryOrbSequence.DESCENT)/SecondaryOrbSequence.DESCENT));
+                    double alpha=1-smooth((since-2)/6);
+                    if(low<y+h && alpha>.001)column(v,bx,bz,low,y+h,1.25*u,n,new C(1,1,1),alpha);
+                }
+                if(since<0)continue;
+                double growth=smooth(since/4);
+                double theta=phase+SecondaryOrbSequence.spin(t,c,preset.maximumOrbitalSpeed());
+                double radial=mix(orbit,0,collapse);
+                double visibility=growth*vanish;
                 if(visibility<.002)continue;
-                double sr=u*5*(1-.25*collapse);
-                double ox=x+radial*Math.cos(theta), oz=z+radial*Math.sin(theta);
-                // short white spawn beams rising from the ground into each orb
-                double beamA=visibility*(1-smooth((p-.68)/.12))*.55;
-                if(beamA>.001) streak(v,ox,y,oz,ox,altitude,oz,u*.18,WHITE,beamA);
-                fragmentRim(v,ox,altitude,oz,sr,n,visibility);
+                double sr=u*preset.secondaryOrbRadius()*growth*(1-.25*collapse);
+                double altitude=y+preset.secondaryCenterHeight(sr);
+                double ox=x+radial*Math.cos(theta),oz=z+radial*Math.sin(theta);
+                fragmentRim(v,ox,altitude,oz,sr,n,visibility*preset.rimBrightness()/100,y);
             }
         }
-        // Upward strike geometry removed from fallback path; the detonation is now conveyed
-        // by the implosion pulse and pressure shell only.
+        // Compatibility renderer: actual cylindrical geometry, never a billboard.
+        // Skip the miniature aiming preview and keep the same impact envelope as GLSL.
+        if(!groundTrace && d>=0 && d<28){
+            double a=1-smooth((d-14)/14);
+            column(v,x,z,y,y+1024*u,f.mainRadius()*u,n,new C(1,1,1),a);
+        }
     }
 
-    private static void fragmentRim(RiftVisuals.Sink v,double x,double y,double z,double r,int n,double a){
+    private static void fragmentRim(RiftVisuals.Sink v,double x,double y,double z,double r,int n,double a,double ground){
         double len=Math.sqrt(x*x+y*y+z*z);if(len<.001||r<.001)return;
         double nx=x/len,ny=y/len,nz=z/len,rx=nz,rz=-nx,l=Math.hypot(rx,rz);
         if(l<1e-6){rx=1;rz=0;l=1;}rx/=l;rz/=l;
@@ -88,11 +97,35 @@ final class RealisticRift {
         for(int i=0;i<n;i++)for(int band=0;band<2;band++){
             double inner=r*(band==0?.965:1.015),outer=r*(band==0?1.015:1.17);
             double ai=band==0?0:a*.8,ao=band==0?a*.8:0;
+            RimVertex[] quad=new RimVertex[4];
             for(int j=0;j<4;j++){
                 double angle=(i+(j>=2?1:0))*TAU/n,rad=(j==0||j==3)?inner:outer;
                 double q=rad*Math.cos(angle),w=rad*Math.sin(angle);
-                pt(v,x+rx*q+ux*w,y+uy*w,z+rz*q+uz*w,WHITE,(j==0||j==3)?ai:ao);
+                quad[j]=new RimVertex(x+rx*q+ux*w,y+uy*w,z+rz*q+uz*w,(j==0||j==3)?ai:ao);
             }
+            clipRim(v,quad,ground);
+        }
+    }
+    private record RimVertex(double x,double y,double z,double a){
+        RimVertex atGround(RimVertex other,double ground){
+            double t=(ground-y)/(other.y-y);
+            return new RimVertex(mix(x,other.x,t),ground,mix(z,other.z,t),mix(a,other.a,t));
+        }
+        void emit(RiftVisuals.Sink v){pt(v,x,y,z,WHITE,a);}
+    }
+    /** Clip each fallback quad against the same plane as the analytic sphere.
+     * The QUADS pipeline accepts triangulated pieces as degenerate quads. */
+    private static void clipRim(RiftVisuals.Sink v,RimVertex[] quad,double ground){
+        RimVertex[] clipped=new RimVertex[6];int count=0;
+        RimVertex prev=quad[3];
+        for(RimVertex next:quad){
+            if((prev.y>=ground)!=(next.y>=ground))clipped[count++]=prev.atGround(next,ground);
+            if(next.y>=ground)clipped[count++]=next;
+            prev=next;
+        }
+        if(count==4){for(int i=0;i<4;i++)clipped[i].emit(v);return;}
+        for(int i=1;i+1<count;i++){
+            clipped[0].emit(v);clipped[i].emit(v);clipped[i+1].emit(v);clipped[i+1].emit(v);
         }
     }
     private static void column(RiftVisuals.Sink v,double x,double z,double low,double high,double r,int n,C c,double alpha){

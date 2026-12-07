@@ -1,0 +1,3 @@
+# Studio 2.9.13 — guidebook API compatibility
+
+Addresses the three reported compileJava errors: explicitly select Filterable<Component> for written pages rather than Filterable<MutableComponent>; use addTag's boolean return instead of the removed getTags accessor; use a vanilla ItemEntity for the full-inventory fallback instead of the removed two-argument ServerPlayer.drop overload. The marker is released if spawning the remainder fails. Targeting HUD, recipe, key and all strike mechanics are unchanged. Compilation and in-game delivery still require verification against Minecraft 26.3.

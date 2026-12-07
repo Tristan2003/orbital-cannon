@@ -1,0 +1,5 @@
+# Studio 2.8.3 — blackout-preserving optical distortion
+
+The previous monochrome change removed hue but still exposed a grey image of the normal world in the lens field. This version removes that raw-scene reveal entirely. Valid lens samples remap world position and luminance before the existing cinematic contour-lighting calculation; sky with no illuminated geometry remains black. The lens bends the procedural terrain contours rather than overlaying the original scene. The original ray and sceneDistance still control opaque geometry and shaft occlusion. The 2.8.1 displacement coefficient, temporal envelope, F8 settings and all gameplay/audio remain unchanged. Shader ABI 11 rejects older custom overrides without deleting them.
+
+The headless regression checks a patterned sky with no surfaces stays identical with the lens on/off, and tests contour displacement on a rear surface, radius, occlusion, core opacity and recovery. Previous 2.8.2 CI passed. New tests and in-game appearance still require verification.

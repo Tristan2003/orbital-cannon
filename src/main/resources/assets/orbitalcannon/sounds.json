@@ -2,7 +2,8 @@
   "charge_whine": {
     "sounds": [
       {
-        "name": "orbitalcannon:charge_whine",
+        "name": "orbitalcannon:anime/charge",
+        "attenuation_distance": 512,
         "stream": true
       }
     ]
@@ -10,7 +11,8 @@
   "strike_blast": {
     "sounds": [
       {
-        "name": "orbitalcannon:strike_blast",
+        "name": "orbitalcannon:anime/blast",
+        "attenuation_distance": 768,
         "stream": true
       }
     ]
@@ -18,14 +20,100 @@
   "lock_beep": {
     "sounds": [
       {
-        "name": "orbitalcannon:lock_beep"
+        "name": "orbitalcannon:anime/lock",
+        "attenuation_distance": 16
       }
     ]
   },
   "beam_hum": {
     "sounds": [
       {
-        "name": "orbitalcannon:beam_hum",
+        "name": "orbitalcannon:anime/gravity",
+        "attenuation_distance": 384,
+        "stream": true
+      }
+    ]
+  },
+  "gravity_bed": {
+    "subtitle": "subtitles.orbitalcannon.gravity_bed",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/gravity",
+        "attenuation_distance": 512,
+        "stream": true
+      }
+    ]
+  },
+  "shaft_fall": {
+    "subtitle": "subtitles.orbitalcannon.shaft_fall",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/descent",
+        "attenuation_distance": 384
+      }
+    ]
+  },
+  "shaft_contact": {
+    "subtitle": "subtitles.orbitalcannon.shaft_contact",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/contact",
+        "attenuation_distance": 384
+      }
+    ]
+  },
+  "orb_snap": {
+    "subtitle": "subtitles.orbitalcannon.orb_snap",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/snap",
+        "attenuation_distance": 384
+      }
+    ]
+  },
+  "heart_pulse": {
+    "subtitle": "subtitles.orbitalcannon.heart_pulse",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/pulse",
+        "attenuation_distance": 384
+      }
+    ]
+  },
+  "implosion_pull": {
+    "subtitle": "subtitles.orbitalcannon.implosion_pull",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/implosion",
+        "attenuation_distance": 512
+      }
+    ]
+  },
+  "discharge_crack": {
+    "subtitle": "subtitles.orbitalcannon.discharge_crack",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/crack",
+        "attenuation_distance": 768
+      }
+    ]
+  },
+  "discharge_thunder": {
+    "subtitle": "subtitles.orbitalcannon.discharge_thunder",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/thunder",
+        "attenuation_distance": 768,
+        "stream": true
+      }
+    ]
+  },
+  "aftermath": {
+    "subtitle": "subtitles.orbitalcannon.aftermath",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/aftermath",
+        "attenuation_distance": 512,
         "stream": true
       }
     ]

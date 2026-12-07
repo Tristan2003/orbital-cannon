@@ -1,0 +1,7 @@
+# Studio 2.9.5 — gravitational time dilation
+
+BREACH-only localized motion damping begins at tick 140 (7 seconds), increases through convergence, and peaks at tick 232 (11.6 seconds). Within 40 blocks, the retained velocity before each gravitational steering update falls to 15%; a smooth distance falloff reaches normal motion at the existing 200-block gravity radius. During the four-second silent horizon, gravity steering remains off but damping remains active, nearly arresting freely moving entities near the centre. Damping ends at tick 320, exactly when the existing impact happens. It does not restore old momentum or change damage rules.
+
+This is a movement-based approximation of slow motion, not true local tick-rate manipulation. AI, animation, timers, item ages, redstone, world ticks and actual player inputs continue normally. Collision, player movement and vanilla physics can influence the result. Spectators, passengers and unloaded entities are excluded; ECHO remains harmless. No persistent entity flags, status effects or extra server scan. All locked screenshot settings, shader effects, strike duration, audio, pressure dome and other gameplay mechanics remain unchanged.
+
+CI adds tests for distance and temporal falloff, the silent hold, impact release and the existing gravity timeline. Previous V2.9.4 passed CI; the new build and in-game movement still need verification.

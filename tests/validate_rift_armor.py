@@ -1,0 +1,31 @@
+from pathlib import Path
+import json,struct,zlib
+r=Path('src/main/resources'); a=r/'assets/orbitalcannon'
+m=Path('src/main/java/com/example/orbitalcannon')
+def load(p):return json.loads(p.read_text())
+def png(p,size):
+    b=p.read_bytes();assert b[:8]==b'\x89PNG\r\n\x1a\n'
+    assert struct.unpack('>II',b[16:24])==size
+    pos=8;data=b''
+    while pos<len(b):
+        n=struct.unpack('>I',b[pos:pos+4])[0];kind=b[pos+4:pos+8];payload=b[pos+8:pos+8+n]
+        assert zlib.crc32(kind+payload)==struct.unpack('>I',b[pos+8+n:pos+12+n])[0]
+        if kind==b'IDAT':data+=payload
+        pos+=12+n
+    assert len(zlib.decompress(data))==size[1]*(size[0]*4+1)
+for p in ('helmet','chestplate','leggings','boots'):
+    name='rift_'+p
+    assert load(r/'data/orbitalcannon/recipe'/ (name+'.json'))['key']['N']=='minecraft:netherite_'+p
+    assert load(a/'items'/(name+'.json'))['model']['model']=='orbitalcannon:item/'+name
+    png(a/'textures/item'/(name+'.png'),(16,16))
+for layer in ('humanoid','humanoid_leggings'):
+    assert load(a/'equipment/rift.json')['layers'][layer][0]['texture']=='orbitalcannon:rift'
+    png(a/'textures/entity/equipment'/layer/'rift.png',(64,32))
+armor=(m/'RiftArmor.java').read_text()
+assert all('EquipmentSlot.'+slot in armor for slot in ('HEAD','CHEST','LEGS','FEET'))
+strike=(m/'OrbitalStrike.java').read_text()
+assert strike.count('RiftArmor.fullSet(')>=4
+assert strike.index('protectFooting();')<strike.index('excavateImmediately();',strike.index('protectFooting();'))
+assert 'emergencyFooting.stream()' in strike
+assert 'RiftRescue.extract' in strike
+print('PASS armour assets, four-piece requirement, immunity gates and rescue ordering (source checks)')

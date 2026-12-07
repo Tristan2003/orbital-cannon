@@ -1,0 +1,5 @@
+# Studio 2.8.8 — vertical lethal column and expanded effect radius
+
+BREACH impact now kills loaded, living entities in the strike dimension within a horizontal circular radius of 30 blocks, independent of their Y coordinate. The cylinder includes players and the shooter, and extends above and below the strike even beyond ordinary build height when entities exist there. The implementation snapshots matching entities before killing them, does not load or generate chunks, and does not affect other dimensions. Unloaded entities are not killed.
+
+The surviving-player effect zone increases from 50 to 200 blocks, measured as a true three-dimensional distance from the strike centre. Existing darkness (5 seconds), nausea (8), slowness II (10), and weakness (15) are unchanged. ECHO remains non-destructive and applies neither kill nor status effects. Terrain destruction radius, bedrock protection, audio, blackout and the 16-second impact timing are unchanged. Previous 2.8.7 passed CI; new compilation and in-game behavior require verification.

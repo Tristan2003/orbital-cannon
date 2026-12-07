@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "orbitalcannon:rift"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "orbitalcannon:rift"
+      }
+    ]
+  }
+}

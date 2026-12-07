@@ -1,8 +1,18 @@
 {
-  "mainOrbRadius": 30,
+  "mainOrbRadius": 20,
   "burialPercent": 50,
-  "secondaryOrbRadius": 5,
-  "maximumOrbitalSpeed": 9,
+  "secondaryOrbRadius": 8,
+  "secondaryBurialPercent": 50.1,
+  "secondaryOrbDistance": 50,
+  "maximumOrbitalSpeed": 15,
   "rimBrightness": 100,
-  "blackoutDuration": 40
+  "blackoutDuration": 20,
+  "cooldownSeconds": 0,
+  "destroyBedrock": true,
+  "lensingStrength": 100,
+  "lensingRadiusMultiplier": 4,
+  "secondaryLensingStrength": 80,
+  "collapseRefractionStrength": 100,
+  "gravityStrength": 100,
+  "gravityRadius": 500
 }
