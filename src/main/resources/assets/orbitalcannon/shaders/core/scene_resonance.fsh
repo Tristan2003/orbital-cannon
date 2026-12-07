@@ -1,5 +1,5 @@
 #version 330
-// EVENT_HORIZON_STUDIO_ABI=13
+// EVENT_HORIZON_STUDIO_ABI=14
 #extension GL_ARB_separate_shader_objects : require
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
@@ -88,32 +88,24 @@ vec4 fragmentSphere(int i,float age,float charge,float orbit,float convergence,f
     float r=max(.01,size*growth*(1.-.25*convergence));
     return vec4(target+vec3(cos(theta)*radial,r*(1.-2.*secondaryBurial),sin(theta)*radial),r);
 }
-// World-anchored radial phase refraction of the existing light contours.
- // Positive source displacement draws rings inward; negative draws them out.
- // No RGB overlay, screen tint, extra geometry or raw world exposure.
-float collapseContourOffset(float distanceFromCenter,float progress,float after,float mainRadius,float strength){
-    if(strength<=.0001)return 0.;
-    float reach=clamp(mainRadius*4.8,64.,208.);
-    float pinch=0.;
+// Scale the entire finite contour train, not just its inner phase.
+// Every nominal ring radius is multiplied by the same scale.  The
+// envelope and perturbations shrink with the train; none remain outside it.
+float ringTrainScale(float progress,float after,float strength){
+    if(strength<=.0001)return 1.;
     if(after<0.){
-        float time=eased((progress-.86)/.12);
-        float inner=eased(distanceFromCenter/max(4.,mainRadius*.65));
-        float outer=1.-smoothstep(reach*.35,reach,distanceFromCenter);
-        // Continuous acceleration over the actual six-orb convergence.
-        pinch=mainRadius*1.6*time*inner*outer;
+        float t=sat((progress-.86)/.14);
+        return 1.-pow(t,mix(1.25,2.5,strength));
     }
-    float pulse=0.;
-    if(after>=0. && after<36.){
-        float t=after/36.;
-        float front=mix(mainRadius*.65,208.,t);
-        float width=mix(max(6.,mainRadius*.35),24.,t);
-        float q=(distanceFromCenter-front)/width;
-        // Moving compression and rarefaction, fading smoothly at both ends.
-        float life=eased(after/2.)*(1.-eased((t-.62)/.38));
-        pulse=-width*1.9*q*exp(-q*q*.85)*life;
-    }
-    // At the impact tick the white shaft conceals the local pinch release.
-    return strength*(pinch+pulse);
+    float t=sat(after/36.);
+    return 1.-pow(1.-t,mix(1.35,3.2,strength));
+}
+float ringTrainPhase(float progress,float after,float strength){
+    float normalPhase=progress*1.55+max(after,0.)*.007;
+    if(strength<=.0001||progress<.86)return normalPhase;
+    // Freeze the ring identities during convergence; rejoin the normal
+    // scrolling phase smoothly by the end of the outward burst.
+    return after<0.? .86*1.55 : mix(.86*1.55,normalPhase,eased(after/36.));
 }
 void main(){
     vec3 baseColor=texture(SceneColor,uv).rgb;
@@ -292,41 +284,37 @@ void main(){
         float warp=2.4*sin(phase*3.+dist*.031-age*.012)
                   +1.25*sin(phase*7.-dist*.054+age*.017)
                   +.75*sin(local.x*.13+local.z*.09);
-        float warped=dist+warp;
         float spacing=14.5;
-        // Warp the phase of the existing world-space contours, not the
-        // geometry, its opacity, or the underlying source texture.
-        float refraction=collapseContourOffset(dist,p,after,mainRadius,lensAnchor.z);
-        float contourDistance=max(0.,warped+refraction);
-        float coordinate=contourDistance/spacing-p*1.55-max(after,0.)*.007;
+        float strength=lensAnchor.z;
+        float ringScale=ringTrainScale(p,after,strength);
+        float safeScale=max(ringScale,.012);
+        // Map destination radius to a fixed ring train. Multiplying its
+        // outer envelope by the same scale prevents new rings wrapping in.
+        float sourceRadius=dist/safeScale;
+        float contourDistance=max(0.,sourceRadius+warp);
+        float coordinate=contourDistance/spacing-ringTrainPhase(p,after,strength);
         float ringDistance=abs(fract(coordinate+.5)-.5)*spacing;
         float aa=clamp(fwidth(dist),.06,1.6);
-        if(lensAnchor.z>.0001 && p>=.86 && after<36.)aa=clamp(fwidth(contourDistance),.06,1.6);
+        if(strength>.0001 && p>=.86 && after<36.)aa=clamp(fwidth(contourDistance),.06,1.6);
+        float ringZone=(1.-smoothstep(reach*.64,reach,sourceRadius))*smoothstep(.008,.045,ringScale);
         float textureMod=.74+.16*sin(phase*5.+dist*.075)+.10*cos(local.x*.17-local.z*.12);
-        float bands=bump(ringDistance,.64+aa*.52)*zone*textureMod;
-        float broad=bump(ringDistance,2.0+aa*.7)*zone;
+        float bands=bump(ringDistance,.64+aa*.52)*ringZone*textureMod;
+        float broad=bump(ringDistance,2.0+aa*.7)*ringZone;
+        // One immediate outward train, with no delayed independent rings.
+        // Boost the same lines during the first part of the release.
+        float release=after>=0. && after<36.?strength*eased(after/1.5)*(1.-eased(after/36.)):0.;
+        float burst=1.+.65*release;
         float center=exp(-dist/38.)*envelope;
-        float wave=0.;
-        if(after>=0.){
-            for(int i=0;i<3;i++){
-                float k=(after-float(i)*13.)/(88.+float(i)*22.);
-                if(k>=0.&&k<=1.){
-                    float r=4.+(145.+float(i)*24.)*eased(k);
-                    wave+=bump(warped-r,2.1+aa+2.0*k)*(1.-eased(k))*(1.-float(i)*.22)*eased(k*12.);
-                }
-            }
-        }
-        float light=envelope*(.92*bands+.16*broad+.023*zone)+wave*.83;
+        float light=envelope*(burst*(.92*bands+.16*broad)+.023*zone);
         vec3 material=mix(vec3(luma),original,.24);
         scene=COLD*(.10+1.10*material)*light*relief;
-        scene+=WHITE*bands*.39*envelope + COLD*(broad*.022*envelope + center*.012 + wave*.25);
+        scene+=WHITE*bands*.39*envelope*burst + COLD*(broad*.022*envelope*burst + center*.012);
         // A small residual glow holds the crater in view throughout the extended blackout.
         scene+=COLD*(.009+.035*luma)*zone*rise*(1.-eased((after-150.)/410.));
         // A single local impact flare and a softer sustained wash, not repeated screen flashes.
         float flash=eased((after+1.)/3.)*(1.-eased((after-3.)/17.));
         float groundReach=exp(-dist*dist/4200.);
         scene+=WHITE*groundReach*(.88*flash+.30*strike)*(.55+.45*luma);
-        scene+=WHITE*wave*.55;
     }
     // The optical warp is already included in the cinematic contour shading.
     // Ground-level centre: only the exposed hemisphere may be drawn.

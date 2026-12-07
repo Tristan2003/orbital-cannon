@@ -160,6 +160,12 @@ def test_collapse_refraction():
     assert compare(185)[0]==compare(185)[1],'collapse starts too soon'
     off,on=compare(226)
     assert off!=on,'no inward contour refraction'
+    # Close to impact, the outer field has emptied of bright rings. The
+    # residual ambient illumination is deliberately left in place.
+    off_late,on_late=compare(239.8,0)
+    outer=[(x,y) for y in range(76,112) for x in range(8,120)]
+    bright=lambda im:sum(max(pixel(im,x,y))>45 for x,y in outer)
+    assert bright(on_late)<bright(off_late),'outer ring train did not converge'
     assert pixel(off,64,64)==pixel(on,64,64),'collapse changes opaque core'
     off1,on1=compare(250,0)
     off2,on2=compare(265,0)
@@ -172,7 +178,7 @@ def test_collapse_refraction():
     for age in (226,250,265):
         off,on=compare(age,1 if age<240 else 0)
         assert off==on,'collapse refraction lights empty sky'
-    print('PASS collapse refraction: inward phase displacement, expanding pulse, opaque core, blackout and recovery')
+    print('PASS synchronized rings: outer field contracts, expanding train, opaque core, blackout and recovery')
 
 if '--lensing-only' in sys.argv:
     test_main_lensing()
