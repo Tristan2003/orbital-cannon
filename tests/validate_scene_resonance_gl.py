@@ -93,9 +93,9 @@ def setup(wall=False,pattern=False,background=False,sky_only=False,foreground_on
     active(0x84C1);bindtex(0x0DE1,textures[1]);dd=(F*len(depth))(*depth);teximage(0x0DE1,0,0x822E,W,H,0,0x1903,0x1406,C.cast(dd,P))
     return bytes(rgb)
 clear=gl('Clear',None,U);draw=gl('DrawArrays',None,U,I,I);read=gl('ReadPixels',None,I,I,I,I,U,U,P)
-def render(age=180,opening=1,fade=1,refraction=1,radius=30,studio=(0,0,0,0),secondary_burial=0,secondary_distance=1,main_radius=30,lens_strength=0,lens_radius=2.5,secondary_lens=0,collapse_refraction=0,charge=240,debris=0):
-    tex=[0.]*16;tex[0:4]=[age,charge,main_radius,fade];tex[4:8]=[opening,radius,secondary_distance,refraction];tex[8:12]=studio;tex[12:16]=[0,-20,-100,1+secondary_burial]
-    upload(ubo,dyn,identity+tex+[collapse_refraction,debris,1,1]+[lens_strength,lens_radius,secondary_lens,0]);clear(0x4000);draw(4,0,6)
+def render(age=180,opening=1,fade=1,refraction=1,radius=30,studio=(0,0,0,0),secondary_burial=0,secondary_distance=1,main_radius=30,lens_strength=0,lens_radius=2.5,secondary_lens=0,collapse_refraction=0,charge=240,debris=0,shake=0,target_xyz=(0,-20,-100)):
+    tex=[0.]*16;tex[0:4]=[age,charge,main_radius,fade];tex[4:8]=[opening,radius,secondary_distance,refraction];tex[8:12]=studio;tex[12:16]=[*target_xyz,1+secondary_burial]
+    upload(ubo,dyn,identity+tex+[collapse_refraction,debris,shake,1]+[lens_strength,lens_radius,secondary_lens,0]);clear(0x4000);draw(4,0,6)
     pixels=(C.c_ubyte*(W*H*4))();read(0,0,W,H,0x1908,0x1401,C.cast(pixels,P));assert gl('GetError',U)()==0;return bytes(pixels)
 def pixel(im,x,y):return im[(y*W+x)*4:(y*W+x)*4+3]
 def test_main_lensing():
@@ -204,12 +204,29 @@ def test_debris():
     # in front of this plane; test the original core area instead.
     print('PASS debris formation, visibility, silent horizon and retirement')
 
+def test_camera_shake():
+    setup(background=True)
+    args=dict(charge=320,studio=(.5,8,15,1),main_radius=20,radius=20,secondary_distance=50,
+              collapse_refraction=1,lens_strength=1,secondary_lens=1,debris=1)
+    def compare(age,**kwargs):
+        return (render(age=age,**args,**kwargs,shake=0),render(age=age,**args,**kwargs,shake=1))
+    for age in (20,240,280,319.9,390):
+        off,on=compare(age)
+        assert off==on,'shake active outside its timeline'
+    for age in (200,326,333):
+        off,on=compare(age)
+        assert off!=on,'missing camera shake'
+    off,on=compare(326,target_xyz=(0,-20,-250))
+    assert off==on,'shake outside 200-block range'
+    print('PASS coherent camera shake, silent horizon, distance cutoff and recovery')
+
 if '--lensing-only' in sys.argv:
     test_main_lensing()
     test_secondary_lensing()
     test_collapse_refraction()
     test_suspense_blackout()
     test_debris()
+    test_camera_shake()
     sys.exit(0)
 
 # V2.5.6: half-buried opaque orb, foreground occlusion, 40-second recovery.
@@ -320,3 +337,5 @@ test_collapse_refraction()
 test_suspense_blackout()
 
 test_debris()
+
+test_camera_shake()

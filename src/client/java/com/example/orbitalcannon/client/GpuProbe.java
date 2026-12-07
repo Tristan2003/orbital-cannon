@@ -232,6 +232,7 @@ public final class GpuProbe {
         if(selected!=null)eclipseView=new EclipseView(selected,preparedCamera,view,projection,
                 terrainSnapshot!=null&&terrainSnapshot.matches(selected.x(),selected.z())?terrainSnapshot:null);
     }
+    static boolean cameraShakeEnabled(){return settings!=null&&settings.cameraShake();}
     public static boolean blackoutVisible(){return CINEMATIC.visible();}
     private static float wrap256(double value) {
         return (float)(value - Math.floor(value / 256.0) * 256.0);

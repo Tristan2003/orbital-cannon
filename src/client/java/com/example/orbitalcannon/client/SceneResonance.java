@@ -47,7 +47,7 @@ final class SceneResonance implements AutoCloseable {
     private String attemptedVertex, attemptedFragment;
     private GpuFormat attemptedFormat;
     private StudioPreset lastDrawPreset;
-    private static final String STUDIO_ABI="// EVENT_HORIZON_STUDIO_ABI=16";
+    private static final String STUDIO_ABI="// EVENT_HORIZON_STUDIO_ABI=17";
     private static final java.util.Set<String> warnedOverrides=new java.util.HashSet<>();
     private static final java.nio.file.Path OVERRIDES=net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("event-horizon-studio");
 
@@ -207,7 +207,7 @@ final class SceneResonance implements AutoCloseable {
                     .m30((float)x).m31((float)y).m32((float)z).m33(1f+(float)(preset.secondaryBurialPercent()/100));
             opticalSettings.set((float)(preset.lensingStrength()/100),(float)preset.lensingRadiusMultiplier(),(float)(preset.secondaryLensingStrength()/100));
             // RGB modulation is otherwise unused by this fullscreen pass; alpha remains opacity.
-            opticalColor.set((float)(preset.collapseRefractionStrength()/100),1f,1f,1f);
+            opticalColor.set((float)(preset.collapseRefractionStrength()/100),1f,GpuProbe.cameraShakeEnabled()?1f:0f,1f);
             var transforms=RenderSystem.getDynamicUniforms().writeTransform(view,opticalColor,opticalSettings,data);
             var descriptor=RenderPassDescriptor.builder(()->"Event Horizon depth-aware scene resonance").withColorAttachment(color).build();
             try(RenderPass pass=encoder.createRenderPass(descriptor)){
@@ -252,7 +252,7 @@ final class SceneResonance implements AutoCloseable {
                 // Older overrides silently ignore Studio metadata or use incompatible interfaces.
                 // Preserve user files, but never select an outdated contract over the bundled shader.
                 if(custom.contains(STUDIO_ABI))return custom;
-                if(warnedOverrides.add(name))LOG.warn("Ignoring outdated Studio shader override {}; using bundled ABI 16. Your file is unchanged.",path.toAbsolutePath());
+                if(warnedOverrides.add(name))LOG.warn("Ignoring outdated Studio shader override {}; using bundled ABI 17. Your file is unchanged.",path.toAbsolutePath());
             }
             try(InputStream in=SceneResonance.class.getResourceAsStream("/assets/orbitalcannon/shaders/core/"+name)){
                 if(in==null)throw new IOException("Missing shader "+name);

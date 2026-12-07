@@ -1,5 +1,5 @@
 #version 330
-// EVENT_HORIZON_STUDIO_ABI=16
+// EVENT_HORIZON_STUDIO_ABI=17
 #extension GL_ARB_separate_shader_objects : require
 layout(std140) uniform DynamicTransforms {mat4 ModelViewMat;mat4 TextureMat;vec4 ColorModulator;vec3 ModelOffset;};
 layout(std140) uniform Projection {mat4 ProjMat;};
@@ -18,6 +18,43 @@ layout(location=12) flat out vec4 optical;
 layout(location=13) flat out vec4 projectionX;
 layout(location=14) flat out vec4 projectionY;
 layout(location=15) flat out vec4 projectionW;
+float shakeEase(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}
+// Affine cinematic view shake, computed only at fullscreen quad vertices.
+// All colour/depth samples and reconstructed world rays share this UV.
+// Never rotate the player, move the targeting ray, or change the camera state.
+vec2 shakeView(vec2 xy,float age,float charge,vec3 center,float enabled,float fade){
+    if(enabled<.5)return xy;
+    float formation=charge==320.?240.:charge;
+    float after=age-charge;
+    float before=0.,impact=0.;
+    if(age<formation){
+        float build=shakeEase((age-40.)/100.);
+        float convergence=shakeEase((age-formation*.86)/(formation*.14));
+        before=build*(.22+.78*convergence)*shakeEase((formation-age)/8.);
+    }else if(after>=0.&&after<60.){
+        // Fast impact onset followed by a long, decaying rumble.
+        impact=shakeEase(after/.65)*exp(-after/15.)*(1.-shakeEase((after-42.)/18.));
+    }
+    float dist=length(center);
+    float range=1.-shakeEase((dist-20.)/180.);
+    float a=(before*.37+impact)*range*clamp(fade,0.,1.);
+    if(a<1e-6)return xy;
+    float time=age/20.;
+    // Multiple incommensurate frequencies; deterministic at any frame rate.
+    vec2 motion=vec2(.62*sin(time*37.)+.38*sin(time*79.+1.7),
+                     .64*cos(time*43.+.8)+.36*sin(time*91.));
+    vec2 offset=a*vec2(.022,.028)*motion;
+    float roll=a*.034*(.68*sin(time*29.)+.32*cos(time*61.));
+    float c=cos(roll),s=sin(roll);
+    float aspect=max(.1,abs(ProjMat[1][1]/max(abs(ProjMat[0][0]),1e-6)));
+    vec2 screenAspect=vec2(aspect,1.);
+    mat2 rotation=mat2(c,s,-s,c);
+    // Exact corner bound for the rotated rectangle: modest dynamic
+    // overscan avoids sampling clamped edges or exposing an unrendered strip.
+    float bound=max(abs(c)+abs(s)/aspect,abs(c)+abs(s)*aspect);
+    float scale=(1.-2.*max(abs(offset.x/aspect),abs(offset.y)))/max(1.,bound);
+    return (rotation*((xy-.5)*screenAspect)*scale+offset)/screenAspect+.5;
+}
 void main(){
     gl_Position=vec4(Position.xy,0.0,1.0);
     uv=Position.xy*.5+.5;
@@ -29,6 +66,7 @@ void main(){
     projectionW=vec4(vp[0].w,vp[1].w,vp[2].w,vp[3].w);
     timing=TextureMat[0];timing.w*=Color.a*ColorModulator.a;
     shape=TextureMat[1];target=TextureMat[3].xyz;
+    uv=shakeView(uv,timing.x,timing.y,target,ColorModulator.b,timing.w);
     studio=TextureMat[2];
     secondaryBurial=clamp(TextureMat[3].w-1.,0.,.9);
     vec4 clip=ProjMat*ModelViewMat*vec4(target,1.);
