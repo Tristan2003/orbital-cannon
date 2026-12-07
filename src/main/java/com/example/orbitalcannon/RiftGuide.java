@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.Filterable;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.WrittenBookContent;
 
@@ -23,16 +24,19 @@ final class RiftGuide {
         "07 / SURVIVAL\n\nThe key is reusable. Back up important worlds before firing. Do not aim at your home or other players unless you intend to destroy the area.\n\nThe world does not recover automatically."
     };
     static void grant(ServerPlayer player){
-        if(player.getTags().contains(RECEIVED))return;
-        var pages=Arrays.stream(PAGES).map(s->Filterable.passThrough(Component.literal(s))).toList();
+        // addTag returns false when this persistent marker already exists.
+        if(!player.addTag(RECEIVED))return;
+        var pages=Arrays.stream(PAGES).map(s->Filterable.<Component>passThrough(Component.literal(s))).toList();
         var book=new ItemStack(Items.WRITTEN_BOOK);
         book.set(DataComponents.WRITTEN_BOOK_CONTENT,new WrittenBookContent(
                 Filterable.passThrough("Event Horizon: Field Manual"),"Event Horizon",0,pages,true));
         // Inventory add may consume some or all of the stack. Drop any
         // remainder if the inventory is full, rather than losing the manual.
         player.getInventory().add(book);
-        if(!book.isEmpty())player.drop(book,false);
-        player.addTag(RECEIVED);
+        if(!book.isEmpty()){
+            var dropped=new ItemEntity(player.level(),player.getX(),player.getY()+.5,player.getZ(),book);
+            if(!player.level().addFreshEntity(dropped))player.removeTag(RECEIVED);
+        }
     }
     private RiftGuide(){}
 }
