@@ -10,5 +10,6 @@
   "cooldownSeconds": 45,
   "destroyBedrock": false,
   "lensingStrength": 70,
-  "lensingRadiusMultiplier": 2.5
+  "lensingRadiusMultiplier": 2.5,
+  "secondaryLensingStrength": 80
 }

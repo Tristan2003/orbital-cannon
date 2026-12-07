@@ -1,5 +1,5 @@
 #version 330
-// EVENT_HORIZON_STUDIO_ABI=11
+// EVENT_HORIZON_STUDIO_ABI=12
 #extension GL_ARB_separate_shader_objects : require
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
@@ -13,6 +13,9 @@ layout(location=9) flat in vec4 studio;
 layout(location=10) flat in float secondaryBurial;
 layout(location=11) flat in vec3 mainLensProjection;
 layout(location=12) flat in vec4 optical;
+layout(location=13) flat in vec4 projectionX;
+layout(location=14) flat in vec4 projectionY;
+layout(location=15) flat in vec4 projectionW;
 layout(location=0) out vec4 fragColor;
 const vec3 COLD=vec3(.87,.94,.96);
 const vec3 WHITE=vec3(.96,.99,1.);
@@ -77,6 +80,14 @@ float orbSpin(float age,float charge,float maximumSpeed){
     float q=min(elapsed,span);
     return .035*(q+(maximumSpeed-1.)*q*q*q/(3.*span*span)+maximumSpeed*max(0.,elapsed-span));
 }
+// One position/size function for the optical fields and visible fragments.
+vec4 fragmentSphere(int i,float age,float charge,float orbit,float convergence,float size,float speed){
+    float growth=eased((age-orbArrival(i))/4.);
+    float theta=float(i)*1.04719755+orbSpin(age,charge,speed);
+    float radial=mix(orbit,0.,convergence);
+    float r=max(.01,size*growth*(1.-.25*convergence));
+    return vec4(target+vec3(cos(theta)*radial,r*(1.-2.*secondaryBurial),sin(theta)*radial),r);
+}
 void main(){
     vec3 baseColor=texture(SceneColor,uv).rgb;
     vec3 original=baseColor;
@@ -91,6 +102,11 @@ void main(){
     bool surface=depth>0.0000001;
     vec3 hit=surface?unproject(uv,depth):ray*100000.;
     float sceneDistance=surface?max(0.,dot(hit,ray)):1e20;
+    bool destinationSurface=surface;
+    vec3 destinationHit=hit;
+    vec2 opticalUV=uv;
+    vec3 mainPlaneAxis=vec3(0.);
+    float mainPlaneDistance=0.;
     // Bounded, target-relative refraction. Warp colour AND depth together, only on
     // nearby world surfaces. Foreground objects outside the field remain undistorted.
     vec3 initialLocal=hit-target;
@@ -120,6 +136,9 @@ void main(){
     // Destination AND source must lie behind the lens plane (or be sky).
     // Keep the original ray and sceneDistance for opaque geometry depth testing.
     // Warp only the inputs to the cinematic terrain shader, not raw world RGB.
+    float fragmentConvergence=eased((p-.86)/.12);
+    float fragmentVanish=1.-eased((after+.02)/.30);
+    float fragmentOrbit=mainRadius+preset.y+(studio.z>=1.?clamp(shape.z,0.,100.):1.);
     float lensLife=eased((p-.12)/.23)*(1.-eased((after+1.)/24.));
     float lensPower=optical.x*lensLife*(.85+.15*eased((p-.72)/.25));
     if(lensPower>.001 && mainLensProjection.z>.00001 && optical.z>.01){
@@ -158,7 +177,70 @@ void main(){
                         hit=sourceHit;
                         surface=sourceSurface;
                         original=vec3(gray);
+                        opticalUV=sampleUV;
+                        mainPlaneAxis=axis;
+                        mainPlaneDistance=centerDist;
                     }
+                }
+            }
+        }
+    }
+    // Secondary lenses use exactly the same animated spheres as their cores.
+    // Choose the strongest local secondary field rather than stacking six
+    // unbounded displacements when the fragments converge.
+    if(optical.w>.001 && age>=80. && after<0.){
+        float bestOffset=0.;
+        vec2 bestShift=vec2(0.);
+        vec3 bestAxis=vec3(0.);
+        float bestPlane=0.;
+        float speedBoost=.78+.22*eased((p-.55)/.40);
+        for(int i=0;i<6;i++){
+            float since=age-orbArrival(i);
+            if(since<0.)continue;
+            float growth=eased(since/4.);
+            float visibility=growth*fragmentVanish;
+            if(visibility<.002)continue;
+            vec4 orb=fragmentSphere(i,age,charge,fragmentOrbit,fragmentConvergence,preset.y,preset.z);
+            float distanceToOrb=length(orb.xyz);
+            float along=dot(ray,orb.xyz);
+            if(distanceToOrb<=orb.w*1.05 || along<=0.)continue;
+            float miss=length(orb.xyz-ray*along)/orb.w;
+            if(miss<=.97 || miss>=optical.y)continue;
+            vec3 axis=orb.xyz/distanceToOrb;
+            if(destinationSurface && dot(destinationHit,axis)<distanceToOrb)continue;
+            vec4 point=vec4(orb.xyz,1.);
+            float w=dot(projectionW,point);
+            if(w<=.01)continue;
+            vec2 centerUV=vec2(dot(projectionX,point),dot(projectionY,point))/w*.5+.5;
+            vec2 offsetDir=(uv-centerUV)*aspect;
+            float len=length(offsetDir);
+            if(len<.00001)continue;
+            float inner=smoothstep(.97,1.065,miss);
+            float outer=1.-smoothstep(1.+(optical.y-1.)*.55,optical.y,miss);
+            float profile=inner*outer/pow(max(miss,1.),.65);
+            float projectedRadius=length(projectionY.xyz)*orb.w/(2.*w);
+            float amount=min(.12,projectedRadius*2.3*optical.w*visibility*speedBoost*profile);
+            if(amount>bestOffset){
+                bestOffset=amount;
+                bestShift=offsetDir/len/aspect*amount;
+                bestAxis=axis;
+                bestPlane=distanceToOrb;
+            }
+        }
+        // At most one additional depth/colour sample. Maintain main-lens
+        // occlusion if both fields influence this pixel.
+        if(bestOffset>.00001){
+            vec2 sampleUV=opticalUV-bestShift;
+            if(all(greaterThanEqual(sampleUV,vec2(.001)))&&all(lessThanEqual(sampleUV,vec2(.999)))){
+                float sourceDepth=texture(SceneDepth,sampleUV).r;
+                bool sourceSurface=sourceDepth>0.0000001;
+                vec3 sourceHit=sourceSurface?unproject(sampleUV,sourceDepth):ray*100000.;
+                bool secondaryBehind=!sourceSurface||dot(sourceHit,bestAxis)>=bestPlane;
+                bool mainBehind=!sourceSurface||mainPlaneDistance<=0.||dot(sourceHit,mainPlaneAxis)>=mainPlaneDistance;
+                if(secondaryBehind && mainBehind){
+                    hit=sourceHit;
+                    surface=sourceSurface;
+                    original=vec3(dot(texture(SceneColor,sampleUV).rgb,vec3(.2126,.7152,.0722)));
                 }
             }
         }
@@ -248,12 +330,9 @@ void main(){
         vec3 fragmentColor=scene;
         float fragmentMix=0.;
         vec3 fragmentGlow=vec3(0.);
-        float collapse=eased((p-.86)/.12);
-        float vanish=1.-eased((after+.02)/.30);
-        // Server-snapshotted full radius is independent of animation/collapse.
-        float orbitMain=mainRadius;
-        float gap=studio.z>=1.?clamp(shape.z,0.,100.):1.;
-        float fullOrbit=orbitMain+preset.y+gap;
+        float collapse=fragmentConvergence;
+        float vanish=fragmentVanish;
+        float fullOrbit=fragmentOrbit;
         vec3 spawnAxis=vec3(0.);
         float spawnLow=0.,spawnHigh=0.,spawnIntensity=0.;
         for(int i=0;i<6;i++){
@@ -272,11 +351,9 @@ void main(){
             }
             if(since<0.)continue;
             float growth=eased(since/4.);
-            float theta=phase+orbSpin(age,charge,preset.z);
-            float radial=mix(fullOrbit,0.,collapse);
-            float r=max(.01,preset.y*growth*(1.-.25*collapse));
-            float altitude=r*(1.-2.*secondaryBurial);
-            vec3 center=target+vec3(cos(theta)*radial,altitude,sin(theta)*radial);
+            vec4 orb=fragmentSphere(i,age,charge,fullOrbit,collapse,preset.y,preset.z);
+            float r=orb.w;
+            vec3 center=orb.xyz;
             float visibility=growth*vanish;
             if(visibility<.002)continue;
             float along=dot(ray,center);

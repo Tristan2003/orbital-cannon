@@ -68,7 +68,7 @@ for unit,name in enumerate([b'SceneColor',b'SceneDepth']):
     active(0x84C0+unit);t=U();gen(1,C.byref(t));bindtex(0x0DE1,t.value);textures.append(t.value)
     for k,v in [(0x2801,0x2600),(0x2800,0x2600),(0x2802,0x812F),(0x2803,0x812F)]:param(0x0DE1,k,v)
     loc=gl('GetUniformLocation',I,U,S)(program,name);assert loc>=0;gl('Uniform1i',None,I,I)(loc,unit)
-def setup(wall=False,pattern=False,background=False,sky_only=False):
+def setup(wall=False,pattern=False,background=False,sky_only=False,foreground_only=False):
     depth=[];color=[]
     for iy in range(H):
         y=2*(iy+.5)/H-1
@@ -78,6 +78,7 @@ def setup(wall=False,pattern=False,background=False,sky_only=False):
             # A rear surface gives the blackout's contours real geometry to bend.
             if background and y>=-.02:distance=115.
             if sky_only:distance=1e9
+            if foreground_only:distance=25.
             # A foreground slab occludes the elevated orb without changing the far ground.
             if wall and abs(x)<.28 and .02<y<.48:distance=35.
             if distance<far:
@@ -92,9 +93,9 @@ def setup(wall=False,pattern=False,background=False,sky_only=False):
     active(0x84C1);bindtex(0x0DE1,textures[1]);dd=(F*len(depth))(*depth);teximage(0x0DE1,0,0x822E,W,H,0,0x1903,0x1406,C.cast(dd,P))
     return bytes(rgb)
 clear=gl('Clear',None,U);draw=gl('DrawArrays',None,U,I,I);read=gl('ReadPixels',None,I,I,I,I,U,U,P)
-def render(age=180,opening=1,fade=1,refraction=1,radius=30,studio=(0,0,0,0),secondary_burial=0,secondary_distance=1,main_radius=30,lens_strength=0,lens_radius=2.5):
+def render(age=180,opening=1,fade=1,refraction=1,radius=30,studio=(0,0,0,0),secondary_burial=0,secondary_distance=1,main_radius=30,lens_strength=0,lens_radius=2.5,secondary_lens=0):
     tex=[0.]*16;tex[0:4]=[age,240,main_radius,fade];tex[4:8]=[opening,radius,secondary_distance,refraction];tex[8:12]=studio;tex[12:16]=[0,-20,-100,1+secondary_burial]
-    upload(ubo,dyn,identity+tex+[1,1,1,1]+[lens_strength,lens_radius,0,0]);clear(0x4000);draw(4,0,6)
+    upload(ubo,dyn,identity+tex+[1,1,1,1]+[lens_strength,lens_radius,secondary_lens,0]);clear(0x4000);draw(4,0,6)
     pixels=(C.c_ubyte*(W*H*4))();read(0,0,W,H,0x1908,0x1401,C.cast(pixels,P));assert gl('GetError',U)()==0;return bytes(pixels)
 def pixel(im,x,y):return im[(y*W+x)*4:(y*W+x)*4+3]
 def test_main_lensing():
@@ -129,8 +130,29 @@ def test_main_lensing():
     assert render(**late,lens_strength=0)==render(**late,lens_strength=1),'lens did not recover'
     print('PASS main lens: warped cinematic contours, black sky, adjustable radius, opaque core, foreground occlusion and recovery')
 
+def test_secondary_lensing():
+    args=dict(opening=1,refraction=0,studio=(.5,8,9,1),secondary_distance=12,lens_radius=3.5)
+    setup(background=True)
+    assert render(age=70,**args,secondary_lens=0)==render(age=70,**args,secondary_lens=1), 'lens before first fragment'
+    diffs=[]
+    for age in (90,110,145,185):
+        off=render(age=age,**args,secondary_lens=0)
+        on=render(age=age,**args,secondary_lens=1)
+        diff={i for i in range(0,len(on),4) if on[i:i+3]!=off[i:i+3]}
+        diffs.append(diff)
+    assert len(diffs[0])>0 and len(diffs[-1])>0,'secondary lenses did not warp contours'
+    assert diffs[0]!=diffs[-1],'secondary fields did not move'
+    setup(pattern=True,sky_only=True)
+    assert render(age=185,**args,secondary_lens=0)==render(age=185,**args,secondary_lens=1),'secondary lens reveals sky'
+    setup(foreground_only=True)
+    assert render(age=185,**args,secondary_lens=0)==render(age=185,**args,secondary_lens=1),'secondary lens distorts foreground'
+    setup(background=True)
+    assert render(age=270,**args,secondary_lens=0)==render(age=270,**args,secondary_lens=1),'secondary lens persists after impact'
+    print('PASS secondary lenses: formation, moving contour distortion, blackout, foreground and retirement')
+
 if '--lensing-only' in sys.argv:
     test_main_lensing()
+    test_secondary_lensing()
     sys.exit(0)
 
 # V2.5.6: half-buried opaque orb, foreground occlusion, 40-second recovery.
@@ -233,3 +255,5 @@ print('PASS discharge radius matches snapshotted main orb radius')
 
 # ABI 8 optical regression (also available independently with --lensing-only).
 test_main_lensing()
+
+test_secondary_lensing()

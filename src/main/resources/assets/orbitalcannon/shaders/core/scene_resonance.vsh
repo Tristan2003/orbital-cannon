@@ -1,5 +1,5 @@
 #version 330
-// EVENT_HORIZON_STUDIO_ABI=11
+// EVENT_HORIZON_STUDIO_ABI=12
 #extension GL_ARB_separate_shader_objects : require
 layout(std140) uniform DynamicTransforms {mat4 ModelViewMat;mat4 TextureMat;vec4 ColorModulator;vec3 ModelOffset;};
 layout(std140) uniform Projection {mat4 ProjMat;};
@@ -15,10 +15,18 @@ layout(location=9) flat out vec4 studio;
 layout(location=10) flat out float secondaryBurial;
 layout(location=11) flat out vec3 mainLensProjection;
 layout(location=12) flat out vec4 optical;
+layout(location=13) flat out vec4 projectionX;
+layout(location=14) flat out vec4 projectionY;
+layout(location=15) flat out vec4 projectionW;
 void main(){
     gl_Position=vec4(Position.xy,0.0,1.0);
     uv=Position.xy*.5+.5;
-    inverseViewProjection=inverse(ProjMat*ModelViewMat);
+    mat4 vp=ProjMat*ModelViewMat;
+    inverseViewProjection=inverse(vp);
+    // Rows needed for inexpensive fragment projection of moving fragment centres.
+    projectionX=vec4(vp[0].x,vp[1].x,vp[2].x,vp[3].x);
+    projectionY=vec4(vp[0].y,vp[1].y,vp[2].y,vp[3].y);
+    projectionW=vec4(vp[0].w,vp[1].w,vp[2].w,vp[3].w);
     timing=TextureMat[0];timing.w*=Color.a*ColorModulator.a;
     shape=TextureMat[1];target=TextureMat[3].xyz;
     studio=TextureMat[2];
@@ -34,5 +42,5 @@ void main(){
     mainLensProjection=lensClip.w>.01
         ?vec3(lensClip.xy/lensClip.w*.5+.5,abs(ProjMat[1][1])*r/(2.*lensClip.w))
         :vec3(-10.,-10.,0.);
-    optical=vec4(clamp(ModelOffset.x,0.,1.),clamp(ModelOffset.y,1.2,4.),r,0.);
+    optical=vec4(clamp(ModelOffset.x,0.,1.),clamp(ModelOffset.y,1.2,4.),r,clamp(ModelOffset.z,0.,1.));
 }
