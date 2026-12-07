@@ -23,8 +23,12 @@ jobs:
       - name: Physical gravity regression
         run: |
           mkdir -p build/gravity-test
-          javac -d build/gravity-test src/main/java/com/example/orbitalcannon/StrikeTimeline.java src/main/java/com/example/orbitalcannon/GravityField.java tests/GravityFieldSmokeTest.java
+          javac -d build/gravity-test src/main/java/com/example/orbitalcannon/StrikeTimeline.java src/main/java/com/example/orbitalcannon/GravityField.java src/main/java/com/example/orbitalcannon/LockedPreset.java tests/GravityFieldSmokeTest.java
           java -cp build/gravity-test com.example.orbitalcannon.GravityFieldSmokeTest
+      - name: Locked preset regression
+        run: |
+          javac -cp build/gravity-test -d build/gravity-test src/main/java/com/example/orbitalcannon/StrikeRadius.java src/main/java/com/example/orbitalcannon/StrikeCooldown.java src/main/java/com/example/orbitalcannon/BedrockDestruction.java tests/LockedPresetSmokeTest.java
+          java -cp build/gravity-test com.example.orbitalcannon.LockedPresetSmokeTest
       - name: Install headless OpenGL dependencies
         run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libgl1-mesa-dri libegl-mesa0
       - name: Main, secondary and collapse refraction shader regressions

@@ -1,0 +1,5 @@
+# Studio 2.9.1 — locked preset, stronger gravity
+
+Gravity strength is fixed at 100% and range at 200 blocks. Attraction starts on the existing schedule but ramps up faster, reaches farther, has stronger inward and tangential velocity targets and greater lift, and uses bounded acceleration. The silent horizon and impact timings remain intact; ECHO remains harmless. Actual motion depends on Minecraft collisions and player/entity simulation.
+
+All Studio values use the previous repository preset except gravity. F8 displays the read-only preset. Client Studio and authoritative radius, cooldown, bedrock, gravity and audio settings ignore external Studio file changes; existing files are untouched. Renderer compatibility options and shader development overrides are separate from the Studio preset and remain available. Unpublished local slider changes are not known or included. Bedrock protection remains on. No change to destruction radius, lethal cylinder or status effects. Previous V2.9.0 passed CI; V2.9.1 is pending CI and game verification.

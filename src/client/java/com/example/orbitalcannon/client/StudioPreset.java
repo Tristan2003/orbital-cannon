@@ -1,20 +1,22 @@
 package com.example.orbitalcannon.client;
 
 import java.io.IOException;
-import java.nio.file.Files;
+import com.example.orbitalcannon.LockedPreset;
 import java.nio.file.Path;
 import java.util.Properties;
 
 /** Studio settings, including the local server's cooldown. Invalid edits are rejected as a whole. */
 record StudioPreset(double mainOrbRadius, double burialPercent, double secondaryOrbRadius,
                     double maximumOrbitalSpeed, double rimBrightness, double blackoutDuration, double secondaryBurialPercent, double secondaryOrbDistance, double cooldownSeconds, boolean destroyBedrock, double lensingStrength, double lensingRadiusMultiplier, double secondaryLensingStrength, double collapseRefractionStrength, double gravityStrength, double gravityRadius) {
-    static final StudioPreset DEFAULT = new StudioPreset(30,50,5,9,100,40,0,1,45,false,70,2.5,80,90,80,120);
-    private static volatile StudioPreset current = DEFAULT;
-    private static long nextPoll;
-    private static String attempted;
-    static StudioPreset current(){return current;}
+    static final StudioPreset DEFAULT = new StudioPreset(
+        LockedPreset.MAIN_RADIUS,LockedPreset.MAIN_BURIAL,LockedPreset.SECONDARY_RADIUS,
+        LockedPreset.ORBIT_SPEED,LockedPreset.RIM_BRIGHTNESS,LockedPreset.BLACKOUT_DURATION,
+        LockedPreset.SECONDARY_BURIAL,LockedPreset.SECONDARY_DISTANCE,LockedPreset.COOLDOWN_SECONDS,
+        LockedPreset.DESTROY_BEDROCK,LockedPreset.LENSING_STRENGTH,LockedPreset.LENSING_RADIUS,
+        LockedPreset.SECONDARY_LENSING,LockedPreset.COLLAPSE_REFRACTION,LockedPreset.GRAVITY_STRENGTH,LockedPreset.GRAVITY_RADIUS);
+    static StudioPreset current(){return DEFAULT;}
     static final String TEMPLATE = """
-        # Event Horizon Studio - save to apply while Minecraft is running.
+        # Event Horizon Studio - locked release preset (read-only reference).
         mainOrbRadius=30
         burialPercent=50
         secondaryOrbRadius=5
@@ -29,8 +31,8 @@ record StudioPreset(double mainOrbRadius, double burialPercent, double secondary
         lensingRadiusMultiplier=2.5
         secondaryLensingStrength=80
         collapseRefractionStrength=90
-        gravityStrength=80
-        gravityRadius=120
+        gravityStrength=100
+        gravityRadius=200
         """;
     static StudioPreset parse(String text) throws IOException {
         Properties p=new Properties();
@@ -49,8 +51,8 @@ record StudioPreset(double mainOrbRadius, double burialPercent, double secondary
                 value(p,"lensingRadiusMultiplier",2.5,1.2,4),
                 value(p,"secondaryLensingStrength",80,0,100),
                 value(p,"collapseRefractionStrength",90,0,100),
-                value(p,"gravityStrength",80,0,100),
-                value(p,"gravityRadius",120,30,200));
+                value(p,"gravityStrength",100,0,100),
+                value(p,"gravityRadius",200,30,200));
     }
     private static boolean booleanValue(Properties p,String key){
         String v=p.getProperty(key,"false").trim();
@@ -62,26 +64,10 @@ record StudioPreset(double mainOrbRadius, double burialPercent, double secondary
         if(!Double.isFinite(n)||n<min||n>max)throw new IllegalArgumentException(key+" must be "+min+".."+max);
         return n;
     }
-    static void poll(Path config,long now,java.util.function.Consumer<String> log){
-        if(now<nextPoll)return;
-        nextPoll=now+1_000_000_000L;
-        try {
-            Path file=config.resolve("event-horizon-studio.properties");
-            Files.createDirectories(config);
-            if(!Files.exists(file))Files.writeString(file,TEMPLATE,java.nio.file.StandardOpenOption.CREATE_NEW);
-            if(Files.size(file)>16384)throw new IOException("Studio preset too large");
-            String text=Files.readString(file);
-            if(text.equals(attempted))return;
-            attempted=text;
-            StudioPreset parsed=parse(text);
-            current=parsed;
-            log.accept("Studio preset applied: "+parsed);
-        }catch(Exception e){
-            log.accept("Studio preset not applied (keeping previous values): "+e.getMessage());
-        }
-    }
+    // The locked release ignores external preset files, retaining them unchanged.
+    static void poll(Path config,long now,java.util.function.Consumer<String> log){}
     String serialize(){
-        return "# Event Horizon Studio - save to apply while Minecraft is running.\n"
+        return "# Event Horizon Studio - locked release preset (read-only reference).\n"
                 +"mainOrbRadius="+mainOrbRadius+"\n"
                 +"burialPercent="+burialPercent+"\n"
                 +"secondaryOrbRadius="+secondaryOrbRadius+"\n"
@@ -99,23 +85,8 @@ record StudioPreset(double mainOrbRadius, double burialPercent, double secondary
                 +"gravityStrength="+gravityStrength+"\n"
                 +"gravityRadius="+gravityRadius+"\n";
     }
-    /** Publish the snapshot only after a complete validated file is saved. */
     static void save(Path config,StudioPreset candidate)throws IOException{
-        String text=candidate.serialize();
-        StudioPreset checked=parse(text);
-        Files.createDirectories(config);
-        Path target=config.resolve("event-horizon-studio.properties");
-        Path temp=Files.createTempFile(config,"studio-preset-",".tmp");
-        try{
-            Files.writeString(temp,text);
-            try{
-                Files.move(temp,target,java.nio.file.StandardCopyOption.ATOMIC_MOVE,
-                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            }catch(java.nio.file.AtomicMoveNotSupportedException e){
-                Files.move(temp,target,java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            }
-            current=checked;attempted=text;
-        }finally{Files.deleteIfExists(temp);}
+        throw new IOException("Studio preset is locked in this release");
     }
     /** Horizontal gap between nominal orb edges before the inward collapse. */
     double secondaryOrbitRadius(double mainRadius,double unit){
