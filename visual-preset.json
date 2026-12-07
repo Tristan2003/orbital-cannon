@@ -8,5 +8,7 @@
   "secondaryBurialPercent": 0,
   "secondaryOrbDistance": 1,
   "cooldownSeconds": 45,
-  "destroyBedrock": false
+  "destroyBedrock": false,
+  "lensingStrength": 70,
+  "lensingRadiusMultiplier": 2.5
 }

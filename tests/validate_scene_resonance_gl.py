@@ -68,7 +68,7 @@ for unit,name in enumerate([b'SceneColor',b'SceneDepth']):
     active(0x84C0+unit);t=U();gen(1,C.byref(t));bindtex(0x0DE1,t.value);textures.append(t.value)
     for k,v in [(0x2801,0x2600),(0x2800,0x2600),(0x2802,0x812F),(0x2803,0x812F)]:param(0x0DE1,k,v)
     loc=gl('GetUniformLocation',I,U,S)(program,name);assert loc>=0;gl('Uniform1i',None,I,I)(loc,unit)
-def setup(wall=False):
+def setup(wall=False,pattern=False):
     depth=[];color=[]
     for iy in range(H):
         y=2*(iy+.5)/H-1
@@ -81,17 +81,58 @@ def setup(wall=False):
                 ndc=-proj_a+proj_b/distance
                 d=max(0.,min(1.,ndc if zero_to_one else (ndc+1.)*.5))
                 shade=.38+.15*((int(x*distance/5)+int(distance/5))%2);color.extend([int(shade*255),int(shade*255),int(shade*255),255])
-            else:d=0.;color.extend([90,132,190,255])
+            else:
+                d=0.
+                color.extend(([230,35,30,255] if (ix//4)%2==0 else [30,200,230,255]) if pattern else [90,132,190,255])
             depth.append(d)
     active(0x84C0);bindtex(0x0DE1,textures[0]);rgb=(C.c_ubyte*len(color))(*color);teximage(0x0DE1,0,0x8058,W,H,0,0x1908,0x1401,C.cast(rgb,P))
     active(0x84C1);bindtex(0x0DE1,textures[1]);dd=(F*len(depth))(*depth);teximage(0x0DE1,0,0x822E,W,H,0,0x1903,0x1406,C.cast(dd,P))
     return bytes(rgb)
 clear=gl('Clear',None,U);draw=gl('DrawArrays',None,U,I,I);read=gl('ReadPixels',None,I,I,I,I,U,U,P)
-def render(age=180,opening=1,fade=1,refraction=1,radius=30,studio=(0,0,0,0),secondary_burial=0,secondary_distance=1,main_radius=30):
+def render(age=180,opening=1,fade=1,refraction=1,radius=30,studio=(0,0,0,0),secondary_burial=0,secondary_distance=1,main_radius=30,lens_strength=0,lens_radius=2.5):
     tex=[0.]*16;tex[0:4]=[age,240,main_radius,fade];tex[4:8]=[opening,radius,secondary_distance,refraction];tex[8:12]=studio;tex[12:16]=[0,-20,-100,1+secondary_burial]
-    upload(ubo,dyn,identity+tex+[1,1,1,1]+[0,0,0,0]);clear(0x4000);draw(4,0,6)
+    upload(ubo,dyn,identity+tex+[1,1,1,1]+[lens_strength,lens_radius,0,0]);clear(0x4000);draw(4,0,6)
     pixels=(C.c_ubyte*(W*H*4))();read(0,0,W,H,0x1908,0x1401,C.cast(pixels,P));assert gl('GetError',U)()==0;return bytes(pixels)
 def pixel(im,x,y):return im[(y*W+x)*4:(y*W+x)*4+3]
+def test_main_lensing():
+    setup(pattern=True)
+    # 68 ticks precedes any secondary arrival/shaft. Disable old terrain ripple.
+    args=dict(age=68,opening=1,refraction=0,studio=(.5,5,9,1))
+    off=render(**args,lens_strength=0)
+    on=render(**args,lens_strength=1,lens_radius=2.5)
+    small=render(**args,lens_strength=1,lens_radius=1.3)
+    wide=render(**args,lens_strength=1,lens_radius=3.5)
+    # Opaque hemisphere and sky well outside the field must be untouched.
+    assert pixel(on,64,64)==pixel(off,64,64)==bytes([0,0,0]), 'opaque main orb changed'
+    assert pixel(on,4,120)==pixel(off,4,120), 'distant sky changed'
+    count=lambda im:sum(pixel(im,x,y)!=pixel(off,x,y) for y in range(66,128) for x in range(128))
+    assert count(on)>0 and count(wide)>count(small), 'lens size ignored'
+    # A bright vertical stripe shifted by several pixels in the source should
+    # change hue, not merely get brighter. Find a red/cyan reversal.
+    # The input sky stripe colour is determined by x//4.
+    shifted=0
+    for y in range(72,110):
+        for x in range(128):
+            r,g,b=pixel(on,x,y)
+            if max(r,g,b)>8 and abs(r-b)>3:
+                expected_red=(x//4)%2==0
+                if (r>b)!=expected_red: shifted+=1
+    assert shifted>0,'lensing did not bend patterned background'
+    setup(wall=True,pattern=True)
+    off=render(**args,lens_strength=0)
+    on=render(**args,lens_strength=1,lens_radius=4)
+    for y in range(70,90):
+        for x in range(52,76):
+            assert pixel(on,x,y)==pixel(off,x,y),'foreground wall changed'
+    setup(pattern=True)
+    late=dict(age=300,opening=0,refraction=0,studio=(.5,5,9,1))
+    assert render(**late,lens_strength=0)==render(**late,lens_strength=1),'lens did not recover'
+    print('PASS main lens: displaced background, adjustable radius, opaque core, foreground occlusion and recovery')
+
+if '--lensing-only' in sys.argv:
+    test_main_lensing()
+    sys.exit(0)
+
 # V2.5.6: half-buried opaque orb, foreground occlusion, 40-second recovery.
 original=setup()
 a=render(age=60); b=render(age=65)
@@ -189,3 +230,6 @@ narrow=render(age=240,opening=0,studio=(.5,5,9,1),main_radius=8)
 wide=render(age=240,opening=0,studio=(.5,5,9,1),main_radius=30)
 assert max(pixel(narrow,79,104))<100 and min(pixel(wide,79,104))>245, 'shaft width not linked to main radius'
 print('PASS discharge radius matches snapshotted main orb radius')
+
+# ABI 8 optical regression (also available independently with --lensing-only).
+test_main_lensing()

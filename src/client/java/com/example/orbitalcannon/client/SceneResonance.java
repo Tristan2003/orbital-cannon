@@ -30,7 +30,8 @@ final class SceneResonance implements AutoCloseable {
     private static final Logger LOG=LoggerFactory.getLogger("OrbitalCannon/SceneResonance");
     private static final Identifier SHADER=Identifier.fromNamespaceAndPath("orbitalcannon","core/scene_resonance");
     private static final Vector4f WHITE=new Vector4f(1,1,1,1);
-    private static final Vector3f ZERO=new Vector3f();
+    // ModelOffset is unused by the fullscreen quad; ABI 8 carries optical settings here.
+    private final Vector3f opticalSettings=new Vector3f();
     private RenderPipeline definition;
     private CompiledRenderPipeline compiled;
     private GpuFormat format;
@@ -46,7 +47,7 @@ final class SceneResonance implements AutoCloseable {
     private String attemptedVertex, attemptedFragment;
     private GpuFormat attemptedFormat;
     private StudioPreset lastDrawPreset;
-    private static final String STUDIO_ABI="// EVENT_HORIZON_STUDIO_ABI=7";
+    private static final String STUDIO_ABI="// EVENT_HORIZON_STUDIO_ABI=8";
     private static final java.util.Set<String> warnedOverrides=new java.util.HashSet<>();
     private static final java.nio.file.Path OVERRIDES=net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("event-horizon-studio");
 
@@ -195,7 +196,7 @@ final class SceneResonance implements AutoCloseable {
             // Same std140 transform layout as vanilla. Metadata is packed in the otherwise unused TextureMat.
             StudioPreset preset=StudioPreset.current();
             if(!preset.equals(lastDrawPreset)){
-                LOG.info("Studio GPU parameters: mainRadius={} secondaryRadius={} mainBurial={} secondaryBurial={} secondaryDistance={} speed={} rim={}",f.mainRadius(),preset.secondaryOrbRadius(),preset.burialPercent(),preset.secondaryBurialPercent(),preset.secondaryOrbDistance(),preset.maximumOrbitalSpeed(),preset.rimBrightness());
+                LOG.info("Studio GPU parameters: mainRadius={} secondaryRadius={} mainBurial={} secondaryBurial={} secondaryDistance={} speed={} rim={} lensStrength={} lensRadius={}",f.mainRadius(),preset.secondaryOrbRadius(),preset.burialPercent(),preset.secondaryBurialPercent(),preset.secondaryOrbDistance(),preset.maximumOrbitalSpeed(),preset.rimBrightness(),preset.lensingStrength(),preset.lensingRadiusMultiplier());
                 lastDrawPreset=preset;
             }
             Matrix4f data=new Matrix4f().zero()
@@ -204,7 +205,8 @@ final class SceneResonance implements AutoCloseable {
                     .m20((float)(preset.burialPercent()/100)).m21((float)preset.secondaryOrbRadius())
                     .m22((float)preset.maximumOrbitalSpeed()).m23((float)(preset.rimBrightness()/100))
                     .m30((float)x).m31((float)y).m32((float)z).m33(1f+(float)(preset.secondaryBurialPercent()/100));
-            var transforms=RenderSystem.getDynamicUniforms().writeTransform(view,WHITE,ZERO,data);
+            opticalSettings.set((float)(preset.lensingStrength()/100),(float)preset.lensingRadiusMultiplier(),0f);
+            var transforms=RenderSystem.getDynamicUniforms().writeTransform(view,WHITE,opticalSettings,data);
             var descriptor=RenderPassDescriptor.builder(()->"Event Horizon depth-aware scene resonance").withColorAttachment(color).build();
             try(RenderPass pass=encoder.createRenderPass(descriptor)){
                 pass.setPipeline(compiled);
@@ -248,7 +250,7 @@ final class SceneResonance implements AutoCloseable {
                 // Older overrides silently ignore Studio metadata or use incompatible interfaces.
                 // Preserve user files, but never select an outdated contract over the bundled shader.
                 if(custom.contains(STUDIO_ABI))return custom;
-                if(warnedOverrides.add(name))LOG.warn("Ignoring outdated Studio shader override {}; using bundled ABI 7. Your file is unchanged.",path.toAbsolutePath());
+                if(warnedOverrides.add(name))LOG.warn("Ignoring outdated Studio shader override {}; using bundled ABI 8. Your file is unchanged.",path.toAbsolutePath());
             }
             try(InputStream in=SceneResonance.class.getResourceAsStream("/assets/orbitalcannon/shaders/core/"+name)){
                 if(in==null)throw new IOException("Missing shader "+name);
