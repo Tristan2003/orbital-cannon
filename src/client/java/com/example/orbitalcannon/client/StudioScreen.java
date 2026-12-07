@@ -14,7 +14,7 @@ final class StudioScreen extends Screen {
     private static final int[] MIN={5,0,1,0,0,1,0,20,0}, MAX={65,90,8,90,100,15,100,60,120};
     private final double[] draft;
     private final SettingSlider[] sliders=new SettingSlider[LABELS.length];
-    private String status="Cooldown: local server only; next activation.";
+    private String status="Main radius = excavation radius; next strike.";
     private boolean error;
     private int left,top,panelWidth;
     StudioScreen(){

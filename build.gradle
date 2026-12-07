@@ -192,3 +192,4 @@ def generateAnimeAudio = tasks.register('generateAnimeAudio') {
 }
 sourceSets.main.resources.srcDir(animeResources)
 tasks.named('processResources') { dependsOn(generateAnimeAudio) }
+tasks.named('sourcesJar') { dependsOn(generateAnimeAudio) }

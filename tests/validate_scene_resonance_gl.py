@@ -87,8 +87,8 @@ def setup(wall=False):
     active(0x84C1);bindtex(0x0DE1,textures[1]);dd=(F*len(depth))(*depth);teximage(0x0DE1,0,0x822E,W,H,0,0x1903,0x1406,C.cast(dd,P))
     return bytes(rgb)
 clear=gl('Clear',None,U);draw=gl('DrawArrays',None,U,I,I);read=gl('ReadPixels',None,I,I,I,I,U,U,P)
-def render(age=180,opening=1,fade=1,refraction=1,radius=30,studio=(0,0,0,0),secondary_burial=0,secondary_distance=1):
-    tex=[0.]*16;tex[0:4]=[age,240,45,fade];tex[4:8]=[opening,radius,secondary_distance,refraction];tex[8:12]=studio;tex[12:16]=[0,-20,-100,1+secondary_burial]
+def render(age=180,opening=1,fade=1,refraction=1,radius=30,studio=(0,0,0,0),secondary_burial=0,secondary_distance=1,main_radius=30):
+    tex=[0.]*16;tex[0:4]=[age,240,main_radius,fade];tex[4:8]=[opening,radius,secondary_distance,refraction];tex[8:12]=studio;tex[12:16]=[0,-20,-100,1+secondary_burial]
     upload(ubo,dyn,identity+tex+[1,1,1,1]+[0,0,0,0]);clear(0x4000);draw(4,0,6)
     pixels=(C.c_ubyte*(W*H*4))();read(0,0,W,H,0x1908,0x1401,C.cast(pixels,P));assert gl('GetError',U)()==0;return bytes(pixels)
 def pixel(im,x,y):return im[(y*W+x)*4:(y*W+x)*4+3]
@@ -161,8 +161,8 @@ print('PASS independent secondary orb orbit distance')
 # A ray through the central sky shaft must turn white on the impact frame.
 setup()
 before=render(age=239,opening=0,studio=(.5,5,9,1))
-impact=render(age=240,opening=0,studio=(.5,5,9,1))
-held=render(age=252,opening=0,studio=(.5,5,9,1))
+impact=render(age=240,opening=0,studio=(.5,5,9,1),main_radius=8)
+held=render(age=252,opening=0,studio=(.5,5,9,1),main_radius=8)
 ended=render(age=270,opening=0,studio=(.5,5,9,1))
 assert min(pixel(impact,64,104))>=245, 'white sky shaft missing at impact'
 assert min(pixel(held,64,104))>=245, 'shaft not held'
@@ -170,7 +170,7 @@ assert max(pixel(ended,64,104))<40, 'shaft did not end'
 assert max(pixel(before,64,104))<40, 'shaft starts before impact'
 assert max(pixel(impact,100,104))<40, 'shaft not spatially bounded'
 setup(True)
-assert max(pixel(render(age=240,opening=0,studio=(.5,5,9,1)),64,80))<245, 'shaft leaks through foreground wall'
+assert max(pixel(render(age=240,opening=0,studio=(.5,5,9,1),main_radius=8),64,80))<245, 'shaft leaks through foreground wall'
 print('PASS immediate white sky shaft, duration and occlusion')
 
 # First downward column, projected onto the synthetic sky. The later five
@@ -183,3 +183,9 @@ assert max(pixel(before,87,100))<40, 'spawn shaft starts too early'
 assert min(pixel(incoming,87,100))>200, 'descending sky shaft not visible'
 assert max(pixel(arrived,87,100))<40, 'spawn shaft did not fade'
 print('PASS first staggered descending sky shaft')
+
+setup()
+narrow=render(age=240,opening=0,studio=(.5,5,9,1),main_radius=8)
+wide=render(age=240,opening=0,studio=(.5,5,9,1),main_radius=30)
+assert max(pixel(narrow,79,104))<100 and min(pixel(wide,79,104))>245, 'shaft width not linked to main radius'
+print('PASS discharge radius matches snapshotted main orb radius')

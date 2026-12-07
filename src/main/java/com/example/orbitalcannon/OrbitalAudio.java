@@ -13,7 +13,7 @@ final class OrbitalAudio {
     private final ServerLevel level;
     private final Vec3 center;
     private final double orbit, speed;
-    OrbitalAudio(ServerLevel level,Vec3 center){
+    OrbitalAudio(ServerLevel level,Vec3 center,double mainRadius){
         this.level=level;this.center=center;
         var properties=new Properties();
         try{
@@ -21,7 +21,7 @@ final class OrbitalAudio {
             if(Files.isRegularFile(path)&&Files.size(path)<=16384)
                 try(var reader=Files.newBufferedReader(path)){properties.load(reader);}
         }catch(Exception ignored){}
-        orbit=setting(properties,"mainOrbRadius",30,5,65)
+        orbit=mainRadius
              +setting(properties,"secondaryOrbRadius",5,1,8)
              +setting(properties,"secondaryOrbDistance",1,0,100);
         speed=setting(properties,"maximumOrbitalSpeed",9,1,15);

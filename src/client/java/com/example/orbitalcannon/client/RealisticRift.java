@@ -13,7 +13,7 @@ final class RealisticRift {
     private static final C DIM = new C(.58f,.80f,.90f);
 
     static double opening(RiftVisuals.Frame f){return smooth((f.age()/f.charge()-1./6)/.44)*(1-smooth((f.age()-f.charge()+2)/4));}
-    static double radius(RiftVisuals.Frame f){return f.unit()*(3.0+(StudioPreset.current().mainOrbRadius()-3.0)*opening(f));}
+    static double radius(RiftVisuals.Frame f){return f.unit()*(3.0+(f.mainRadius()-3.0)*opening(f));}
 
     /** Camera-facing proxy for the optional analytic ray shader. Camera is origin. */
     static boolean proxy(RiftVisuals.Sink v,RiftVisuals.Frame f,double x,double y,double z){
@@ -57,7 +57,7 @@ final class RealisticRift {
             double collapse=smooth((p-.86)/.12);
             double vanish=1-smooth((d+.02)/.30);
             StudioPreset preset=StudioPreset.current();
-            double orbit=preset.secondaryOrbitRadius(preset.mainOrbRadius()*u,u);
+            double orbit=preset.secondaryOrbitRadius(f.mainRadius()*u,u);
             for(int i=0;i<SecondaryOrbSequence.COUNT;i++){
                 double phase=i*TAU/SecondaryOrbSequence.COUNT;
                 double arrival=SecondaryOrbSequence.arrival(i),since=t-arrival;
@@ -85,7 +85,7 @@ final class RealisticRift {
         // Skip the miniature aiming preview and keep the same impact envelope as GLSL.
         if(!groundTrace && d>=0 && d<28){
             double a=1-smooth((d-14)/14);
-            column(v,x,z,y,y+1024*u,8*u,n,new C(1,1,1),a);
+            column(v,x,z,y,y+1024*u,f.mainRadius()*u,n,new C(1,1,1),a);
         }
     }
 

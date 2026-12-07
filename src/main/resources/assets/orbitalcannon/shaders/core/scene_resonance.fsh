@@ -1,5 +1,5 @@
 #version 330
-// EVENT_HORIZON_STUDIO_ABI=6
+// EVENT_HORIZON_STUDIO_ABI=7
 #extension GL_ARB_separate_shader_objects : require
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
@@ -79,7 +79,7 @@ void main(){
     vec3 baseColor=texture(SceneColor,uv).rgb;
     vec3 original=baseColor;
     float depth=texture(SceneDepth,uv).r;
-    float age=timing.x,charge=max(1.,timing.y),height=timing.z,fade=sat(timing.w);
+    float age=timing.x,charge=max(1.,timing.y),mainRadius=clamp(timing.z,5.,65.),fade=sat(timing.w);
     float p=sat(age/charge),after=age-charge;
     float strike=discharge(after);
     // Old test harnesses / zero-filled metadata use the established V2.5.6 defaults.
@@ -199,9 +199,8 @@ void main(){
         vec3 fragmentGlow=vec3(0.);
         float collapse=eased((p-.86)/.12);
         float vanish=1.-eased((after+.02)/.30);
-        // Recover the configured final main radius from its current animated
-        // radius. This keeps the incoming shafts vertically fixed during formation.
-        float orbitMain=shape.x>.001?clamp(3.+(shape.y-3.)/shape.x,5.,65.):radius;
+        // Server-snapshotted full radius is independent of animation/collapse.
+        float orbitMain=mainRadius;
         float gap=studio.z>=1.?clamp(shape.z,0.,100.):1.;
         float fullOrbit=orbitMain+preset.y+gap;
         vec3 spawnAxis=vec3(0.);
@@ -215,7 +214,7 @@ void main(){
             if(since>=-8. && since<8.){
                 float landing=phase+orbSpin(arrival,charge,preset.z);
                 spawnAxis=target+vec3(cos(landing)*fullOrbit,0.,sin(landing)*fullOrbit);
-                float heightAbove=max(160.,height);
+                float heightAbove=160.;
                 spawnHigh=target.y+heightAbove;
                 spawnLow=target.y+heightAbove*(1.-eased((since+8.)/8.));
                 spawnIntensity=1.-eased((since-2.)/6.);
@@ -254,12 +253,12 @@ void main(){
         }
     }
     // A world-anchored, finite analytic cylinder: no sprites or screen-space beam.
-    // The core fills the eight-block-radius excavation footprint.
+    // The core fills the configured main orb's excavation footprint.
     if(strike>0.){
         vec3 axis=vec3(target.x,0.,target.z);
-        float top=target.y+max(1024.,height);
-        float path=columnPath(ray,axis,8.,target.y,top,sceneDistance);
-        float halo=columnPath(ray,axis,10.5,target.y,top,sceneDistance);
+        float top=target.y+1024.;
+        float path=columnPath(ray,axis,mainRadius,target.y,top,sceneDistance);
+        float halo=columnPath(ray,axis,mainRadius+max(1.,mainRadius*.15),target.y,top,sceneDistance);
         float core=1.-exp(-path*2.4);
         float fringe=(1.-exp(-halo*.12))*.16;
         scene=mix(scene,vec3(1.),core*strike);

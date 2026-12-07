@@ -4,7 +4,9 @@ package com.example.orbitalcannon.client;
  * No Minecraft APIs or resource ownership. All geometry is emitted as additive quads. */
 final class RiftVisuals {
     private static final double TAU=2*Math.PI;
-    record Frame(double age,double charge,double height,double unit,int sides){}
+    record Frame(double age,double charge,double height,double unit,int sides,double mainRadius){
+        Frame(double age,double charge,double height,double unit,int sides){this(age,charge,height,unit,sides,30);}
+    }
     @FunctionalInterface interface Sink {void vertex(double x,double y,double z,float r,float g,float b,float a);}
     private record C(float r,float g,float b){}
     private static final C GOLD=new C(1,.51f,.10f), IVORY=new C(1,.92f,.78f), VIOLET=new C(.42f,.07f,1), RED=new C(1,.06f,.25f), MAGENTA=new C(.86f,.12f,.70f);

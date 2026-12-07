@@ -8,10 +8,10 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
 /** Server-authoritative strike coordinates sent to clients for presentation only. */
-public record OrbitalBeamPayload(int x, int groundY, int z, int satelliteY, int chargeTicks)
+public record OrbitalBeamPayload(int x, int groundY, int z, int satelliteY, int chargeTicks, int radiusTenths)
         implements CustomPacketPayload {
     public static final Type<OrbitalBeamPayload> TYPE = new Type<>(
-            Identifier.fromNamespaceAndPath(OrbitalCannonMod.MOD_ID, "orbital_beam"));
+            Identifier.fromNamespaceAndPath(OrbitalCannonMod.MOD_ID, "orbital_beam_scaled"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, OrbitalBeamPayload> CODEC =
             StreamCodec.composite(
@@ -20,6 +20,7 @@ public record OrbitalBeamPayload(int x, int groundY, int z, int satelliteY, int 
                     ByteBufCodecs.INT, OrbitalBeamPayload::z,
                     ByteBufCodecs.INT, OrbitalBeamPayload::satelliteY,
                     ByteBufCodecs.INT, OrbitalBeamPayload::chargeTicks,
+                    ByteBufCodecs.INT, OrbitalBeamPayload::radiusTenths,
                     OrbitalBeamPayload::new
             );
 

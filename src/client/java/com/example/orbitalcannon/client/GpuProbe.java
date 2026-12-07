@@ -36,7 +36,7 @@ public final class GpuProbe {
     private static final Vector3f ZERO = new Vector3f();
     private static final Matrix4f IDENTITY = new Matrix4f();
     private record Strike(OrbitalBeamPayload packet, ClientLevel world, long started) {}
-    private record Column(double x,double y,double z,double height,double age,double charge, boolean preview) {}
+    private record Column(double x,double y,double z,double height,double age,double charge, boolean preview,double mainRadius) {}
     private static final List<Strike> STRIKES = new ArrayList<>();
     private static List<Column> extracted = List.of();
     private static ClientLevel lastWorld;
@@ -122,7 +122,7 @@ public final class GpuProbe {
                 var pos = block.getBlockPos();
                 if (previewStart == 0) previewStart = now;
                 double previewAge = ((now-previewStart)/50_000_000.0)%320;
-                next.add(new Column(pos.getX()+.5,pos.getY()+1.15,pos.getZ()+.5,10,previewAge,240,true));
+                next.add(new Column(pos.getX()+.5,pos.getY()+1.15,pos.getZ()+.5,10,previewAge,240,true,StudioPreset.current().mainOrbRadius()));
             }
         }
         if (next.isEmpty()) previewStart = 0;
@@ -131,7 +131,7 @@ public final class GpuProbe {
             var p = strike.packet();
             double age = (now-strike.started())/50_000_000.0;
             next.add(new Column(p.x()+.5,p.groundY()+.4,p.z()+.5,
-                    Math.max(1,p.satelliteY()-p.groundY()),age,p.chargeTicks(),false));
+                    Math.max(1,p.satelliteY()-p.groundY()),age,p.chargeTicks(),false,Math.max(5,Math.min(65,p.radiusTenths()/10.0))));
         }
         extracted = List.copyOf(next);
         extractContours(ctx.level(), now);
@@ -215,7 +215,7 @@ public final class GpuProbe {
         double x=c.x()-camera.x,y=c.y()-camera.y,z=c.z()-camera.z;
         if(x*x+z*z>256*256)sides=Math.min(sides,24);
         if(x*x+z*z>512*512)sides=Math.min(sides,12);
-        CINEMATIC.render(renderer,new RiftVisuals.Frame(c.age(),c.charge(),c.height(),1,sides),
+        CINEMATIC.render(renderer,new RiftVisuals.Frame(c.age(),c.charge(),c.height(),1,sides,c.mainRadius()),
                 x,y,z,snapshot.view(),snapshot.projection(),settings.realisticPortal(),camera.y,snapshot.terrain(),settings.depthAwareEclipse());
     }
     private static void captureEclipse(Matrix4f view,GpuBufferSlice projection){
@@ -241,7 +241,7 @@ public final class GpuProbe {
         if (!c.preview() && x*x+z*z>256*256) sides=Math.min(sides,24);
         if (!c.preview() && x*x+z*z>512*512) sides=Math.min(sides,12);
         RealisticRift.mesh((vx,vy,vz,r,g,b,a) -> v.addVertex((float)vx,(float)vy,(float)vz).setColor(r,g,b,a),
-                new RiftVisuals.Frame(c.age(),c.charge(),c.height(),c.preview()?.19:1.0,sides),x,y,z,true,c.preview());
+                new RiftVisuals.Frame(c.age(),c.charge(),c.height(),c.preview()?.19:1.0,sides,c.mainRadius()),x,y,z,true,c.preview());
     }
     public static String hudPhase() {
         if(extracted.isEmpty()) return "IDLE | "+settings.quality();

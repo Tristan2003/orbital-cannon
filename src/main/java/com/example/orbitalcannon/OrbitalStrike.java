@@ -25,12 +25,14 @@ public final class OrbitalStrike {
     private final Vec3 center;
     private final boolean breach;
     private final OrbitalAudio audio;
+    private final int radiusTenths;
     private record CutColumn(int x,int z,int top) {}
     private int age, removed, skippedColumns;
     private OrbitalStrike(ServerLevel level,BlockPos ground,boolean breach){
         this.level=level;this.ground=ground;this.breach=breach;
         center=new Vec3(ground.getX()+.5,ground.getY(),ground.getZ()+.5);
-        audio=new OrbitalAudio(level,center);
+        radiusTenths=StrikeRadius.read(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir());
+        audio=new OrbitalAudio(level,center,radiusTenths/10.0);
     }
     public static boolean start(ServerLevel level,BlockPos hit,ServerPlayer shooter,boolean breach){
         if(!ACTIVE.isEmpty()||!level.hasChunkAt(hit))return false;
@@ -44,15 +46,16 @@ public final class OrbitalStrike {
     private void announce(String msg){
         for(ServerPlayer p:level.players())if(p.distanceToSqr(center)<512*512)p.connection.send(new ClientboundSetActionBarTextPacket(Component.literal(msg)));
     }
-    /** Complete the small circular cut in this impact tick, without generating chunks.
+    /** Complete the configured circular cut in this impact tick, without generating chunks.
      * Snapshot column heights before the first mutation. Bedrock remains intact. */
     private void excavateImmediately(){
         if(!breach)return;
         var columns=new ArrayList<CutColumn>();
         int minY=level.getMinY();
-        for(int dx=-RiftShape.RADIUS;dx<=RiftShape.RADIUS;dx++){
-            for(int dz=-RiftShape.RADIUS;dz<=RiftShape.RADIUS;dz++){
-                if(!RiftShape.contains(dx,dz))continue;
+        int extent=(radiusTenths+9)/10;
+        for(int dx=-extent;dx<=extent;dx++){
+            for(int dz=-extent;dz<=extent;dz++){
+                if(!RiftShape.contains(dx,dz,radiusTenths))continue;
                 int x=ground.getX()+dx,z=ground.getZ()+dz;
                 if(!level.hasChunkAt(new BlockPos(x,ground.getY(),z))){
                     skippedColumns++;continue;
@@ -71,7 +74,7 @@ public final class OrbitalStrike {
                 if(!state.isAir()&&!state.is(Blocks.BEDROCK)&&level.setBlock(pos,air,FLAGS))removed++;
             }
         }
-        announce("RIFT | "+removed+" blocks removed; "+skippedColumns+" unavailable columns skipped");
+        announce("RIFT | radius "+(radiusTenths/10.0)+" | "+removed+" blocks removed; "+skippedColumns+" unavailable columns skipped");
     }
     /** Run vanilla server commands at the strike centre, not the shooter's location.
      * Vanilla selectors use a three-dimensional distance and the current dimension. */
@@ -93,7 +96,7 @@ public final class OrbitalStrike {
     private boolean tick(){
         int d=age-CHARGE_TICKS;
         if(age==0){
-            var packet=new OrbitalBeamPayload(ground.getX(),ground.getY(),ground.getZ(),ground.getY()+PORTAL_HEIGHT,CHARGE_TICKS);
+            var packet=new OrbitalBeamPayload(ground.getX(),ground.getY(),ground.getZ(),ground.getY()+PORTAL_HEIGHT,CHARGE_TICKS,radiusTenths);
             for(ServerPlayer p:level.players())if(ServerPlayNetworking.canSend(p,OrbitalBeamPayload.TYPE))ServerPlayNetworking.send(p,packet);
             // Visuals are exclusively client-rendered; no legacy display entities.
         }
