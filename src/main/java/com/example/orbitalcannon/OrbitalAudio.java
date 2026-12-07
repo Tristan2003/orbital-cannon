@@ -7,7 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.phys.Vec3;
 
-/** Original cinematic mix from the mod's existing samples and native sound events.
+/** Original synthesized anime-style sound bank.
  * Authoritative server timeline. No per-tick looping sounds or command spam. */
 final class OrbitalAudio {
     private final ServerLevel level;
@@ -41,18 +41,18 @@ final class OrbitalAudio {
         return center.add(Math.cos(angle)*orbit,0,Math.sin(angle)*orbit);
     }
     void tick(int age,int charge){
-        // The 11.5-second charge file at 1.06 pitch ends around 10.85s.
-        if(age==0)play(OrbitalSounds.CHARGE,.85f,1.06f);
+        // Original charge is 11.05s at natural pitch.
+        if(age==0)play(OrbitalSounds.CHARGE,.83f,1f);
         // Two low, quiet layers underpin the charge without drowning out formation.
-        if(age==24)play(OrbitalSounds.GRAVITY_BED,.52f,.85f);
-        if(age==118)play(OrbitalSounds.GRAVITY_BED,.40f,.95f);
+        if(age==24)play(OrbitalSounds.GRAVITY_BED,.44f,1f);
+        if(age==118)play(OrbitalSounds.GRAVITY_BED,.36f,1f);
         for(int i=0;i<OrbitalAudioTimeline.ORBS;i++){
             int arrival=OrbitalAudioTimeline.arrival(i);
-            if(age==arrival-8)play(OrbitalSounds.SHAFT_FALL,landing(i,charge),.83f,.94f+i*.055f);
+            if(age==arrival-8)play(OrbitalSounds.SHAFT_FALL,landing(i,charge),.84f,1f);
             if(age==arrival){
                 Vec3 at=landing(i,charge);
-                play(OrbitalSounds.SHAFT_CONTACT,at,.82f,.90f+i*.045f);
-                play(OrbitalSounds.ORB_SNAP,at,.46f,1.15f+i*.08f);
+                play(OrbitalSounds.SHAFT_CONTACT,at,.74f,.92f+i*.04f);
+                play(OrbitalSounds.ORB_SNAP,at,.39f,1.05f+i*.06f);
             }
         }
         // Heartbeat accelerates as the orbit reaches maximum angular velocity.
@@ -60,15 +60,15 @@ final class OrbitalAudio {
             if(age==OrbitalAudioTimeline.PULSES[i])
                 play(OrbitalSounds.HEART_PULSE,.48f+i*.025f,.85f+i*.07f);
         }
-        // A sharp inward suction replaces the old warning beep.
-        if(age==charge-40)play(OrbitalSounds.IMPLOSION_PULL,.83f,1.35f);
+        // 1.72s inward sweep ends 0.28s before the impact at nominal TPS.
+        if(age==charge-40)play(OrbitalSounds.IMPLOSION_PULL,.76f,1f);
         if(age==charge){
-            // Original blast plus electrical crack. Different transients and bass tails.
-            play(OrbitalSounds.BLAST,1.0f,.90f);
-            play(OrbitalSounds.DISCHARGE_CRACK,.85f,.85f);
+            // Original sub-bass release and sharp electrical transient.
+            play(OrbitalSounds.BLAST,.91f,1f);
+            play(OrbitalSounds.DISCHARGE_CRACK,.62f,1f);
         }
         // Offset the thunder tail to avoid summing every transient on the same sample.
-        if(age==charge+3)play(OrbitalSounds.DISCHARGE_THUNDER,.70f,.72f);
-        if(age==charge+16)play(OrbitalSounds.AFTERMATH,.42f,.60f);
+        if(age==charge+3)play(OrbitalSounds.DISCHARGE_THUNDER,.60f,1f);
+        if(age==charge+16)play(OrbitalSounds.AFTERMATH,.37f,1f);
     }
 }

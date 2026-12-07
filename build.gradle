@@ -22,6 +22,7 @@ base {
 }
 
 repositories {
+    mavenCentral()
 }
 
 dependencies {
@@ -136,3 +137,58 @@ tasks.register('dumpRenderApi') {
         println "Wrote ${outZip.absolutePath} (${classNames.size()} classes, ${shaderSources.size()} shader files)"
     }
 }
+
+
+// Build-only sound synthesis. No extra runtime libraries or FFmpeg installation
+// required on Windows/Linux x64. A local FFmpeg can be supplied with -PstudioFfmpeg.
+def animeResources = layout.buildDirectory.dir('generated/animeAudio/resources')
+def generateAnimeAudio = tasks.register('generateAnimeAudio') {
+    group = 'orbital cannon'
+    description = 'Synthesizes original anime sound effects and encodes mono Vorbis resources.'
+    inputs.file('tools/AnimeAudio.java')
+    inputs.property('ffmpegOverride', providers.gradleProperty('studioFfmpeg').orElse(''))
+    outputs.dir(animeResources)
+    doLast {
+        String os = System.getProperty('os.name').toLowerCase(Locale.ROOT)
+        String arch = System.getProperty('os.arch').toLowerCase(Locale.ROOT)
+        boolean windows = os.contains('win')
+        String ffmpeg = providers.gradleProperty('studioFfmpeg').orNull
+        if (!ffmpeg) {
+            try {
+                def probe = new ProcessBuilder('ffmpeg', '-version').redirectErrorStream(true).start()
+                probe.inputStream.transferTo(OutputStream.nullOutputStream())
+                if (probe.waitFor() == 0) ffmpeg = 'ffmpeg'
+            } catch (IOException ignored) {}
+        }
+        if (!ffmpeg) {
+            if (!(arch in ['amd64','x86_64']) || !(windows || os.contains('linux'))) {
+                throw new GradleException('Install FFmpeg with libvorbis and specify -PstudioFfmpeg=/path/to/ffmpeg on this platform.')
+            }
+            String nativeArtifact = windows ? 'jave-nativebin-win64' : 'jave-nativebin-linux64'
+            def encoder = configurations.detachedConfiguration(dependencies.create("ws.schild:${nativeArtifact}:4.2.0"))
+            encoder.transitive = false
+            File jar = encoder.singleFile
+            File bin = layout.buildDirectory.file("generated/animeAudio/bin/ffmpeg" + (windows ? '.exe' : '')).get().asFile
+            bin.parentFile.mkdirs()
+            def zip = new java.util.zip.ZipFile(jar)
+            try {
+                String suffix = windows ? '/ffmpeg-amd64.exe' : '/ffmpeg-amd64'
+                def entry = Collections.list(zip.entries()).find { !it.directory && it.name.endsWith(suffix) }
+                if (entry == null) throw new GradleException("FFmpeg executable not found in ${jar.name}; specify -PstudioFfmpeg.")
+                zip.getInputStream(entry).withCloseable { stream ->
+                    java.nio.file.Files.copy(stream, bin.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                }
+            } finally { zip.close() }
+            if (!windows && !bin.setExecutable(true)) throw new GradleException('Cannot make FFmpeg executable')
+            ffmpeg = bin.absolutePath
+        }
+        File out = new File(animeResources.get().asFile,'assets/orbitalcannon/sounds/anime')
+        File javaExe = new File(System.getProperty('java.home'),'bin/java' + (windows ? '.exe' : ''))
+        def command = [javaExe.absolutePath, file('tools/AnimeAudio.java').absolutePath, out.absolutePath, ffmpeg]
+        int code = new ProcessBuilder(command).inheritIO().start().waitFor()
+        if (code != 0) throw new GradleException("Anime audio generator failed (exit ${code}).")
+        if (out.listFiles()?.count { it.name.endsWith('.ogg') } != 12) throw new GradleException('Expected twelve sound assets')
+    }
+}
+sourceSets.main.resources.srcDir(animeResources)
+tasks.named('processResources') { dependsOn(generateAnimeAudio) }
