@@ -20,7 +20,11 @@ assert 'setBlock(' not in s and 'OrbitalStrike.start(' not in s and 'sendSystemM
 assert 'CelestialArsenal.clear()' in (m/'OrbitalCannonMod.java').read_text()
 print('PASS celestial recipes, 3D models, timings, target filters and non-excavation (source checks)')
 
-assert 'sendParticles(p,gold?ParticleTypes.WAX_ON:ParticleTypes.END_ROD,true,true,' in s
+assert 'sendParticles(p,particle,true,true,' in s
+assert all(x in s for x in ('orbitalBeam(c.level,c.center)', 'tiltedRing(', 'shockwave(', 'singularity(', 'curvedRay(', 'ParticleTypes.SOUL_FIRE_FLAME', 'ParticleTypes.REVERSE_PORTAL', 'ParticleTypes.SQUID_INK'))
+assert 'c.deflectionFx++<2' in s and '128.*128.' in s
+assert 'ParticleTypes.WAX_ON' not in s
+print('PASS singularity visual helpers, bounded deflection effects and local observers (source checks)')
 
 assert 'cooldown' not in s.split('enum Kind {',1)[1].split('static Item',1)[0]
 assert 'ACTIVE.stream().anyMatch' not in s
