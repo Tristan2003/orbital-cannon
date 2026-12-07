@@ -1,6 +1,12 @@
 {
   "required": false,
   "package": "com.example.orbitalcannon.mixin",
-  "client": ["LevelRendererMixin", "GameRendererMixin"],
-  "injectors": {"defaultRequire": 0}
+  "client": [
+    "LevelRendererMixin",
+    "GameRendererMixin",
+    "RiftKeyModelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
 }

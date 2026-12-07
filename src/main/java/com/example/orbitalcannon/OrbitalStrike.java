@@ -25,15 +25,14 @@ public final class OrbitalStrike {
     private final ServerLevel level;
     private final BlockPos ground;
     private final Vec3 center;
-    private final boolean breach;
     private final OrbitalAudio audio;
     private final int radiusTenths;
     private final boolean destroyBedrock;
     private final GravityField.Settings gravity;
     private record CutColumn(int x,int z,int top) {}
     private int age, removed, skippedColumns;
-    private OrbitalStrike(ServerLevel level,BlockPos ground,boolean breach){
-        this.level=level;this.ground=ground;this.breach=breach;
+    private OrbitalStrike(ServerLevel level,BlockPos ground){
+        this.level=level;this.ground=ground;
         center=new Vec3(ground.getX()+.5,ground.getY(),ground.getZ()+.5);
         var config=net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir();
         radiusTenths=StrikeRadius.read(config);
@@ -41,11 +40,11 @@ public final class OrbitalStrike {
         gravity=GravityField.read(config);
         audio=new OrbitalAudio(level,center,radiusTenths/10.0);
     }
-    public static boolean start(ServerLevel level,BlockPos hit,ServerPlayer shooter,boolean breach){
+    public static boolean start(ServerLevel level,BlockPos hit,ServerPlayer shooter){
         if(!ACTIVE.isEmpty()||!level.hasChunkAt(hit))return false;
         int y=level.getHeight(Heightmap.Types.MOTION_BLOCKING,hit.getX(),hit.getZ());
         BlockPos ground=new BlockPos(hit.getX(),y,hit.getZ());
-        OrbitalStrike s=new OrbitalStrike(level,ground,breach);
+        OrbitalStrike s=new OrbitalStrike(level,ground);
         ACTIVE.add(s);return true;
     }
     public static void tickAll(){ACTIVE.removeIf(OrbitalStrike::tick);}
@@ -56,7 +55,6 @@ public final class OrbitalStrike {
     /** Complete the configured circular cut in this impact tick, without generating chunks.
      * Snapshot column heights before the first mutation. Bedrock removal is opt-in. */
     private void excavateImmediately(){
-        if(!breach)return;
         var columns=new ArrayList<CutColumn>();
         int minY=level.getMinY();
         int extent=(radiusTenths+9)/10;
@@ -91,7 +89,6 @@ public final class OrbitalStrike {
         server.getCommands().performPrefixedCommand(source,command);
     }
     private void affectEntities(){
-        if(!breach)return;
         // Select only loaded entities in the strike's dimension. Ignore Y,
         // so the lethal cylinder extends both above and below the strike.
         // Snapshot first: killing entities may mutate the entity collection.
@@ -110,7 +107,7 @@ public final class OrbitalStrike {
         impactCommand("effect give "+players+" minecraft:weakness 15 0 true");
     }
     private void attractEntities(){
-        if(!breach||gravity.strength()<=0||age<40||age>=StrikeTimeline.IMPACT)return;
+        if(gravity.strength()<=0||age<40||age>=StrikeTimeline.IMPACT)return;
         // One loaded-entity scan for both localized effects. No skipped
         // entity ticks, chunk tickets, teleporting, or persistent modifiers.
         for(Entity entity:level.getAllEntities()){
@@ -148,7 +145,7 @@ public final class OrbitalStrike {
             excavateImmediately();
         }
         if(age%10==0){String phase=age<40?"SEALING":age<145?"OPENING THE RIFT":age<215?"EVENT HORIZON":age<StrikeTimeline.FORMATION?"SINGULARITY CROSSING":age<CHARGE_TICKS?"SILENT HORIZON":d<60?"COLLAPSE":"AFTERMATH";
-            if(!StrikeTimeline.silent(age,CHARGE_TICKS)&&!(breach&&d==0))announce(String.format(Locale.ROOT,"RIFT // %s // %s%s",breach?"BREACH":"ECHO",phase,age<CHARGE_TICKS?String.format(Locale.ROOT," // %.1fs",-d/20.0):""));}
+            if(!StrikeTimeline.silent(age,CHARGE_TICKS)&&d!=0)announce(String.format(Locale.ROOT,"RIFT // %s%s",phase,age<CHARGE_TICKS?String.format(Locale.ROOT," // %.1fs",-d/20.0):""));}
         age++;
         if(d>=AFTER_TICKS)return true;
         return false;

@@ -1,0 +1,7 @@
+# Studio 2.9.9 — Rift Key quality of life
+
+The Rift Key retains item ID orbitalcannon:orbital_remote, rarity and stack size. ECHO firing mode is removed from server targeting and strike logic. Right-click a block, right-click again within 20 seconds to commit, sneak-right-click to cancel. Existing range and active-strike guard remain. Every committed strike is destructive, including the locked bedrock setting. The separate optional non-firing aiming preview is retained.
+
+Crafting table recipe: [empty, Eye of Ender, empty] / [Netherite Ingot, Nether Star, Netherite Ingot] / [Crying Obsidian, Amethyst Shard, Crying Obsidian]. The existing hidden recipe is replaced and a recipe-book advancement unlocks it upon obtaining a Nether Star. One reusable Rift Key; no consumable ammunition.
+
+Custom cuboid chassis with metallic/blackstone details, an animated 16x192 energy texture and 24 locally selected rotating 3D rotor poses. The vanilla model range-dispatch property is intercepted only for the Rift Key and reserved index 127, using a client-side monotonic clock. No item component mutation, sync packets or dependencies. The optional injection falls back to the first 3D pose with animated texture if the target method is unavailable. The actual 26.3 resource loader, animation hook and appearance need in-game verification. All locked settings and previous strike effects remain unchanged. V2.9.6 was the last confirmed green CI at implementation time; V2.9.7 and V2.9.8 had not reported results.

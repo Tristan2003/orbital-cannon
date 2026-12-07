@@ -33,6 +33,8 @@ jobs:
         run: |
           javac -cp build/gravity-test -d build/gravity-test src/main/java/com/example/orbitalcannon/StrikeRadius.java src/main/java/com/example/orbitalcannon/StrikeCooldown.java src/main/java/com/example/orbitalcannon/BedrockDestruction.java tests/LockedPresetSmokeTest.java
           java -cp build/gravity-test com.example.orbitalcannon.LockedPresetSmokeTest
+      - name: Rift Key asset and single-mode regression
+        run: python3 tests/validate_rift_key.py
       - name: Install headless OpenGL dependencies
         run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libgl1-mesa-dri libegl-mesa0
       - name: Main, secondary and collapse refraction shader regressions
