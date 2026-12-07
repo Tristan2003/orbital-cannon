@@ -1,5 +1,14 @@
 {
   "item.orbitalcannon.orbital_remote": "Event Horizon — Rift Key",
   "key.orbitalcannon.studio": "Open Event Horizon Studio",
-  "key.category.orbitalcannon.studio": "Event Horizon"
+  "key.category.orbitalcannon.studio": "Event Horizon",
+  "subtitles.orbitalcannon.gravity_bed": "Singularity rumbles",
+  "subtitles.orbitalcannon.shaft_fall": "Energy shaft descends",
+  "subtitles.orbitalcannon.shaft_contact": "Energy shaft strikes",
+  "subtitles.orbitalcannon.orb_snap": "Void fragment forms",
+  "subtitles.orbitalcannon.heart_pulse": "Singularity pulses",
+  "subtitles.orbitalcannon.implosion_pull": "Singularity implodes",
+  "subtitles.orbitalcannon.discharge_crack": "Singularity discharges",
+  "subtitles.orbitalcannon.discharge_thunder": "Discharge reverberates",
+  "subtitles.orbitalcannon.aftermath": "Residual gravity hums"
 }

@@ -1,0 +1,7 @@
+# Studio 2.6.9 — cinematic audio
+
+A new server-authoritative sound director plays the existing synthesized charge at 1.06 pitch so it ends before the impact. Two quieter bass/hum layers underpin the charge. Each of the six secondary orbs has a descending cue at arrival minus eight ticks and a contact plus custom snap on arrival, with increasing pitch. Landing positions use the local server's Studio config snapshot at activation and mirror the visual orbital angles. On a dedicated server, clients with different visual settings or edits made during a strike may hear the cues at different positions than the visual orbs.
+
+An accelerating six-pulse sequence and inward charge lead into the existing custom blast, a separate electrical transient, delayed thunder and residual low hum. Most of the new cues use native vanilla sound event references; the charge, blast, hum and snap use the four existing synthesized OGG files. No new recordings or music assets are required. Custom assets have longer attenuation ranges; referenced vanilla events retain native attenuation behavior. All sound events use the existing Master sound category. The mix is an authored arrangement and layering of available assets, not newly recorded or synthesized audio files.
+
+No changes to the visual shader, Studio settings, damage, excavation, charge length or cooldown. ECHO and BREACH share audio. Test from 40–100 blocks away using ECHO before a destructive strike. Check subtitle cues and logs for missing sounds. Java CI does not test actual Minecraft sound playback.

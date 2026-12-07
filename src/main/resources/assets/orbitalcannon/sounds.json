@@ -3,7 +3,8 @@
     "sounds": [
       {
         "name": "orbitalcannon:charge_whine",
-        "stream": true
+        "stream": true,
+        "attenuation_distance": 512
       }
     ]
   },
@@ -11,7 +12,8 @@
     "sounds": [
       {
         "name": "orbitalcannon:strike_blast",
-        "stream": true
+        "stream": true,
+        "attenuation_distance": 768
       }
     ]
   },
@@ -26,6 +28,99 @@
     "sounds": [
       {
         "name": "orbitalcannon:beam_hum",
+        "stream": true,
+        "attenuation_distance": 384
+      }
+    ]
+  },
+  "gravity_bed": {
+    "subtitle": "subtitles.orbitalcannon.gravity_bed",
+    "sounds": [
+      {
+        "name": "orbitalcannon:beam_hum",
+        "attenuation_distance": 512,
+        "volume": 0.62,
+        "stream": true
+      }
+    ]
+  },
+  "shaft_fall": {
+    "subtitle": "subtitles.orbitalcannon.shaft_fall",
+    "sounds": [
+      {
+        "name": "minecraft:entity.phantom.swoop",
+        "type": "event",
+        "volume": 0.9
+      }
+    ]
+  },
+  "shaft_contact": {
+    "subtitle": "subtitles.orbitalcannon.shaft_contact",
+    "sounds": [
+      {
+        "name": "minecraft:entity.lightning_bolt.impact",
+        "type": "event",
+        "volume": 0.74
+      }
+    ]
+  },
+  "orb_snap": {
+    "subtitle": "subtitles.orbitalcannon.orb_snap",
+    "sounds": [
+      {
+        "name": "orbitalcannon:lock_beep",
+        "attenuation_distance": 384,
+        "volume": 0.68
+      }
+    ]
+  },
+  "heart_pulse": {
+    "subtitle": "subtitles.orbitalcannon.heart_pulse",
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.heartbeat",
+        "type": "event",
+        "volume": 0.85
+      }
+    ]
+  },
+  "implosion_pull": {
+    "subtitle": "subtitles.orbitalcannon.implosion_pull",
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.sonic_charge",
+        "type": "event",
+        "volume": 0.85
+      }
+    ]
+  },
+  "discharge_crack": {
+    "subtitle": "subtitles.orbitalcannon.discharge_crack",
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.sonic_boom",
+        "type": "event",
+        "volume": 0.8
+      }
+    ]
+  },
+  "discharge_thunder": {
+    "subtitle": "subtitles.orbitalcannon.discharge_thunder",
+    "sounds": [
+      {
+        "name": "minecraft:entity.lightning_bolt.thunder",
+        "type": "event",
+        "volume": 0.65
+      }
+    ]
+  },
+  "aftermath": {
+    "subtitle": "subtitles.orbitalcannon.aftermath",
+    "sounds": [
+      {
+        "name": "orbitalcannon:beam_hum",
+        "attenuation_distance": 512,
+        "volume": 0.65,
         "stream": true
       }
     ]

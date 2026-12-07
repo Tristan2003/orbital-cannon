@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -25,11 +24,13 @@ public final class OrbitalStrike {
     private final BlockPos ground;
     private final Vec3 center;
     private final boolean breach;
+    private final OrbitalAudio audio;
     private record CutColumn(int x,int z,int top) {}
     private int age, removed, skippedColumns;
     private OrbitalStrike(ServerLevel level,BlockPos ground,boolean breach){
         this.level=level;this.ground=ground;this.breach=breach;
         center=new Vec3(ground.getX()+.5,ground.getY(),ground.getZ()+.5);
+        audio=new OrbitalAudio(level,center);
     }
     public static boolean start(ServerLevel level,BlockPos hit,ServerPlayer shooter,boolean breach){
         if(!ACTIVE.isEmpty()||!level.hasChunkAt(hit))return false;
@@ -43,7 +44,6 @@ public final class OrbitalStrike {
     private void announce(String msg){
         for(ServerPlayer p:level.players())if(p.distanceToSqr(center)<512*512)p.connection.send(new ClientboundSetActionBarTextPacket(Component.literal(msg)));
     }
-    private void sound(net.minecraft.sounds.SoundEvent s,float volume,float pitch){Fx.sound(level,center,s,volume,pitch);}
     /** Complete the small circular cut in this impact tick, without generating chunks.
      * Snapshot column heights before the first mutation. Bedrock remains intact. */
     private void excavateImmediately(){
@@ -96,13 +96,9 @@ public final class OrbitalStrike {
             var packet=new OrbitalBeamPayload(ground.getX(),ground.getY(),ground.getZ(),ground.getY()+PORTAL_HEIGHT,CHARGE_TICKS);
             for(ServerPlayer p:level.players())if(ServerPlayNetworking.canSend(p,OrbitalBeamPayload.TYPE))ServerPlayNetworking.send(p,packet);
             // Visuals are exclusively client-rendered; no legacy display entities.
-            sound(OrbitalSounds.CHARGE,10f,.75f);
         }
-        if(age==40)sound(OrbitalSounds.HUM,10f,.65f);
-        if(age==180)sound(OrbitalSounds.HUM,12f,.85f);
-        if(age==215)sound(OrbitalSounds.BEEP,9f,.55f);
+        audio.tick(age,CHARGE_TICKS);
         if(age==CHARGE_TICKS){
-            sound(OrbitalSounds.BLAST,35f,.7f);Fx.sound(level,center,SoundEvents.WARDEN_SONIC_BOOM,18f,.6f);
             affectEntities();
             excavateImmediately();
         }
