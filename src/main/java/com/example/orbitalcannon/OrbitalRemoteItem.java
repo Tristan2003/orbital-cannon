@@ -33,7 +33,7 @@ public class OrbitalRemoteItem extends Item {
         boolean breach=BREACH.getOrDefault(id,false);
         if(player.isShiftKeyDown()) {
             if(lock!=null) { LOCKS.remove(id);say(player,"[RIFT] Target released."); }
-            else { BREACH.put(id,!breach);say(player,"[RIFT] Mode: "+(!breach?"BREACH (terrain destruction and lethal impact; keep 50 blocks clear)":"ECHO (visual only)")); }
+            else { BREACH.put(id,!breach);say(player,"[RIFT] Mode: "+(!breach?"BREACH (terrain destruction and lethal impact; gravity and effects; keep at least 200 blocks clear)":"ECHO (visual only)")); }
             return InteractionResult.SUCCESS;
         }
         if(lock==null) {

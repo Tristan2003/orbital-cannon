@@ -8,6 +8,7 @@ import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -28,6 +29,7 @@ public final class OrbitalStrike {
     private final OrbitalAudio audio;
     private final int radiusTenths;
     private final boolean destroyBedrock;
+    private final GravityField.Settings gravity;
     private record CutColumn(int x,int z,int top) {}
     private int age, removed, skippedColumns;
     private OrbitalStrike(ServerLevel level,BlockPos ground,boolean breach){
@@ -36,6 +38,7 @@ public final class OrbitalStrike {
         var config=net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir();
         radiusTenths=StrikeRadius.read(config);
         destroyBedrock=BedrockDestruction.read(config);
+        gravity=GravityField.read(config);
         audio=new OrbitalAudio(level,center,radiusTenths/10.0);
     }
     public static boolean start(ServerLevel level,BlockPos hit,ServerPlayer shooter,boolean breach){
@@ -106,6 +109,22 @@ public final class OrbitalStrike {
         impactCommand("effect give "+players+" minecraft:slowness 10 1 true");
         impactCommand("effect give "+players+" minecraft:weakness 15 0 true");
     }
+    private void attractEntities(){
+        if(!breach||gravity.strength()<=0||age<40||age>=StrikeTimeline.FORMATION)return;
+        // Loaded entities only, no chunk tickets, no block edits or teleporting.
+        for(Entity entity:level.getAllEntities()){
+            if(!entity.isAlive()||entity.isSpectator()||entity.isPassenger())continue;
+            var v=entity.getDeltaMovement();
+            var a=GravityField.force(gravity,age,entity.getX()-center.x,entity.getY()-center.y,
+                    entity.getZ()-center.z,v.x,v.y,v.z,radiusTenths/10.);
+            if(a==GravityField.ZERO)continue;
+            entity.push(a.x(),a.y(),a.z());
+            // Player motion is locally simulated; explicitly synchronize the
+            // authoritative pull rather than relying on ordinary mob tracking.
+            if(entity instanceof ServerPlayer player)
+                player.connection.send(new ClientboundSetEntityMotionPacket(player));
+        }
+    }
     private boolean tick(){
         int d=age-CHARGE_TICKS;
         if(age==0){
@@ -114,6 +133,7 @@ public final class OrbitalStrike {
             // Visuals are exclusively client-rendered; no legacy display entities.
         }
         audio.tick(age,CHARGE_TICKS);
+        attractEntities();
         if(age==CHARGE_TICKS){
             affectEntities();
             excavateImmediately();

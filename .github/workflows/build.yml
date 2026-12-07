@@ -20,6 +20,11 @@ jobs:
           mkdir -p build/impact-test
           javac -d build/impact-test src/main/java/com/example/orbitalcannon/ImpactZone.java tests/ImpactZoneSmokeTest.java
           java -cp build/impact-test com.example.orbitalcannon.ImpactZoneSmokeTest
+      - name: Physical gravity regression
+        run: |
+          mkdir -p build/gravity-test
+          javac -d build/gravity-test src/main/java/com/example/orbitalcannon/StrikeTimeline.java src/main/java/com/example/orbitalcannon/GravityField.java tests/GravityFieldSmokeTest.java
+          java -cp build/gravity-test com.example.orbitalcannon.GravityFieldSmokeTest
       - name: Install headless OpenGL dependencies
         run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libgl1-mesa-dri libegl-mesa0
       - name: Main, secondary and collapse refraction shader regressions

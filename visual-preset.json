@@ -12,5 +12,7 @@
   "lensingStrength": 70,
   "lensingRadiusMultiplier": 2.5,
   "secondaryLensingStrength": 80,
-  "collapseRefractionStrength": 90
+  "collapseRefractionStrength": 90,
+  "gravityStrength": 80,
+  "gravityRadius": 120
 }

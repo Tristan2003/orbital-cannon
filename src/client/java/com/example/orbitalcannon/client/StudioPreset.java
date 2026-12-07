@@ -7,8 +7,8 @@ import java.util.Properties;
 
 /** Studio settings, including the local server's cooldown. Invalid edits are rejected as a whole. */
 record StudioPreset(double mainOrbRadius, double burialPercent, double secondaryOrbRadius,
-                    double maximumOrbitalSpeed, double rimBrightness, double blackoutDuration, double secondaryBurialPercent, double secondaryOrbDistance, double cooldownSeconds, boolean destroyBedrock, double lensingStrength, double lensingRadiusMultiplier, double secondaryLensingStrength, double collapseRefractionStrength) {
-    static final StudioPreset DEFAULT = new StudioPreset(30,50,5,9,100,40,0,1,45,false,70,2.5,80,90);
+                    double maximumOrbitalSpeed, double rimBrightness, double blackoutDuration, double secondaryBurialPercent, double secondaryOrbDistance, double cooldownSeconds, boolean destroyBedrock, double lensingStrength, double lensingRadiusMultiplier, double secondaryLensingStrength, double collapseRefractionStrength, double gravityStrength, double gravityRadius) {
+    static final StudioPreset DEFAULT = new StudioPreset(30,50,5,9,100,40,0,1,45,false,70,2.5,80,90,80,120);
     private static volatile StudioPreset current = DEFAULT;
     private static long nextPoll;
     private static String attempted;
@@ -29,6 +29,8 @@ record StudioPreset(double mainOrbRadius, double burialPercent, double secondary
         lensingRadiusMultiplier=2.5
         secondaryLensingStrength=80
         collapseRefractionStrength=90
+        gravityStrength=80
+        gravityRadius=120
         """;
     static StudioPreset parse(String text) throws IOException {
         Properties p=new Properties();
@@ -46,7 +48,9 @@ record StudioPreset(double mainOrbRadius, double burialPercent, double secondary
                 value(p,"lensingStrength",70,0,100),
                 value(p,"lensingRadiusMultiplier",2.5,1.2,4),
                 value(p,"secondaryLensingStrength",80,0,100),
-                value(p,"collapseRefractionStrength",90,0,100));
+                value(p,"collapseRefractionStrength",90,0,100),
+                value(p,"gravityStrength",80,0,100),
+                value(p,"gravityRadius",120,30,200));
     }
     private static boolean booleanValue(Properties p,String key){
         String v=p.getProperty(key,"false").trim();
@@ -91,7 +95,9 @@ record StudioPreset(double mainOrbRadius, double burialPercent, double secondary
                 +"lensingStrength="+lensingStrength+"\n"
                 +"lensingRadiusMultiplier="+lensingRadiusMultiplier+"\n"
                 +"secondaryLensingStrength="+secondaryLensingStrength+"\n"
-                +"collapseRefractionStrength="+collapseRefractionStrength+"\n";
+                +"collapseRefractionStrength="+collapseRefractionStrength+"\n"
+                +"gravityStrength="+gravityStrength+"\n"
+                +"gravityRadius="+gravityRadius+"\n";
     }
     /** Publish the snapshot only after a complete validated file is saved. */
     static void save(Path config,StudioPreset candidate)throws IOException{

@@ -9,9 +9,9 @@ import net.fabricmc.loader.api.FabricLoader;
 
 /** Client-only editor; no server packet is sent. */
 final class StudioScreen extends Screen {
-    private static final String[] LABELS={"Main orb radius","Main orb burial","Secondary orb radius","Secondary orb burial","Secondary orb distance","Maximum orbital speed","Rim brightness","Cinematic duration","Cooldown","Lensing strength","Lensing radius","Secondary lensing","Collapse refraction"};
-    private static final String[] UNITS={" blocks","%"," blocks","%"," blocks","x","%"," s"," s","%","x","%","%"};
-    private static final double[] MIN={5,0,1,0,0,1,0,20,0,0,1.2,0,0}, MAX={65,90,8,90,100,15,100,60,120,100,4,100,100};
+    private static final String[] LABELS={"Main orb radius","Main orb burial","Secondary orb radius","Secondary orb burial","Secondary orb distance","Maximum orbital speed","Rim brightness","Cinematic duration","Cooldown","Lensing strength","Lensing radius","Secondary lensing","Collapse refraction","Gravity strength","Gravity radius"};
+    private static final String[] UNITS={" blocks","%"," blocks","%"," blocks","x","%"," s"," s","%","x","%","%","%"," blocks"};
+    private static final double[] MIN={5,0,1,0,0,1,0,20,0,0,1.2,0,0,0,30}, MAX={65,90,8,90,100,15,100,60,120,100,4,100,100,100,200};
     private final double[] draft;
     private boolean destroyBedrock;
     private Button bedrockToggle;
@@ -27,14 +27,14 @@ final class StudioScreen extends Screen {
     }
     private static double[] values(StudioPreset p){
         return new double[]{p.mainOrbRadius(),p.burialPercent(),p.secondaryOrbRadius(),p.secondaryBurialPercent(),p.secondaryOrbDistance(),
-                p.maximumOrbitalSpeed(),p.rimBrightness(),p.blackoutDuration(),p.cooldownSeconds(),p.lensingStrength(),p.lensingRadiusMultiplier(),p.secondaryLensingStrength(),p.collapseRefractionStrength()};
+                p.maximumOrbitalSpeed(),p.rimBrightness(),p.blackoutDuration(),p.cooldownSeconds(),p.lensingStrength(),p.lensingRadiusMultiplier(),p.secondaryLensingStrength(),p.collapseRefractionStrength(),p.gravityStrength(),p.gravityRadius()};
     }
-    private StudioPreset preset(){return new StudioPreset(draft[0],draft[1],draft[2],draft[5],draft[6],draft[7],draft[3],draft[4],draft[8],destroyBedrock,draft[9],draft[10],draft[11],draft[12]);}
+    private StudioPreset preset(){return new StudioPreset(draft[0],draft[1],draft[2],draft[5],draft[6],draft[7],draft[3],draft[4],draft[8],destroyBedrock,draft[9],draft[10],draft[11],draft[12],draft[13],draft[14]);}
     @Override protected void init(){
-        panelWidth=Math.min(400,width-16);
+        panelWidth=Math.min(480,width-16);
         left=(width-panelWidth)/2;
-        int columns=height<412?2:1;
-        if(height<260&&panelWidth>=340)columns=3;
+        int columns=height<460?2:1;
+        if(height<282&&panelWidth>=340)columns=3;
         int rows=(LABELS.length+columns-1)/columns;
         int widgetWidth=(panelWidth-24-(columns-1)*8)/columns;
         top=Math.max(4,(height-84-rows*24)/2);
