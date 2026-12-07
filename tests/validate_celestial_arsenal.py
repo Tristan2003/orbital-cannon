@@ -19,3 +19,5 @@ assert 'projectile.getOwner()' in s and 'RiftArmor.fullSet(living)' in s
 assert 'setBlock(' not in s and 'OrbitalStrike.start(' not in s and 'sendSystemMessage' not in s
 assert 'CelestialArsenal.clear()' in (m/'OrbitalCannonMod.java').read_text()
 print('PASS celestial recipes, 3D models, timings, target filters and non-excavation (source checks)')
+
+assert 'sendParticles(p,gold?ParticleTypes.WAX_ON:ParticleTypes.END_ROD,true,true,' in s

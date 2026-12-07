@@ -170,7 +170,7 @@ final class CelestialArsenal {
     private static void light(ServerLevel level,double x,double y,double z,boolean gold){
         // Local observers only, with a fixed sample budget and no block edits.
         for(ServerPlayer p:level.players())if(p.distanceToSqr(new Vec3(x,y,z))<=128.*128.)
-            level.sendParticles(p,true,true,gold?ParticleTypes.WAX_ON:ParticleTypes.END_ROD,x,y,z,1,0,0,0,0);
+            level.sendParticles(p,gold?ParticleTypes.WAX_ON:ParticleTypes.END_ROD,true,true,x,y,z,1,0,0,0,0);
     }
     private CelestialArsenal(){}
 }
