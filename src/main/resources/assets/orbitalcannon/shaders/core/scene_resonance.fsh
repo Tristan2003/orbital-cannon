@@ -1,5 +1,5 @@
 #version 330
-// EVENT_HORIZON_STUDIO_ABI=3
+// EVENT_HORIZON_STUDIO_ABI=4
 #extension GL_ARB_separate_shader_objects : require
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
@@ -198,7 +198,10 @@ void main(){
             float fi=float(i);
             float phase=fi*1.04719755;
             float theta=phase+spin;
-            float radial=mix(radius+max(5.,preset.y)+1.,0.,collapse);
+            // shape.z carries the configurable horizontal edge gap (blocks).
+            // The original smooth inward collapse still ends at the main centre.
+            float gap=studio.z>=1.?clamp(shape.z,0.,100.):1.;
+            float radial=mix(radius+preset.y+gap,0.,collapse);
             float r=max(.1,preset.y*(1.-.25*collapse));
             // Percentage of diameter beneath the target plane; 50% means centre on plane.
             float altitude=r*(1.-2.*secondaryBurial);

@@ -66,7 +66,7 @@ final class RealisticRift {
                 double q=Math.min(elapsed,span);
                 double speed=.035*c*(q+(speedLimit-1)*q*q*q/(3*span*span)+speedLimit*Math.max(0,elapsed-span));
                 double theta=phase+speed;
-                double radial=mix(r+(Math.max(5,preset.secondaryOrbRadius())+1)*u,0,collapse);
+                double radial=mix(preset.secondaryOrbitRadius(r,u),0,collapse);
                 double visibility=orbitIn*vanish;
                 if(visibility<.002)continue;
                 double sr=u*preset.secondaryOrbRadius()*(1-.25*collapse);

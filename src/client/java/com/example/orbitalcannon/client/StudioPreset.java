@@ -7,8 +7,8 @@ import java.util.Properties;
 
 /** Client-only live parameters. Invalid edits are rejected as a whole. */
 record StudioPreset(double mainOrbRadius, double burialPercent, double secondaryOrbRadius,
-                    double maximumOrbitalSpeed, double rimBrightness, double blackoutDuration, double secondaryBurialPercent) {
-    static final StudioPreset DEFAULT = new StudioPreset(30,50,5,9,100,40,0);
+                    double maximumOrbitalSpeed, double rimBrightness, double blackoutDuration, double secondaryBurialPercent, double secondaryOrbDistance) {
+    static final StudioPreset DEFAULT = new StudioPreset(30,50,5,9,100,40,0,1);
     private static volatile StudioPreset current = DEFAULT;
     private static long nextPoll;
     private static String attempted;
@@ -19,6 +19,7 @@ record StudioPreset(double mainOrbRadius, double burialPercent, double secondary
         burialPercent=50
         secondaryOrbRadius=5
         secondaryBurialPercent=0
+        secondaryOrbDistance=1
         maximumOrbitalSpeed=9
         rimBrightness=100
         blackoutDuration=40
@@ -32,7 +33,8 @@ record StudioPreset(double mainOrbRadius, double burialPercent, double secondary
                 value(p,"maximumOrbitalSpeed",9,1,15),
                 value(p,"rimBrightness",100,0,100),
                 value(p,"blackoutDuration",40,20,60),
-                value(p,"secondaryBurialPercent",0,0,90));
+                value(p,"secondaryBurialPercent",0,0,90),
+                value(p,"secondaryOrbDistance",1,0,100));
     }
     private static double value(Properties p,String key,double fallback,double min,double max){
         double n=Double.parseDouble(p.getProperty(key,Double.toString(fallback)).trim());
@@ -63,6 +65,7 @@ record StudioPreset(double mainOrbRadius, double burialPercent, double secondary
                 +"burialPercent="+burialPercent+"\n"
                 +"secondaryOrbRadius="+secondaryOrbRadius+"\n"
                 +"secondaryBurialPercent="+secondaryBurialPercent+"\n"
+                +"secondaryOrbDistance="+secondaryOrbDistance+"\n"
                 +"maximumOrbitalSpeed="+maximumOrbitalSpeed+"\n"
                 +"rimBrightness="+rimBrightness+"\n"
                 +"blackoutDuration="+blackoutDuration+"\n";
@@ -84,6 +87,10 @@ record StudioPreset(double mainOrbRadius, double burialPercent, double secondary
             }
             current=checked;attempted=text;
         }finally{Files.deleteIfExists(temp);}
+    }
+    /** Horizontal gap between nominal orb edges before the inward collapse. */
+    double secondaryOrbitRadius(double mainRadius,double unit){
+        return mainRadius+unit*(secondaryOrbRadius+secondaryOrbDistance);
     }
     double secondaryCenterHeight(double radius){return radius*(1-2*secondaryBurialPercent/100);}
     double holdTicks(double charge){return Math.max(0,blackoutDuration*20-charge-CinematicBlackout.RECOVERY_TICKS);}
