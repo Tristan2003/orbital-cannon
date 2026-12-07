@@ -1,5 +1,5 @@
 #version 330
-// EVENT_HORIZON_STUDIO_ABI=9
+// EVENT_HORIZON_STUDIO_ABI=10
 #extension GL_ARB_separate_shader_objects : require
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
@@ -155,8 +155,9 @@ void main(){
                         // its own layer, preventing warped terrain-normal seams.
                         vec3 warpedColor=texture(SceneColor,sampleUV).rgb;
                         float gray=dot(warpedColor,vec3(.2126,.7152,.0722));
-                        lensColor=mix(vec3(gray)*vec3(.86,.95,1.),warpedColor,.72);
-                        lensColor=pow(clamp(lensColor,0.,1.),vec3(.82));
+                        // Preserve the monochrome blackout: luminance only.
+                        // No RGB scene colour is restored by optical lensing.
+                        lensColor=vec3(pow(clamp(gray,0.,1.),.82));
                         lensReveal=min(.98,1.30*lensPower*inner*outer);
                     }
                 }

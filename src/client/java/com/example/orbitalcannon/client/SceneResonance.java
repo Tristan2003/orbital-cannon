@@ -47,7 +47,7 @@ final class SceneResonance implements AutoCloseable {
     private String attemptedVertex, attemptedFragment;
     private GpuFormat attemptedFormat;
     private StudioPreset lastDrawPreset;
-    private static final String STUDIO_ABI="// EVENT_HORIZON_STUDIO_ABI=9";
+    private static final String STUDIO_ABI="// EVENT_HORIZON_STUDIO_ABI=10";
     private static final java.util.Set<String> warnedOverrides=new java.util.HashSet<>();
     private static final java.nio.file.Path OVERRIDES=net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("event-horizon-studio");
 
@@ -250,7 +250,7 @@ final class SceneResonance implements AutoCloseable {
                 // Older overrides silently ignore Studio metadata or use incompatible interfaces.
                 // Preserve user files, but never select an outdated contract over the bundled shader.
                 if(custom.contains(STUDIO_ABI))return custom;
-                if(warnedOverrides.add(name))LOG.warn("Ignoring outdated Studio shader override {}; using bundled ABI 9. Your file is unchanged.",path.toAbsolutePath());
+                if(warnedOverrides.add(name))LOG.warn("Ignoring outdated Studio shader override {}; using bundled ABI 10. Your file is unchanged.",path.toAbsolutePath());
             }
             try(InputStream in=SceneResonance.class.getResourceAsStream("/assets/orbitalcannon/shaders/core/"+name)){
                 if(in==null)throw new IOException("Missing shader "+name);

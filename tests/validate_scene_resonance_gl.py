@@ -83,7 +83,7 @@ def setup(wall=False,pattern=False):
                 shade=.38+.15*((int(x*distance/5)+int(distance/5))%2);color.extend([int(shade*255),int(shade*255),int(shade*255),255])
             else:
                 d=0.
-                color.extend(([230,35,30,255] if (ix//4)%2==0 else [30,200,230,255]) if pattern else [90,132,190,255])
+                color.extend(([230,35,30,255] if ((ix//4)%2==0) != (pattern=='inverted') else [30,200,230,255]) if pattern else [90,132,190,255])
             depth.append(d)
     active(0x84C0);bindtex(0x0DE1,textures[0]);rgb=(C.c_ubyte*len(color))(*color);teximage(0x0DE1,0,0x8058,W,H,0,0x1908,0x1401,C.cast(rgb,P))
     active(0x84C1);bindtex(0x0DE1,textures[1]);dd=(F*len(depth))(*depth);teximage(0x0DE1,0,0x822E,W,H,0,0x1903,0x1406,C.cast(dd,P))
@@ -107,19 +107,22 @@ def test_main_lensing():
     assert pixel(on,4,120)==pixel(off,4,120), 'distant sky changed'
     count=lambda im:sum(pixel(im,x,y)!=pixel(off,x,y) for y in range(66,128) for x in range(128))
     assert count(on)>0 and count(wide)>count(small), 'lens size ignored'
-    # A bright vertical stripe shifted by several pixels in the source should
-    # change hue, not merely get brighter. Find a red/cyan reversal.
-    # The input sky stripe colour is determined by x//4.
+    # Compare complementary patterns: their relative luminance reverses
+    # where the lens samples across a stripe boundary. No hue is required.
+    setup(pattern='inverted')
+    inverted=render(**args,lens_strength=1,lens_radius=2.5)
     shifted=0
     visible=0
     for y in range(72,110):
         for x in range(128):
             r,g,b=pixel(on,x,y)
             if max(r,g,b)>40: visible+=1
-            if max(r,g,b)>8 and abs(r-b)>3:
-                expected_red=(x//4)%2==0
-                if (r>b)!=expected_red: shifted+=1
-    assert shifted>0,'lensing did not bend patterned background'
+            if pixel(off,x,y)==bytes([0,0,0]) and max(r,g,b)>8:
+                assert max(r,g,b)-min(r,g,b)<=1,'lens restored source colour'
+                other=pixel(inverted,x,y)[0]
+                if abs(r-other)>3 and ((r>other)!=((x//4)%2==1)):
+                    shifted+=1
+    assert shifted>0,'monochrome lens did not bend patterned background'
     assert visible>30,'strong lens is too dim on patterned background'
     setup(wall=True,pattern=True)
     off=render(**args,lens_strength=0)
