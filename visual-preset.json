@@ -7,5 +7,6 @@
   "blackoutDuration": 40,
   "secondaryBurialPercent": 0,
   "secondaryOrbDistance": 1,
-  "cooldownSeconds": 45
+  "cooldownSeconds": 45,
+  "destroyBedrock": false
 }

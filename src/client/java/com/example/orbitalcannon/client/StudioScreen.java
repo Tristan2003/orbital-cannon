@@ -13,36 +13,49 @@ final class StudioScreen extends Screen {
     private static final String[] UNITS={" blocks","%"," blocks","%"," blocks","x","%"," s"," s"};
     private static final int[] MIN={5,0,1,0,0,1,0,20,0}, MAX={65,90,8,90,100,15,100,60,120};
     private final double[] draft;
+    private boolean destroyBedrock;
+    private Button bedrockToggle;
     private final SettingSlider[] sliders=new SettingSlider[LABELS.length];
     private String status="Main radius = excavation radius; next strike.";
     private boolean error;
     private int left,top,panelWidth;
     StudioScreen(){
         super(Component.literal("Event Horizon Studio"));
-        draft=values(StudioPreset.current());
+        var preset=StudioPreset.current();
+        draft=values(preset);
+        destroyBedrock=preset.destroyBedrock();
     }
     private static double[] values(StudioPreset p){
         return new double[]{p.mainOrbRadius(),p.burialPercent(),p.secondaryOrbRadius(),p.secondaryBurialPercent(),p.secondaryOrbDistance(),
                 p.maximumOrbitalSpeed(),p.rimBrightness(),p.blackoutDuration(),p.cooldownSeconds()};
     }
-    private StudioPreset preset(){return new StudioPreset(draft[0],draft[1],draft[2],draft[5],draft[6],draft[7],draft[3],draft[4],draft[8]);}
+    private StudioPreset preset(){return new StudioPreset(draft[0],draft[1],draft[2],draft[5],draft[6],draft[7],draft[3],draft[4],draft[8],destroyBedrock);}
     @Override protected void init(){
         panelWidth=Math.min(400,width-16);
         left=(width-panelWidth)/2;
-        int columns=height<292?2:1;
+        int columns=height<316?2:1;
         int rows=(LABELS.length+columns-1)/columns;
         int widgetWidth=(panelWidth-24-(columns-1)*8)/columns;
-        top=Math.max(4,(height-60-rows*24)/2);
+        top=Math.max(4,(height-84-rows*24)/2);
         for(int i=0;i<LABELS.length;i++){
             int x=left+12+(i%columns)*(widgetWidth+8);
             int y=top+25+(i/columns)*24;
             sliders[i]=addRenderableWidget(new SettingSlider(x,y,widgetWidth,i));
         }
-        int buttonY=top+27+rows*24;
+        int toggleY=top+25+rows*24;
+        bedrockToggle=addRenderableWidget(Button.builder(bedrockLabel(),b -> {
+            destroyBedrock=!destroyBedrock;
+            b.setMessage(bedrockLabel());
+            status=destroyBedrock?"Warning: BREACH opens the world floor.":"Bedrock protected; next strike.";
+            error=destroyBedrock;
+        }).bounds(left+12,toggleY,panelWidth-24,20).build());
+        int buttonY=toggleY+26;
         int bw=(panelWidth-32)/3;
         addRenderableWidget(Button.builder(Component.literal("Reset"),b -> {
             System.arraycopy(values(StudioPreset.DEFAULT),0,draft,0,draft.length);
             for(SettingSlider slider:sliders)slider.sync();
+            destroyBedrock=StudioPreset.DEFAULT.destroyBedrock();
+            bedrockToggle.setMessage(bedrockLabel());
             status="Defaults restored. Apply to save.";error=false;
         }).bounds(left+8,buttonY,bw,20).build());
         addRenderableWidget(Button.builder(Component.literal("Cancel"),b -> onClose())
@@ -50,6 +63,7 @@ final class StudioScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Apply & return"),b -> apply())
                 .bounds(left+16+bw*2,buttonY,bw,20).build());
     }
+    private Component bedrockLabel(){return Component.literal("Destroy bedrock: "+(destroyBedrock?"ON":"OFF"));}
     private void apply(){
         try{
             StudioPreset.save(FabricLoader.getInstance().getConfigDir(),preset());

@@ -26,12 +26,15 @@ public final class OrbitalStrike {
     private final boolean breach;
     private final OrbitalAudio audio;
     private final int radiusTenths;
+    private final boolean destroyBedrock;
     private record CutColumn(int x,int z,int top) {}
     private int age, removed, skippedColumns;
     private OrbitalStrike(ServerLevel level,BlockPos ground,boolean breach){
         this.level=level;this.ground=ground;this.breach=breach;
         center=new Vec3(ground.getX()+.5,ground.getY(),ground.getZ()+.5);
-        radiusTenths=StrikeRadius.read(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir());
+        var config=net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir();
+        radiusTenths=StrikeRadius.read(config);
+        destroyBedrock=BedrockDestruction.read(config);
         audio=new OrbitalAudio(level,center,radiusTenths/10.0);
     }
     public static boolean start(ServerLevel level,BlockPos hit,ServerPlayer shooter,boolean breach){
@@ -47,7 +50,7 @@ public final class OrbitalStrike {
         for(ServerPlayer p:level.players())if(p.distanceToSqr(center)<512*512)p.connection.send(new ClientboundSetActionBarTextPacket(Component.literal(msg)));
     }
     /** Complete the configured circular cut in this impact tick, without generating chunks.
-     * Snapshot column heights before the first mutation. Bedrock remains intact. */
+     * Snapshot column heights before the first mutation. Bedrock removal is opt-in. */
     private void excavateImmediately(){
         if(!breach)return;
         var columns=new ArrayList<CutColumn>();
@@ -71,7 +74,7 @@ public final class OrbitalStrike {
             for(int y=column.top();y>=minY;y--){
                 pos.set(column.x(),y,column.z());
                 var state=level.getBlockState(pos);
-                if(!state.isAir()&&!state.is(Blocks.BEDROCK)&&level.setBlock(pos,air,FLAGS))removed++;
+                if(BedrockDestruction.canRemove(state.isAir(),state.is(Blocks.BEDROCK),destroyBedrock)&&level.setBlock(pos,air,FLAGS))removed++;
             }
         }
         announce("RIFT | radius "+(radiusTenths/10.0)+" | "+removed+" blocks removed; "+skippedColumns+" unavailable columns skipped");

@@ -4,12 +4,13 @@ public final class StudioPresetSmokeTest {
     public static void main(String[] args)throws Exception{
         var defaults=StudioPreset.parse(StudioPreset.TEMPLATE);
         if(!defaults.equals(StudioPreset.DEFAULT)||defaults.holdTicks(240)!=400)throw new AssertionError("defaults");
-        var custom=StudioPreset.parse("mainOrbRadius=15\nblackoutDuration=60\nrimBrightness=0\nsecondaryBurialPercent=50\nsecondaryOrbDistance=25\ncooldownSeconds=7.5\n");
-        if(custom.mainOrbRadius()!=15||custom.holdTicks(240)!=800||custom.rimBrightness()!=0||custom.secondaryBurialPercent()!=50||custom.secondaryCenterHeight(5)!=0||custom.secondaryOrbDistance()!=25||custom.secondaryOrbitRadius(30,1)!=60||custom.cooldownSeconds()!=7.5)throw new AssertionError("custom");
+        var custom=StudioPreset.parse("mainOrbRadius=15\nblackoutDuration=60\nrimBrightness=0\nsecondaryBurialPercent=50\nsecondaryOrbDistance=25\ncooldownSeconds=7.5\ndestroyBedrock=true\n");
+        if(custom.mainOrbRadius()!=15||custom.holdTicks(240)!=800||custom.rimBrightness()!=0||custom.secondaryBurialPercent()!=50||custom.secondaryCenterHeight(5)!=0||custom.secondaryOrbDistance()!=25||custom.secondaryOrbitRadius(30,1)!=60||custom.cooldownSeconds()!=7.5||!custom.destroyBedrock())throw new AssertionError("custom");
         if(defaults.secondaryCenterHeight(5)!=5||StudioPreset.parse("secondaryBurialPercent=90").secondaryCenterHeight(5)!=-4)throw new AssertionError("burial height");
         if(defaults.secondaryOrbDistance()!=1||defaults.secondaryOrbitRadius(30,1)!=36)throw new AssertionError("legacy orbit spacing");
         if(defaults.cooldownSeconds()!=45||StudioPreset.parse("cooldownSeconds=0").cooldownSeconds()!=0)throw new AssertionError("cooldown");
-        for(String bad:new String[]{"mainOrbRadius=NaN","burialPercent=91","secondaryBurialPercent=91","secondaryBurialPercent=-1","secondaryOrbDistance=-1","secondaryOrbDistance=101","secondaryOrbDistance=NaN","maximumOrbitalSpeed=0","blackoutDuration=abc","cooldownSeconds=-1","cooldownSeconds=121","cooldownSeconds=NaN"}){
+        if(defaults.destroyBedrock()||StudioPreset.parse("").destroyBedrock())throw new AssertionError("bedrock protected by default");
+        for(String bad:new String[]{"mainOrbRadius=NaN","burialPercent=91","secondaryBurialPercent=91","secondaryBurialPercent=-1","secondaryOrbDistance=-1","secondaryOrbDistance=101","secondaryOrbDistance=NaN","maximumOrbitalSpeed=0","blackoutDuration=abc","cooldownSeconds=-1","cooldownSeconds=121","cooldownSeconds=NaN","destroyBedrock=maybe"}){
             try{StudioPreset.parse(bad);throw new AssertionError("accepted "+bad);}
             catch(IllegalArgumentException expected){}
         }
