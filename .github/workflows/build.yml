@@ -40,7 +40,11 @@ jobs:
       - name: Rift armour asset and immunity regression
         run: python3 tests/validate_rift_armor.py
       - name: Celestial arsenal regression
-        run: python3 tests/validate_celestial_arsenal.py
+        run: |
+          python3 tests/validate_celestial_arsenal.py
+          mkdir -p build/celestial-test
+          javac -d build/celestial-test src/main/java/com/example/orbitalcannon/CelestialPattern.java tests/CelestialPatternSmokeTest.java
+          java -cp build/celestial-test com.example.orbitalcannon.CelestialPatternSmokeTest
       - name: Install headless OpenGL dependencies
         run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libgl1-mesa-dri libegl-mesa0
       - name: Main, secondary and collapse refraction shader regressions

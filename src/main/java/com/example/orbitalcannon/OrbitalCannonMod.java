@@ -44,6 +44,7 @@ public class OrbitalCannonMod implements ModInitializer {
             entries.accept(RiftArmor.HELMET);entries.accept(RiftArmor.CHESTPLATE);
             entries.accept(RiftArmor.LEGGINGS);entries.accept(RiftArmor.BOOTS);
             entries.accept(CelestialArsenal.SPEAR);entries.accept(CelestialArsenal.HALO);
+            entries.accept(CelestialArsenal.CHOIR);entries.accept(CelestialArsenal.CHERUB);
         });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {OrbitalStrike.tickAll();CelestialArsenal.tick(server);});

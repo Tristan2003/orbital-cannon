@@ -3,7 +3,7 @@ import json
 a=Path('src/main/resources/assets/orbitalcannon')
 d=Path('src/main/resources/data/orbitalcannon')
 m=Path('src/main/java/com/example/orbitalcannon')
-for name in ('judgement_spear','seraph_halo'):
+for name in ('judgement_spear','seraph_halo','choir_cannon','cherub_array'):
     recipe=json.loads((d/'recipe'/f'{name}.json').read_text())
     assert recipe['result']['id']=='orbitalcannon:'+name
     assert set(''.join(recipe['pattern']).replace(' ',''))==set(recipe['key'])
@@ -28,3 +28,6 @@ for name in ('CelestialRelicItem.java','OrbitalRemoteItem.java'):
     assert 'addCooldown(' not in (m/name).read_text()
 assert 'if(ACTIVE.size()>=MAX_CASTS)' in s
 print('PASS zero item cooldowns, overlapping relic casts and bounded workload')
+
+assert 'c.struck.add(e.getUUID())' in s and 'c.owner.hasLineOfSight(e)' in s
+assert 'return tickCherub(c)' in s and 'return tickChoir(c)' in s
