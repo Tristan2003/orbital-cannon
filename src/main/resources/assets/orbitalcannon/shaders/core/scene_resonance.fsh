@@ -1,5 +1,5 @@
 #version 330
-// EVENT_HORIZON_STUDIO_ABI=18
+// EVENT_HORIZON_STUDIO_ABI=19
 #extension GL_ARB_separate_shader_objects : require
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
@@ -189,6 +189,108 @@ float pressureShellPath(vec3 ray,float radius,float width,float limit){
     float outer=pressureVolume(ray,target,radius+width,limit);
     if(outer<=0.)return 0.;
     return max(0.,outer-pressureVolume(ray,target,max(.001,radius-width),limit));
+}
+// Procedural world-space lightning: interpolate noise in time so the
+// electrical channels deform instead of flashing randomly each frame.
+float arcNoise(float seed,float time){
+    float k=floor(time);
+    return mix(debrisHash(seed+k*7.31),debrisHash(seed+(k+1.)*7.31),eased(fract(time)))*2.-1.;
+}
+vec3 arcPoint(vec3 a,vec3 b,vec3 side,float u,float seed,float age,float unstable){
+    float span=length(b-a);
+    float envelope=sin(3.14159265*u);
+    float clock=age*(.22+.42*unstable);
+    float key=seed+u*67.;
+    float jag=arcNoise(key,clock);
+    float lift=span*(.17+.06*unstable);
+    return mix(a,b,u)+envelope*(side*jag*span*(.065+.065*unstable)
+           +vec3(0.,lift+arcNoise(key+19.,clock)*span*.055,0.));
+}
+// Closest ray/segment approach after clipping to the original scene and
+// sphere depth and the exposed ground plane. Handles parallel rays safely.
+float arcDistance(vec3 ray,vec3 a,vec3 b,float limit){
+    float lo=0.,hi=1.;
+    vec3 v=b-a;
+    float ta=dot(ray,a),tv=dot(ray,v);
+    if(abs(tv)<1e-7){
+        if(ta<0.||ta>=limit)return 1e20;
+    }else{
+        float x=-ta/tv,y=(limit-ta)/tv;
+        lo=max(lo,min(x,y));hi=min(hi,max(x,y));
+    }
+    if(abs(v.y)<1e-7){
+        if(a.y<target.y)return 1e20;
+    }else{
+        float k=(target.y-a.y)/v.y;
+        if(v.y>0.)lo=max(lo,k);else hi=min(hi,k);
+    }
+    if(hi<lo)return 1e20;
+    vec3 ap=a-ray*ta;
+    vec3 vp=v-ray*tv;
+    float u=clamp(-dot(ap,vp)/max(1e-7,dot(vp,vp)),lo,hi);
+    return length(ap+vp*u);
+}
+float arcLight(vec3 ray,vec3 a,vec3 b,float limit,float thickness){
+    float distanceToArc=arcDistance(ray,a,b,limit);
+    float viewDistance=max(1.,length((a+b)*.5));
+    // A bounded screen-pixel width keeps thin channels readable at distance.
+    float pixelWorld=viewDistance*2./(max(1e-4,length(projectionY.xyz))*float(textureSize(SceneDepth,0).y));
+    float width=max(thickness,min(.85,pixelWorld*.65));
+    return .90*bump(distanceToArc,width)+.18*bump(distanceToArc,width*3.2);
+}
+float singularityArcs(vec3 ray,float age,float charge,float p,float radius,
+                     vec3 mainCenter,float orbit,float convergence,vec4 preset,float limit){
+    if(age<84.||age>=charge)return 0.;
+    float unstable=eased((p-.55)/.40);
+    float life=1.-eased((p-.955)/.045);
+    if(life<.001)return 0.;
+    float total=0.;
+    for(int i=0;i<6;i++){
+        float since=age-orbArrival(i);
+        if(since<4.)continue;
+        vec4 orb=fragmentSphere(i,age,charge,orbit,convergence,preset.y,preset.z);
+        vec2 delta=orb.xz-mainCenter.xz;
+        float separation=length(delta);
+        if(separation<radius+orb.w+1.)continue;
+        vec2 dir=delta/separation;
+        vec3 horizontal=vec3(dir.x,0.,dir.y),side=vec3(-dir.y,0.,dir.x);
+        // Connect exposed upper flanks, not the black interiors.
+        vec3 a=mainCenter+radius*(horizontal*.8+vec3(0.,.6,0.));
+        vec3 b=orb.xyz+orb.w*(-horizontal*.8+vec3(0.,.6,0.));
+        a.y=max(a.y,target.y+.2);b.y=max(b.y,target.y+.2);
+        float span=length(b-a);
+        // Broad-phase ray bound before evaluating the jagged polyline.
+        vec3 mid=(a+b)*.5+vec3(0.,span*.12,0.);
+        float bound=span*.78+3.;
+        float along=max(0.,dot(ray,mid));
+        if(length(mid-ray*along)>bound||along-bound>limit)continue;
+        float seed=float(i)*117.7+9.;
+        float intensity=eased((since-4.)/12.)*life*(.48+.52*unstable)
+                      *(.78+.22*arcNoise(seed+22.,age*.40));
+        float thickness=.16+.13*unstable;
+        vec3 prev=a;
+        float light=0.;
+        for(int j=1;j<=8;j++){
+            float u=float(j)/8.;
+            vec3 next=arcPoint(a,b,side,u,seed,age,unstable);
+            light=max(light,arcLight(ray,prev,next,limit,thickness));
+            prev=next;
+        }
+        // A short two-segment fork sprouts from the central channel as
+        // the charge becomes unstable; its root follows the same noise.
+        if(unstable>.15){
+            vec3 root=arcPoint(a,b,side,.5,seed,age,unstable);
+            float signSide=i%2==0?1.:-1.;
+            vec3 elbow=root+side*span*.11*signSide+vec3(0.,span*.10,0.);
+            vec3 tip=elbow+side*span*.09*signSide+horizontal*span*.11
+                     +vec3(0.,span*(.10+.045*arcNoise(seed+36.,age*.45)),0.);
+            float branch=max(arcLight(ray,root,elbow,limit,thickness*.65),
+                             arcLight(ray,elbow,tip,limit,thickness*.5));
+            light=max(light,branch*.65*unstable);
+        }
+        total+=light*intensity;
+    }
+    return min(1.3,total);
 }
 void main(){
     vec3 baseColor=texture(SceneColor,uv).rgb;
@@ -527,6 +629,13 @@ void main(){
             scene=mix(scene,vec3(1.),core*spawnIntensity);
             scene+=WHITE*(1.-exp(-halo*.2))*.14*spawnIntensity*(1.-core);
         }
+    }
+    // Electrical energy is occluded by the closest opaque sphere or terrain.
+    // Draw before debris so foreground fragments retain their silhouettes.
+    if(mod(floor(lensAnchor.w*8.+.01),2.)>.5 && after<0. && opening>.002){
+        float arcs=singularityArcs(ray,age,charge,p,radius,mainCenter,
+                                   fragmentOrbit,fragmentConvergence,preset,foregroundLimit);
+        scene+=WHITE*arcs;
     }
     // Debris is visible only in front of the original scene depth and orb cores.
     // It vanishes before the complete silent-horizon blackout.
