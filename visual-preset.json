@@ -1,0 +1,8 @@
+{
+  "mainOrbRadius": 30,
+  "burialPercent": 50,
+  "secondaryOrbRadius": 5,
+  "maximumOrbitalSpeed": 9,
+  "rimBrightness": 100,
+  "blackoutDuration": 40
+}

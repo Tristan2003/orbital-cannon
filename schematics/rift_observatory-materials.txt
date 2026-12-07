@@ -1,0 +1,11 @@
+Rift Observatory — remote viewing deck (decorative, not a required machine)
+Size: 25 x 9 x 17 (X x Y x Z)
+Non-air blocks: 510
+
+   8  minecraft:crying_obsidian
+ 166  minecraft:deepslate_tiles
+  75  minecraft:gilded_blackstone
+  73  minecraft:polished_blackstone_bricks
+ 160  minecraft:polished_deepslate
+  11  minecraft:sea_lantern
+  17  minecraft:tinted_glass

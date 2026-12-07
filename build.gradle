@@ -1,0 +1,138 @@
+plugins {
+    // Minecraft 26.x is unobfuscated, so Loom uses the non-remapping plugin id
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+loom {
+    splitEnvironmentSourceSets()
+    mods {
+        "orbitalcannon" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": inputs.properties.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 25
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+// ---------------------------------------------------------------------------------------------
+// ./gradlew dumpRenderApi
+// Collects the REAL render API of the Minecraft / Fabric API versions this project builds against
+// (class + method signatures) plus Minecraft's own GLSL shaders, into render-api-dump.zip.
+// Used to write the GPU renderer against verified signatures instead of guessed ones.
+// ---------------------------------------------------------------------------------------------
+tasks.register('dumpRenderApi') {
+    group = 'orbital cannon'
+    description = 'Writes render-api-dump.zip (render API signatures + vanilla shaders).'
+    doLast {
+        def classPrefixes = [
+            'com/mojang/renderpearl/',
+            'com/mojang/blaze3d/systems/RenderSystem',
+            'com/mojang/blaze3d/vertex/DefaultVertexFormat',
+            'com/mojang/blaze3d/vertex/VertexConsumer',
+            'com/mojang/blaze3d/vertex/BufferBuilder',
+            'net/minecraft/client/renderer/RenderPipelines',
+            'net/minecraft/client/renderer/StagedVertexBuffer',
+            'net/minecraft/client/renderer/chunk/ChunkSectionsToRender',
+            'net/minecraft/client/renderer/chunk/ChunkSectionLayerGroup',
+            'net/minecraft/client/renderer/rendertype/RenderType',
+            'net/fabricmc/fabric/api/client/rendering/v1/level/',
+            'net/fabricmc/fabric/api/client/networking/v1/',
+            'net/fabricmc/fabric/api/networking/v1/',
+            'net/fabricmc/fabric/api/client/rendering/v1/hud/'
+        ]
+        def classNames = new TreeSet<String>()
+        def jarsUsed = new LinkedHashSet<File>()
+        def shaderSources = []   // [jar, entryName]
+        def seenShaders = new HashSet<String>()
+
+        (sourceSets.main.compileClasspath.files + sourceSets.client.compileClasspath.files).findAll { it.name.endsWith('.jar') && it.exists() }.each { jar ->
+            def zf = new java.util.zip.ZipFile(jar)
+            try {
+                Collections.list(zf.entries()).each { e ->
+                    def n = e.name
+                    if (n.endsWith('.class') && !n.contains('module-info') && classPrefixes.any { n.startsWith(it) }) {
+                        classNames << n.substring(0, n.length() - 6).replace('/', '.')
+                        jarsUsed << jar
+                    }
+                    if (!e.isDirectory() && n.startsWith('assets/minecraft/shaders/') && seenShaders.add(n)) {
+                        shaderSources << [jar, n]
+                    }
+                }
+            } finally {
+                zf.close()
+            }
+        }
+
+        def javap = new File(System.getProperty('java.home'),
+                'bin/javap' + (System.getProperty('os.name').toLowerCase().contains('win') ? '.exe' : ''))
+        def cp = jarsUsed.collect { it.absolutePath }.join(File.pathSeparator)
+        def report = new StringBuilder()
+        report.append("minecraft=${project.minecraft_version} loader=${project.loader_version} fabric_api=${project.fabric_api_version}\n")
+        report.append("classes dumped: ${classNames.size()}, shader files: ${shaderSources.size()}\n\n")
+        classNames.toList().collate(25).each { batch ->
+            def pb = new ProcessBuilder([javap.absolutePath, '-public', '-constants'] + batch)
+            pb.environment().put('CLASSPATH', cp)
+            pb.redirectErrorStream(true)
+            def proc = pb.start()
+            report.append(proc.inputStream.getText('UTF-8')).append('\n')
+            proc.waitFor()
+        }
+
+        def outZip = file('render-api-dump.zip')
+        outZip.delete()
+        def zos = new java.util.zip.ZipOutputStream(new FileOutputStream(outZip))
+        try {
+            zos.putNextEntry(new java.util.zip.ZipEntry('api-dump.txt'))
+            zos.write(report.toString().getBytes('UTF-8'))
+            zos.closeEntry()
+            shaderSources.groupBy { it[0] }.each { jar, entries ->
+                def zf = new java.util.zip.ZipFile(jar)
+                try {
+                    entries.each { pair ->
+                        zos.putNextEntry(new java.util.zip.ZipEntry(pair[1]))
+                        zos.write(zf.getInputStream(zf.getEntry(pair[1])).bytes)
+                        zos.closeEntry()
+                    }
+                } finally {
+                    zf.close()
+                }
+            }
+        } finally {
+            zos.close()
+        }
+        println "Wrote ${outZip.absolutePath} (${classNames.size()} classes, ${shaderSources.size()} shader files)"
+    }
+}

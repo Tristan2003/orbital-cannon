@@ -1,0 +1,45 @@
+package com.example.orbitalcannon;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import com.example.orbitalcannon.network.OrbitalBeamPayload;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+
+public class OrbitalCannonMod implements ModInitializer {
+    public static final String MOD_ID = "orbitalcannon";
+    public static Item ORBITAL_REMOTE;
+
+    @Override
+    public void onInitialize() {
+        OrbitalSounds.init();
+        PayloadTypeRegistry.clientboundPlay().register(OrbitalBeamPayload.TYPE, OrbitalBeamPayload.CODEC);
+
+        Identifier id = Identifier.fromNamespaceAndPath(MOD_ID, "orbital_remote");
+        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id);
+
+        ORBITAL_REMOTE = Registry.register(
+                BuiltInRegistries.ITEM, key,
+                new OrbitalRemoteItem(new Item.Properties().setId(key).stacksTo(1).rarity(Rarity.EPIC)));
+
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
+                .register(entries -> entries.accept(ORBITAL_REMOTE));
+
+        ServerTickEvents.END_SERVER_TICK.register(server -> OrbitalStrike.tickAll());
+        // effect entities are saved with the world, so sweep them on start and stop
+        ServerLifecycleEvents.SERVER_STARTED.register(Disp::killEverything);
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            OrbitalStrike.clear();
+            Disp.killEverything(server);
+        });
+    }
+}

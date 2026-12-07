@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Optional Linux/Mesa EGL smoke test. No Minecraft or RenderPearl dependency.
+Compiles/links scene shader and tests actual depth-aware output on a synthetic scene.
+"""
+import ctypes as C
+import os, pathlib, struct, sys
+zero_to_one = "--zero-to-one" in sys.argv
+os.environ.setdefault('EGL_PLATFORM','surfaceless')
+os.environ.setdefault('LIBGL_ALWAYS_SOFTWARE','1')
+P=C.c_void_p; I=C.c_int; U=C.c_uint; F=C.c_float; S=C.c_char_p
+E=C.CDLL('libEGL.so.1'); G=C.CDLL('libGL.so.1')
+def bind(lib,name,ret,*args):
+    fn=getattr(lib,name);fn.restype=ret;fn.argtypes=args;return fn
+getDisplay=bind(E,'eglGetDisplay',P,P)
+initialize=bind(E,'eglInitialize',U,P,C.POINTER(I),C.POINTER(I))
+choose=bind(E,'eglChooseConfig',U,P,C.POINTER(I),C.POINTER(P),I,C.POINTER(I))
+api=bind(E,'eglBindAPI',U,U)
+pbuffer=bind(E,'eglCreatePbufferSurface',P,P,P,C.POINTER(I))
+context=bind(E,'eglCreateContext',P,P,P,P,C.POINTER(I))
+current=bind(E,'eglMakeCurrent',U,P,P,P,P)
+D=getDisplay(None); major=I();minor=I(); assert initialize(D,C.byref(major),C.byref(minor)), 'EGL init failed'
+assert api(0x30A2)
+config=P(); n=I(); attrs=(I*13)(0x3033,1,0x3040,8,0x3024,8,0x3023,8,0x3022,8,0x3021,8,0x3038)
+assert choose(D,attrs,C.byref(config),1,C.byref(n)) and n.value
+surf=pbuffer(D,config,(I*5)(0x3057,128,0x3056,128,0x3038))
+ctx=context(D,config,None,(I*7)(0x3098,3,0x30FB,3,0x30FD,1,0x3038))
+assert surf and ctx and current(D,surf,surf,ctx), 'EGL context failed'
+def gl(name,ret,*args): return bind(G,'gl'+name,ret,*args)
+print('GL:',gl('GetString',S,U)(0x1F02).decode(),gl('GetString',S,U)(0x1F01).decode())
+create=gl('CreateShader',U,U); source=gl('ShaderSource',None,U,I,C.POINTER(S),C.POINTER(I)); compile=gl('CompileShader',None,U)
+get=gl('GetShaderiv',None,U,U,C.POINTER(I)); log=gl('GetShaderInfoLog',None,U,I,C.POINTER(I),P)
+root=pathlib.Path(__file__).resolve().parents[1]/'src/main/resources/assets/orbitalcannon/shaders/core'
+shaders=[]
+for ext,kind in [('vsh',0x8B31),('fsh',0x8B30)]:
+    code=(root/f'scene_resonance.{ext}').read_bytes();
+    if zero_to_one: code=code.replace(b"#version 330\n",b"#version 330\n#define RENDERPEARL_DEPTH_IS_ZERO_TO_ONE 1\n",1)
+    sid=create(kind); text=S(code); source(sid,1,C.byref(text),None); compile(sid); ok=I();get(sid,0x8B81,C.byref(ok)); msg=C.create_string_buffer(4096); log(sid,4096,None,msg); assert ok.value, msg.value.decode();print('PASS compile',ext);shaders.append(sid)
+program=gl('CreateProgram',U)(); attach=gl('AttachShader',None,U,U)
+for sid in shaders: attach(program,sid)
+gl('LinkProgram',None,U)(program); ok=I();gl('GetProgramiv',None,U,U,C.POINTER(I))(program,0x8B82,C.byref(ok));msg=C.create_string_buffer(4096);gl('GetProgramInfoLog',None,U,I,C.POINTER(I),P)(program,4096,None,msg);assert ok.value,msg.value.decode();print('PASS link')
+gl('UseProgram',None,U)(program)
+genbuf=gl('GenBuffers',None,I,C.POINTER(U)); bindbuf=gl('BindBuffer',None,U,U); data=gl('BufferData',None,U,C.c_ssize_t,P,U)
+bindbase=gl('BindBufferBase',None,U,U,U); blockidx=gl('GetUniformBlockIndex',U,U,S); blockbind=gl('UniformBlockBinding',None,U,U,U)
+def makebuf(target):
+    b=U();genbuf(1,C.byref(b));bindbuf(target,b.value);return b.value
+def upload(target,b,values):
+    bindbuf(target,b); arr=(F*len(values))(*values);data(target,C.sizeof(arr),C.cast(arr,P),0x88E4)
+identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]
+ubo=0x8A11; dyn=makebuf(ubo); proj=makebuf(ubo)
+for binding,b,name in [(0,dyn,b'DynamicTransforms'),(1,proj,b'Projection')]:
+    idx=blockidx(program,name);assert idx!=0xffffffff;blockbind(program,idx,binding);bindbase(ubo,binding,b)
+
+# Synthetic reverse-Z perspective, a ground plane, and optional foreground occluder.
+W=H=128
+near,far=.1,1000.
+proj_a=(near if zero_to_one else far+near)/(far-near);proj_b=(1 if zero_to_one else 2)*near*far/(far-near)
+upload(ubo,proj,[1,0,0,0,0,1,0,0,0,0,proj_a,-1,0,0,proj_b,0])
+vao=U();gl('GenVertexArrays',None,I,C.POINTER(U))(1,C.byref(vao));gl('BindVertexArray',None,U)(vao.value)
+vbo=makebuf(0x8892);verts=[]
+for x,y in [(-1,-1),(1,-1),(1,1),(-1,-1),(1,1),(-1,1)]:verts.extend([x,y,.5,1,1,1,1])
+upload(0x8892,vbo,verts)
+for index,size,offset in [(0,3,0),(1,4,12)]:
+    gl('EnableVertexAttribArray',None,U)(index);gl('VertexAttribPointer',None,U,I,U,C.c_ubyte,I,P)(index,size,0x1406,0,28,P(offset))
+gl('Viewport',None,I,I,I,I)(0,0,W,H)
+gen=gl('GenTextures',None,I,C.POINTER(U));active=gl('ActiveTexture',None,U);bindtex=gl('BindTexture',None,U,U);param=gl('TexParameteri',None,U,U,I);teximage=gl('TexImage2D',None,U,I,I,I,I,I,U,U,P)
+textures=[]
+for unit,name in enumerate([b'SceneColor',b'SceneDepth']):
+    active(0x84C0+unit);t=U();gen(1,C.byref(t));bindtex(0x0DE1,t.value);textures.append(t.value)
+    for k,v in [(0x2801,0x2600),(0x2800,0x2600),(0x2802,0x812F),(0x2803,0x812F)]:param(0x0DE1,k,v)
+    loc=gl('GetUniformLocation',I,U,S)(program,name);assert loc>=0;gl('Uniform1i',None,I,I)(loc,unit)
+def setup(wall=False):
+    depth=[];color=[]
+    for iy in range(H):
+        y=2*(iy+.5)/H-1
+        for ix in range(W):
+            x=2*(ix+.5)/W-1
+            distance=(-20/y) if y<-.02 else 1e9
+            # A foreground slab occludes the elevated orb without changing the far ground.
+            if wall and abs(x)<.28 and .02<y<.48:distance=35.
+            if distance<far:
+                ndc=-proj_a+proj_b/distance
+                d=max(0.,min(1.,ndc if zero_to_one else (ndc+1.)*.5))
+                shade=.38+.15*((int(x*distance/5)+int(distance/5))%2);color.extend([int(shade*255),int(shade*255),int(shade*255),255])
+            else:d=0.;color.extend([90,132,190,255])
+            depth.append(d)
+    active(0x84C0);bindtex(0x0DE1,textures[0]);rgb=(C.c_ubyte*len(color))(*color);teximage(0x0DE1,0,0x8058,W,H,0,0x1908,0x1401,C.cast(rgb,P))
+    active(0x84C1);bindtex(0x0DE1,textures[1]);dd=(F*len(depth))(*depth);teximage(0x0DE1,0,0x822E,W,H,0,0x1903,0x1406,C.cast(dd,P))
+    return bytes(rgb)
+clear=gl('Clear',None,U);draw=gl('DrawArrays',None,U,I,I);read=gl('ReadPixels',None,I,I,I,I,U,U,P)
+def render(age=180,opening=1,fade=1,refraction=1,radius=30):
+    tex=[0.]*16;tex[0:4]=[age,240,45,fade];tex[4:8]=[opening,radius,64,refraction];tex[12:16]=[0,-20,-100,1]
+    upload(ubo,dyn,identity+tex+[1,1,1,1]+[0,0,0,0]);clear(0x4000);draw(4,0,6)
+    pixels=(C.c_ubyte*(W*H*4))();read(0,0,W,H,0x1908,0x1401,C.cast(pixels,P));assert gl('GetError',U)()==0;return bytes(pixels)
+def pixel(im,x,y):return im[(y*W+x)*4:(y*W+x)*4+3]
+# V2.5.6: half-buried opaque orb, foreground occlusion, 40-second recovery.
+original=setup()
+a=render(age=100); b=render(age=105)
+assert a!=b, 'terrain illumination not animated'
+assert max(pixel(a,8,112))==0, 'empty sky not dark'
+assert max(a[:W*40*4][0::4])>65, 'terrain contours missing'
+# The sphere is centred on the ground plane (y=-20); its upper cap intersects this ray.
+assert pixel(render(age=80,opening=.1,fade=.4),64,64)==bytes([0,0,0]), 'core not opaque at partial scene fade'
+# On rays below the ground plane, the cap cannot change the terrain.
+with_core=render(age=100); without_core=render(age=100,opening=0)
+assert with_core!=without_core, 'orb missing'
+for y in range(0,44):
+    for x in range(W):
+        assert pixel(with_core,x,y)==pixel(without_core,x,y), 'buried core leaks onto ground'
+# For a foreground slab in front of the upper cap, output is independent of the orb.
+setup(True); a=render(age=100); b=render(age=100,opening=0)
+for y in range(70,90):
+    for x in range(52,76):
+        assert pixel(a,x,y)==pixel(b,x,y), 'orb leaked through foreground slab'
+print('PASS opaque formation, ground clipping, foreground slab occlusion, animated terrain')
+original=setup()
+late=render(age=620,opening=0,fade=1)
+assert max(late[:W*40*4][0::4])>8, 'late terrain invisible'
+full=render(age=720,opening=0,fade=1); half=render(age=720,opening=0,fade=.5)
+assert max(abs(h-(f+o)/2) for h,f,o in zip(half,full,original))<=1.5, 'nonlinear recovery'
+assert all(render(age=800,opening=0,fade=0)[channel::4]==original[channel::4] for channel in range(3)), '40-second restoration failed'
+assert render(age=245,opening=0,refraction=1)!=render(age=245,opening=0,refraction=0), 'no refraction'
+print('PASS extended aftermath, restoration and refraction')
+# Peak orb rotation is 9 times the starting angular speed. Position is continuous.
+import math
+charge=240; span=.46
+angle=lambda p: .035*charge*(min(max(0,p-.52),span)+8*min(max(0,p-.52),span)**3/(3*span**2)+9*max(0,p-.52-span))
+vel=lambda p: (angle(p+1e-6)-angle(p-1e-6))/(2e-6*charge)
+assert abs(vel(.98)/vel(.5201)-9)<.001
+assert all(vel(a)<vel(b) for a,b in zip([.53,.6,.7,.8,.9],[.6,.7,.8,.9,.97]))
+print('PASS orbit angular speed ramps to 9x (formula check)')

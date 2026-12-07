@@ -1,0 +1,13 @@
+build/
+.gradle/
+run/
+.idea/
+*.iml
+
+.gradle/
+build/
+run/
+.idea/
+*.iml
+.env
+

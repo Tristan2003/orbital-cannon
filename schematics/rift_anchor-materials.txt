@@ -1,0 +1,16 @@
+Rift Anchor — functional five-block resonance circuit plus ornamental frame
+Size: 17 x 6 x 17 (X x Y x Z)
+Non-air blocks: 294
+
+   8  minecraft:amethyst_block
+  20  minecraft:blackstone
+   4  minecraft:chiseled_polished_blackstone
+  44  minecraft:crying_obsidian
+  17  minecraft:gilded_blackstone
+   4  minecraft:gold_block
+   1  minecraft:lodestone
+  16  minecraft:polished_blackstone
+  64  minecraft:polished_blackstone_bricks
+ 104  minecraft:polished_deepslate
+   8  minecraft:sea_lantern
+   4  minecraft:tinted_glass

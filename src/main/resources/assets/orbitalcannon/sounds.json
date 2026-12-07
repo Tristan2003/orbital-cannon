@@ -1,0 +1,33 @@
+{
+  "charge_whine": {
+    "sounds": [
+      {
+        "name": "orbitalcannon:charge_whine",
+        "stream": true
+      }
+    ]
+  },
+  "strike_blast": {
+    "sounds": [
+      {
+        "name": "orbitalcannon:strike_blast",
+        "stream": true
+      }
+    ]
+  },
+  "lock_beep": {
+    "sounds": [
+      {
+        "name": "orbitalcannon:lock_beep"
+      }
+    ]
+  },
+  "beam_hum": {
+    "sounds": [
+      {
+        "name": "orbitalcannon:beam_hum",
+        "stream": true
+      }
+    ]
+  }
+}

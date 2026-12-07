@@ -1,0 +1,6 @@
+{
+  "required": false,
+  "package": "com.example.orbitalcannon.mixin",
+  "client": ["LevelRendererMixin", "GameRendererMixin"],
+  "injectors": {"defaultRequire": 0}
+}
