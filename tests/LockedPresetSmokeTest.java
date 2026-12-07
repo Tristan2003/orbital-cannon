@@ -7,7 +7,7 @@ public final class LockedPresetSmokeTest {
             String edited="mainOrbRadius=65\ncooldownSeconds=45\ndestroyBedrock=false\ngravityStrength=0\ngravityRadius=30\n";
             java.nio.file.Files.writeString(path,edited);
             if(StrikeRadius.read(dir)!=200||StrikeCooldown.readTicks(dir)!=0||!BedrockDestruction.read(dir)
-              ||GravityField.read(dir).strength()!=100||GravityField.read(dir).radius()!=200)
+              ||GravityField.read(dir).strength()!=100||GravityField.read(dir).radius()!=500)
                 throw new AssertionError("server config bypassed lock");
             if(!java.nio.file.Files.readString(path).equals(edited))throw new AssertionError("existing config overwritten");
             System.out.println("PASS authoritative fixed preset ignores external edits");

@@ -17,9 +17,9 @@ final class RiftGuide {
         "EVENT HORIZON\n\nFIELD MANUAL\n\nThe Rift Key\n\nA singularity weapon of immense power. Read this manual before your first strike.\n\nDo not test near your base.",
         "01 / CRAFTING\n\nCrafting table:\n. E .\nN S N\nO A O\n\nE: Eye of Ender\nN: Netherite ingot\nS: Nether Star\nO: Crying obsidian\nA: Amethyst shard",
         "02 / TARGETING\n\nHold the Rift Key. Aim at a block up to 512 blocks away. Right-click to lock. Right-click again within 20 seconds to fire. Sneak + right-click cancels.\n\nEvery shot is destructive.",
-        "03 / SAFETY\n\nThe cut radius is 20 blocks. Bedrock is removed. Entities within 30 blocks horizontally may be killed at any height. Gravity and status effects reach 200 blocks.\n\nStay well clear.",
+        "03 / SAFETY\n\nThe cut radius is 20 blocks. Bedrock is removed. Entities within 30 blocks horizontally may be killed at any height. Gravity reaches 500 blocks; impact status effects reach 200.\n\nStay well clear.",
         "04 / TIMELINE\n\n0-12s: Formation\n4-9s: Six fragments\n7s: Motion slows\n12-16s: Silent horizon\n16s: Impact\n\nThe impact releases a pressure dome and a vertical discharge.",
-        "05 / THE RIFT\n\nOrbiting debris, energy arcs, an accretion disk and plasma jets build around the singularity. Gravity draws nearby entities inward.\n\nVisual effects require the depth-aware renderer.",
+        "05 / THE RIFT\n\nOrbiting debris, energy arcs, an accretion disk and plasma jets build around the singularity. Gravity lifts entities into orbital paths.\n\nVisual effects require the depth-aware renderer.",
         "06 / STUDIO\n\nF8 opens the locked preset. No cooldown, but only one strike can run at a time. The aiming preview cannot fire.\n\nCamera shake can be disabled in the render configuration.",
         "07 / SURVIVAL\n\nThe key is reusable. Back up important worlds before firing. Do not aim at your home or other players unless you intend to destroy the area.\n\nThe world does not recover automatically."
     };

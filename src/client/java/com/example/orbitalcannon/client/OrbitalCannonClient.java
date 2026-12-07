@@ -2,6 +2,7 @@ package com.example.orbitalcannon.client;
 
 import com.example.orbitalcannon.network.OrbitalBeamPayload;
 import com.example.orbitalcannon.network.RiftTargetPayload;
+import com.example.orbitalcannon.LockedPreset;
 import net.minecraft.core.BlockPos;
 import java.util.Locale;
 import net.fabricmc.api.ClientModInitializer;
@@ -98,7 +99,7 @@ public final class OrbitalCannonClient implements ClientModInitializer {
                 double horizontal=Math.hypot(dx,dz),distance=Math.sqrt(dx*dx+dy*dy+dz*dz);
                 String data=String.format(Locale.ROOT,"%d  /  %d  /  %d     %.0fm",pos.getX(),pos.getY(),pos.getZ(),distance);
                 if(mc.font.width(data)<=w-10)g.text(mc.font,data,cx-mc.font.width(data)/2,y+12,0xBBD4F3E0,true);
-                String warning=horizontal<=30?"LETHAL COLUMN":distance<=200?"GRAVITY FIELD":"";
+                String warning=horizontal<=30?"LETHAL COLUMN":distance<=LockedPreset.GRAVITY_RADIUS?"GRAVITY FIELD":"";
                 if(!warning.isEmpty())g.text(mc.font,warning,cx-mc.font.width(warning)/2,y+24,0xF2FF9A89,true);
             }
             if(locked){

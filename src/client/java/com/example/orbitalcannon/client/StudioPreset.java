@@ -32,7 +32,7 @@ record StudioPreset(double mainOrbRadius, double burialPercent, double secondary
         secondaryLensingStrength=80
         collapseRefractionStrength=100
         gravityStrength=100
-        gravityRadius=200
+        gravityRadius=500
         """;
     static StudioPreset parse(String text) throws IOException {
         Properties p=new Properties();
@@ -52,7 +52,7 @@ record StudioPreset(double mainOrbRadius, double burialPercent, double secondary
                 value(p,"secondaryLensingStrength",80,0,100),
                 value(p,"collapseRefractionStrength",90,0,100),
                 value(p,"gravityStrength",100,0,100),
-                value(p,"gravityRadius",200,30,200));
+                value(p,"gravityRadius",500,30,500));
     }
     private static boolean booleanValue(Properties p,String key){
         String v=p.getProperty(key,"false").trim();

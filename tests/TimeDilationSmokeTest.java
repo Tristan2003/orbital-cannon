@@ -25,9 +25,9 @@ public final class TimeDilationSmokeTest {
         // convergence, but does not apply a new force in the silent hold.
         var s=GravityField.DEFAULT;
         double rate=TimeDilation.rate(230,20,radius);
-        var pull=GravityField.force(s,230,20,0,0,0,0,0,20);
+        var pull=GravityField.force(s,GravityField.frame(230,20),0,20,0,0,0,0,0,0,rate);
         if(!(rate<.2&&pull.x()<0))throw new AssertionError("convergence steering lost");
-        if(GravityField.force(s,280,20,0,0,0,0,0,20)!=GravityField.ZERO)
+        if(GravityField.force(s,GravityField.frame(280,20),0,20,0,0,0,0,0,0,.15)!=GravityField.ZERO)
             throw new AssertionError("gravity restarted during hold");
         System.out.println("PASS local motion damping, monotonic falloff, silent hold, impact release and gravity timeline");
     }

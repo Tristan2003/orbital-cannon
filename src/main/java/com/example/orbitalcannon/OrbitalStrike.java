@@ -102,25 +102,35 @@ public final class OrbitalStrike {
     }
     private void attractEntities(){
         if(gravity.strength()<=0||age<40||age>=StrikeTimeline.IMPACT)return;
-        // One loaded-entity scan for both localized effects. No skipped
-        // entity ticks, chunk tickets, teleporting, or persistent modifiers.
+        boolean hold=age>=StrikeTimeline.FORMATION;
+        // Precompute moving orb centres once per tick, never per entity.
+        var field=GravityField.frame(age,radiusTenths/10.);
+        double reach=gravity.radius(),reachSquared=reach*reach;
         for(Entity entity:level.getAllEntities()){
             if(!entity.isAlive()||entity.isSpectator()||entity.isPassenger())continue;
             double dx=entity.getX()-center.x,dy=entity.getY()-center.y,dz=entity.getZ()-center.z;
             double distanceSquared=dx*dx+dy*dy+dz*dz;
-            if(distanceSquared>=gravity.radius()*gravity.radius())continue;
+            if(distanceSquared>=reachSquared)continue;
             var v=entity.getDeltaMovement();
-            // Slow ordinary motion first, then add the existing gravity
-            // steering. This keeps the singularity's pull active during
-            // convergence, while movement becomes nearly still in the hold.
-            double rate=TimeDilation.rate(age,Math.sqrt(distanceSquared),gravity.radius());
-            double vx=v.x*rate,vy=v.y*rate,vz=v.z*rate;
-            var a=GravityField.force(gravity,age,dx,dy,dz,vx,vy,vz,radiusTenths/10.);
-            double ax=vx-v.x+a.x(),ay=vy-v.y+a.y(),az=vz-v.z+a.z();
+            // Retain the original 200-block time-dilation range independently
+            // of the newly expanded 500-block physical gravity field.
+            double rate=TimeDilation.rate(age,Math.sqrt(distanceSquared),ImpactZone.EFFECT_RADIUS);
+            double ax,ay,az;
+            if(hold){
+                // No new orbital steering during the four-second blackout.
+                // Ordinary physics remains active and momentum is damped
+                // only in the original time-dilation zone.
+                ax=v.x*(rate-1);ay=v.y*(rate-1);az=v.z*(rate-1);
+            }else{
+                int bx=(int)Math.floor(entity.getX()),bz=(int)Math.floor(entity.getZ());
+                double surfaceY=dy;
+                if(level.hasChunkAt(new BlockPos(bx,(int)Math.floor(entity.getY()),bz)))
+                    surfaceY=level.getHeight(Heightmap.Types.MOTION_BLOCKING,bx,bz)-center.y;
+                var a=GravityField.force(gravity,field,entity.getUUID().hashCode(),dx,dy,dz,v.x,v.y,v.z,surfaceY,rate);
+                ax=a.x();ay=a.y();az=a.z();
+            }
             if(Math.abs(ax)+Math.abs(ay)+Math.abs(az)<1e-7)continue;
             entity.push(ax,ay,az);
-            // Player motion is locally simulated; explicitly synchronize the
-            // authoritative pull rather than relying on ordinary mob tracking.
             if(entity instanceof ServerPlayer player)
                 player.connection.send(new ClientboundSetEntityMotionPacket(player));
         }
