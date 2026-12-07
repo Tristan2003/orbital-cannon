@@ -241,7 +241,7 @@ public final class GpuProbe {
         if (!c.preview() && x*x+z*z>256*256) sides=Math.min(sides,24);
         if (!c.preview() && x*x+z*z>512*512) sides=Math.min(sides,12);
         RealisticRift.mesh((vx,vy,vz,r,g,b,a) -> v.addVertex((float)vx,(float)vy,(float)vz).setColor(r,g,b,a),
-                new RiftVisuals.Frame(c.age(),c.charge(),c.height(),c.preview()?.19:1.0,sides),x,y,z,true);
+                new RiftVisuals.Frame(c.age(),c.charge(),c.height(),c.preview()?.19:1.0,sides),x,y,z,true,c.preview());
     }
     public static String hudPhase() {
         if(extracted.isEmpty()) return "IDLE | "+settings.quality();
@@ -317,13 +317,13 @@ public final class GpuProbe {
         failed=true;
         prepared=null;
         status="disabled: "+phase;
-        LOG.error("GPU overlay disabled at {}; original server display effects remain",phase,e);
+        LOG.error("GPU overlay disabled at {}; server audio and strike mechanics remain",phase,e);
     }
     private static void report(long now) {
         if(now-lastReport<3_000_000_000L) return;
         lastReport=now;
         if(!extracted.isEmpty() && now-lastDraw>3_000_000_000L && !failed && uploads>0) {
-            LOG.warn("GPU requested but no recent draw; classic transparency hook may be bypassed. Original display renderer remains.");
+            LOG.warn("GPU requested but no recent draw; classic transparency hook may be bypassed. Check renderer compatibility; no legacy display entities are spawned.");
         }
         LOG.info("mode={} status={} extracts={} prepares={} uploads={} hooks={} draws={} skips={} activeColumns={} sodium={} iris={} shader={} plasmaDraws={} stockDraws={}",
                 settings.mode(),status,extractions,prepares,uploads,hooks,draws,skipped,extracted.size(),sodium,iris,shaderStatus(),plasmaDraws,stockDraws);

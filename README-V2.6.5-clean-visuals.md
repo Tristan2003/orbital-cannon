@@ -1,0 +1,5 @@
+# Studio 2.6.5 — clean visuals
+
+Removes the old server-side item_display seal, sky disk, falling seed, burst sprite and expanding wave ring from the strike sequence. Also removes vanilla explosion and smoke billboard particles and the decorative flat ground trace during real strikes. The small targeting trace remains only in the optional aiming preview. The analytic main sphere, six adjustable secondary spheres, spawn shafts, terrain contours, refraction and GPU pressure shell remain unchanged. The fallback rim renderer is retained for compatibility. Existing display cleanup on server startup/shutdown remains so previously saved effects can be removed. Server timing, audio, ECHO/BREACH behavior, cooldown and crater carving are unchanged. Both client and server should use the updated mod in multiplayer. Clients without compatible GPU rendering no longer receive decorative server display effects.
+
+Test ECHO first and check for no sky disk, falling sprite or giant flat rings outside the eclipse. The F8 settings and shader ABI 4 are unchanged.
