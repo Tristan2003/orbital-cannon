@@ -4,10 +4,7 @@ import com.example.orbitalcannon.network.OrbitalBeamPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -49,9 +46,6 @@ public final class OrbitalStrike {
     }
     public static void tickAll(){ACTIVE.removeIf(OrbitalStrike::tick);}
     public static void clear(){ACTIVE.clear();OrbitalRemoteItem.clearState();}
-    private void announce(String msg){
-        for(ServerPlayer p:level.players())if(p.distanceToSqr(center)<512*512)p.connection.send(new ClientboundSetActionBarTextPacket(Component.literal(msg)));
-    }
     /** Complete the configured circular cut in this impact tick, without generating chunks.
      * Snapshot column heights before the first mutation. Bedrock removal is opt-in. */
     private void excavateImmediately(){
@@ -79,7 +73,7 @@ public final class OrbitalStrike {
                 if(BedrockDestruction.canRemove(state.isAir(),state.is(Blocks.BEDROCK),destroyBedrock)&&level.setBlock(pos,air,FLAGS))removed++;
             }
         }
-        announce("RIFT | radius "+(radiusTenths/10.0)+" | "+removed+" blocks removed; "+skippedColumns+" unavailable columns skipped");
+        org.slf4j.LoggerFactory.getLogger("OrbitalCannon/Impact").info("Rift radius {}, removed {} blocks, skipped {} unavailable columns",radiusTenths/10.0,removed,skippedColumns);
     }
     /** Run vanilla server commands at the strike centre, not the shooter's location.
      * Vanilla selectors use a three-dimensional distance and the current dimension. */
@@ -144,8 +138,6 @@ public final class OrbitalStrike {
             affectEntities();
             excavateImmediately();
         }
-        if(age%10==0){String phase=age<40?"SEALING":age<145?"OPENING THE RIFT":age<215?"EVENT HORIZON":age<StrikeTimeline.FORMATION?"SINGULARITY CROSSING":age<CHARGE_TICKS?"SILENT HORIZON":d<60?"COLLAPSE":"AFTERMATH";
-            if(!StrikeTimeline.silent(age,CHARGE_TICKS)&&d!=0)announce(String.format(Locale.ROOT,"RIFT // %s%s",phase,age<CHARGE_TICKS?String.format(Locale.ROOT," // %.1fs",-d/20.0):""));}
         age++;
         if(d>=AFTER_TICKS)return true;
         return false;

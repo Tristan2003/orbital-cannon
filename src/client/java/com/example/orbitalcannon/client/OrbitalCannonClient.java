@@ -7,6 +7,7 @@ import java.util.Locale;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
@@ -17,6 +18,17 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 public final class OrbitalCannonClient implements ClientModInitializer {
     @Override public void onInitializeClient() {
         GpuProbe.initialize(RenderSettings.load());
+        // Verified against the Fabric render API dump. Keep other mods'
+        // wrappers intact and never alter the player's F1 preference.
+        for(Identifier id:new Identifier[]{VanillaHudElements.CROSSHAIR,VanillaHudElements.HOTBAR,
+                VanillaHudElements.ARMOR_BAR,VanillaHudElements.HEALTH_BAR,VanillaHudElements.FOOD_BAR,
+                VanillaHudElements.AIR_BAR,VanillaHudElements.MOUNT_HEALTH,VanillaHudElements.INFO_BAR,
+                VanillaHudElements.EXPERIENCE_LEVEL,VanillaHudElements.INFO_BAR_FOREGROUND,
+                VanillaHudElements.HELD_ITEM_TOOLTIP}){
+            HudElementRegistry.replaceElement(id,original->(g,delta)->{
+                if(!GpuProbe.suppressVanillaHud())original.extractRenderState(g,delta);
+            });
+        }
         var studioKey=KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.orbitalcannon.studio",InputConstants.Type.KEYBOARD,InputConstants.KEY_F8,
                 KeyMapping.Category.register(Identifier.fromNamespaceAndPath("orbitalcannon","studio"))));
@@ -38,48 +50,70 @@ public final class OrbitalCannonClient implements ClientModInitializer {
                     ||!GpuProbe.holdingRemote(mc)||GpuProbe.realStrike()||GpuProbe.blackoutVisible())return;
             BlockPos pos=TargetHudState.displayTarget();
             boolean locked=TargetHudState.target()!=null;
+            int event=TargetHudState.feedback();
+            // Commit is a brief handoff: the strike itself has no mod HUD.
+            if(event==RiftTargetPayload.COMMITTED)return;
             int w=g.guiWidth(),h=g.guiHeight(),cx=w/2,cy=h/2;
-            // Reference: transparent green scan sweeps across the world, with
-            // crisp horizontal edges and pale illuminated target geometry.
-            // No opaque panel or added crosshair over the vanilla one.
+            if(w<96||h<100)return;
+            boolean error=TargetHudState.error();
+            double age=TargetHudState.lockAge();
+            int ink=error?0xE8FF776D:locked?0xF2D6FFDF:0xAAB2E9C5;
+            int dim=error?0x44FF776D:0x506AEBA1;
             if(locked){
-                double elapsed=20.-TargetHudState.remaining();
-                double scan=Math.max(0.,Math.min(1.,elapsed/1.15));
-                int edge=(int)(scan*h);
-                int tint=0x2221C96A;
-                if(edge>0)g.fill(0,0,w,edge,tint);
+                double scan=Math.min(1.,age/1.15);
+                // A travelling light band only, not a permanent green
+                // screen filter. Soft edges are approximated in thin strips.
                 if(scan<1.){
-                    int half=Math.max(5,h/22);
-                    int lo=Math.max(0,edge-half),hi=Math.min(h,edge+half);
-                    if(hi>lo){
-                        g.fill(0,lo,w,hi,0x4430EB75);
-                        g.fill(0,lo,w,Math.min(hi,lo+1),0xCC26CE62);
-                        g.fill(0,Math.max(lo,hi-1),w,hi,0xCC26CE62);
+                    int edge=(int)(scan*h),half=Math.max(6,h/24);
+                    for(int j=-half;j<=half;j++){
+                        int y=edge+j;if(y<0||y>=h)continue;
+                        int a=(int)(48*(1-Math.abs(j)/(double)(half+1))*(1.-.35*scan));
+                        if(a>0)g.fill(0,y,w,y+1,(a<<24)|0x33E778);
                     }
+                    if(edge>=0&&edge<h)g.fill(0,edge,w,edge+1,0xA65BF69A);
                 }
             }
-            // Retain concise safety/status text near the hotbar, not a panel.
-            if(locked&&pos!=null){
+            // Four clean, open corner brackets; leave vanilla aim visible.
+            int gap=locked?10+(int)(12*Math.max(0.,1-age/.42)):22;
+            int size=locked?8:5;
+            for(int sx:new int[]{-1,1})for(int sy:new int[]{-1,1}){
+                int x=cx+sx*gap,y=cy+sy*gap;
+                g.fill(Math.min(x,x+sx*size),y,Math.max(x,x+sx*size)+1,y+1,ink);
+                g.fill(x,Math.min(y,y+sy*size),x+1,Math.max(y,y+sy*size)+1,ink);
+            }
+            int half=Math.min(90,w/2-10);
+            int y=Math.max(14,Math.min(h-78,cy+36));
+            String state=switch(event){
+                case RiftTargetPayload.NO_TARGET -> "NO TARGET";
+                case RiftTargetPayload.UNLOADED -> "SIGNAL LOST";
+                case RiftTargetPayload.OUT_OF_RANGE -> "OUT OF RANGE";
+                case RiftTargetPayload.BUSY -> "RIFT ACTIVE";
+                case RiftTargetPayload.CANCELLED -> "LINK RELEASED";
+                case RiftTargetPayload.EXPIRED -> "LINK EXPIRED";
+                default -> locked?"TARGET LOCKED":pos==null?"SEARCHING":"RIFT LINK";
+            };
+            g.text(mc.font,state,cx-mc.font.width(state)/2,y,ink,true);
+            if(pos!=null){
                 double dx=mc.player.getX()-pos.getX()-.5,dy=mc.player.getY()-pos.getY(),dz=mc.player.getZ()-pos.getZ()-.5;
                 double horizontal=Math.hypot(dx,dz),distance=Math.sqrt(dx*dx+dy*dy+dz*dz);
-                String status=String.format(Locale.ROOT,"LOCKED  %d / %d / %d   %.0fm   %.1fs",pos.getX(),pos.getY(),pos.getZ(),distance,TargetHudState.remaining());
-                g.text(mc.font,status,Math.max(3,cx-mc.font.width(status)/2),Math.max(3,h-65),0xFFD2FFD8,true);
-                String warning=horizontal<=30?"LETHAL COLUMN":distance<=200?"GRAVITY ZONE":"FIRE / SNEAK TO CANCEL";
-                g.text(mc.font,warning,Math.max(3,cx-mc.font.width(warning)/2),Math.max(14,h-53),horizontal<=30||distance<=200?0xFFFF7777:0xFFD2FFD8,true);
+                String data=String.format(Locale.ROOT,"%d  /  %d  /  %d     %.0fm",pos.getX(),pos.getY(),pos.getZ(),distance);
+                if(mc.font.width(data)<=w-10)g.text(mc.font,data,cx-mc.font.width(data)/2,y+12,0xBBD4F3E0,true);
+                String warning=horizontal<=30?"LETHAL COLUMN":distance<=200?"GRAVITY FIELD":"";
+                if(!warning.isEmpty())g.text(mc.font,warning,cx-mc.font.width(warning)/2,y+24,0xF2FF9A89,true);
             }
-        });
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("orbitalcannon", "cinematic_hud"), (g, delta) -> {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.player == null || !GpuProbe.realStrike() || GpuProbe.blackoutVisible()) return;
-            if (GpuProbe.realStrike()) {
-                int w=g.guiWidth(), h=g.guiHeight(), cx=w/2, cy=h/2;
-                int tint=GpuProbe.impactTint();
-                if(tint>0&&!GpuProbe.blackoutVisible())g.fill(0,0,w,h,(tint<<24)|0xFFD3A0);
-                // Status during ordinary world rendering; final cinematic composite hides it.
-                g.fill(0,0,w,2,0xCCB67537);g.fill(0,h-2,w,h,0xCCB67537);
-                g.fill(cx-62,h-62,cx+62,h-59,0xBB25142F);
-                g.fill(cx-62,h-62,cx-62+(int)(124*GpuProbe.progress()),h-59,0xFFF3AE64);
-                g.text(mc.font,"EVENT HORIZON",cx-42,h-75,0xFFFFCB87,true);
+            if(locked){
+                double remain=Math.min(1.,TargetHudState.remaining()/20.);
+                // Thin segmented countdown, no opaque menu panel.
+                int width=half*2;
+                for(int i=0;i<20;i++){
+                    int x0=cx-half+i*width/20,x1=cx-half+(i+1)*width/20-1;
+                    if(x1>x0)g.fill(x0,y+37,x1,y+39,i<Math.ceil(remain*20)?ink:dim);
+                }
+                String hint=String.format(Locale.ROOT,"RMB  FIRE   /   SNEAK  CANCEL   %.1fs",TargetHudState.remaining());
+                if(mc.font.width(hint)<=w-8)g.text(mc.font,hint,cx-mc.font.width(hint)/2,y+43,0xBCD0F5DE,true);
+            }else if(!error&&event!=RiftTargetPayload.CANCELLED&&event!=RiftTargetPayload.EXPIRED){
+                String hint="RMB  LOCK";
+                g.text(mc.font,hint,cx-mc.font.width(hint)/2,y+38,0x8AC5E9D4,true);
             }
         });
     }

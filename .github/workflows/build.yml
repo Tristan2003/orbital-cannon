@@ -35,6 +35,8 @@ jobs:
           java -cp build/gravity-test com.example.orbitalcannon.LockedPresetSmokeTest
       - name: Rift Key asset and single-mode regression
         run: python3 tests/validate_rift_key.py
+      - name: Immersive HUD regression
+        run: python3 tests/validate_immersive_hud.py
       - name: Install headless OpenGL dependencies
         run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libgl1-mesa-dri libegl-mesa0
       - name: Main, secondary and collapse refraction shader regressions

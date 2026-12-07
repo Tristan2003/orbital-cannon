@@ -235,6 +235,13 @@ public final class GpuProbe {
     }
     static boolean cameraShakeEnabled(){return settings!=null&&settings.cameraShake();}
     public static boolean blackoutVisible(){return CINEMATIC.visible();}
+    /** Gate only presentation, not game options or player input. A failed
+     * compositor or world transition cannot leave the vanilla HUD hidden. */
+    public static boolean suppressVanillaHud(){
+        if(!realStrike()||!CINEMATIC.visible()||Minecraft.getInstance().level!=lastWorld)return false;
+        Column c=extracted.get(0);
+        return CinematicBlackout.opacity(c.age(),c.charge())>.78;
+    }
     private static float wrap256(double value) {
         return (float)(value - Math.floor(value / 256.0) * 256.0);
     }
