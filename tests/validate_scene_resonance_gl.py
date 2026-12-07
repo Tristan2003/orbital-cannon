@@ -87,8 +87,8 @@ def setup(wall=False):
     active(0x84C1);bindtex(0x0DE1,textures[1]);dd=(F*len(depth))(*depth);teximage(0x0DE1,0,0x822E,W,H,0,0x1903,0x1406,C.cast(dd,P))
     return bytes(rgb)
 clear=gl('Clear',None,U);draw=gl('DrawArrays',None,U,I,I);read=gl('ReadPixels',None,I,I,I,I,U,U,P)
-def render(age=180,opening=1,fade=1,refraction=1,radius=30):
-    tex=[0.]*16;tex[0:4]=[age,240,45,fade];tex[4:8]=[opening,radius,64,refraction];tex[12:16]=[0,-20,-100,1]
+def render(age=180,opening=1,fade=1,refraction=1,radius=30,studio=(0,0,0,0)):
+    tex=[0.]*16;tex[0:4]=[age,240,45,fade];tex[4:8]=[opening,radius,64,refraction];tex[8:12]=studio;tex[12:16]=[0,-20,-100,1]
     upload(ubo,dyn,identity+tex+[1,1,1,1]+[0,0,0,0]);clear(0x4000);draw(4,0,6)
     pixels=(C.c_ubyte*(W*H*4))();read(0,0,W,H,0x1908,0x1401,C.cast(pixels,P));assert gl('GetError',U)()==0;return bytes(pixels)
 def pixel(im,x,y):return im[(y*W+x)*4:(y*W+x)*4+3]
@@ -128,3 +128,12 @@ vel=lambda p: (angle(p+1e-6)-angle(p-1e-6))/(2e-6*charge)
 assert abs(vel(.98)/vel(.5201)-9)<.001
 assert all(vel(a)<vel(b) for a,b in zip([.53,.6,.7,.8,.9],[.6,.7,.8,.9,.97]))
 print('PASS orbit angular speed ramps to 9x (formula check)')
+
+# Studio metadata must actually reach the fragment shader. At a fixed age and
+# radius, smaller and larger satellites use the same orbital centre (<=5).
+setup()
+small=render(age=172,studio=(.5,1,9,1))
+medium=render(age=172,studio=(.5,5,9,1))
+large=render(age=172,studio=(.5,8,9,1))
+assert small!=medium and medium!=large and small!=large, 'secondary radius ignored'
+print('PASS Studio secondary orb radius changes rendered pixels')

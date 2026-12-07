@@ -1,4 +1,5 @@
 #version 330
+// EVENT_HORIZON_STUDIO_ABI=2
 #extension GL_ARB_separate_shader_objects : require
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
@@ -184,8 +185,9 @@ void main(){
             float fi=float(i);
             float phase=fi*1.04719755;
             float theta=phase+spin;
-            float radial=mix(max(radius,shape.y)+preset.y+1.,0.,collapse);
-            float altitude=preset.y + .15*sin(theta*1.8+phase);
+            float radial=mix(radius+max(5.,preset.y)+1.,0.,collapse);
+            // Keep smaller fragments above ground instead of lowering them with their radius.
+            float altitude=max(5.,preset.y) + .15*sin(theta*1.8+phase);
             altitude*=1.-collapse*.70;
             vec3 center=target+vec3(cos(theta)*radial,altitude,sin(theta)*radial);
             float visibility=orbitIn*vanish;
@@ -199,7 +201,7 @@ void main(){
                 best=entry;fragmentColor=vec3(0.);fragmentMix=1.;opaqueCore=true;
             }
             if(miss>=1. && along<nearest && ray.y*along>=target.y){
-                float rim=bump(miss-1.012,.028);
+                float rim=bump(miss-1.012,max(.028,min(.3,fwidth(miss)*.65)));
                 float fringe=exp(-max(0.,miss-1.)*10.)*smoothstep(.99,1.02,miss);
                 fragmentGlow+=visibility*(WHITE*rim+COLD*fringe*.025)*preset.w;
             }

@@ -45,6 +45,9 @@ final class SceneResonance implements AutoCloseable {
     private long nextShaderPoll, revision;
     private String attemptedVertex, attemptedFragment;
     private GpuFormat attemptedFormat;
+    private StudioPreset lastDrawPreset;
+    private static final String STUDIO_ABI="// EVENT_HORIZON_STUDIO_ABI=2";
+    private static final java.util.Set<String> warnedOverrides=new java.util.HashSet<>();
     private static final java.nio.file.Path OVERRIDES=net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("event-horizon-studio");
 
 
@@ -191,6 +194,10 @@ final class SceneResonance implements AutoCloseable {
             var indices=info.indexBuffer();if(indices==null)return false;
             // Same std140 transform layout as vanilla. Metadata is packed in the otherwise unused TextureMat.
             StudioPreset preset=StudioPreset.current();
+            if(!preset.equals(lastDrawPreset)){
+                LOG.info("Studio GPU parameters: mainRadius={} secondaryRadius={} burial={} speed={} rim={}",preset.mainOrbRadius(),preset.secondaryOrbRadius(),preset.burialPercent(),preset.maximumOrbitalSpeed(),preset.rimBrightness());
+                lastDrawPreset=preset;
+            }
             Matrix4f data=new Matrix4f().zero()
                     .m00((float)f.age()).m01((float)f.charge()).m02((float)f.height()).m03((float)opacity)
                     .m10((float)RealisticRift.opening(f)).m11((float)RealisticRift.radius(f)).m12((float)excavationDepth).m13(1f)
@@ -227,7 +234,7 @@ final class SceneResonance implements AutoCloseable {
         depthReady=false;earlyColorReady=false;depthLogged=false;depthWarning=false;colorWarning=false;
         if(nearest!=null){nearest.close();nearest=null;}
         if(compiled!=null){if(!compiled.isClosed())compiled.close();compiled=null;}
-        failed=false;reported=false;nextShaderPoll=0;attemptedVertex=null;attemptedFragment=null;attemptedFormat=null;
+        failed=false;reported=false;lastDrawPreset=null;nextShaderPoll=0;attemptedVertex=null;attemptedFragment=null;attemptedFormat=null;
     }
     private static final class Source implements ShaderSource {
         private final Identifier shader;
@@ -237,7 +244,11 @@ final class SceneResonance implements AutoCloseable {
             var path=OVERRIDES.resolve(name);
             if(override&&java.nio.file.Files.exists(path)){
                 if(java.nio.file.Files.size(path)>262144)throw new IOException("Shader override too large: "+name);
-                return java.nio.file.Files.readString(path,StandardCharsets.UTF_8);
+                String custom=java.nio.file.Files.readString(path,StandardCharsets.UTF_8);
+                // Older overrides silently ignore Studio metadata or use incompatible interfaces.
+                // Preserve user files, but never select an outdated contract over the bundled shader.
+                if(custom.contains(STUDIO_ABI))return custom;
+                if(warnedOverrides.add(name))LOG.warn("Ignoring outdated Studio shader override {}; using bundled ABI 2. Your file is unchanged.",path.toAbsolutePath());
             }
             try(InputStream in=SceneResonance.class.getResourceAsStream("/assets/orbitalcannon/shaders/core/"+name)){
                 if(in==null)throw new IOException("Missing shader "+name);
