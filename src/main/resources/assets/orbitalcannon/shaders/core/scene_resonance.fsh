@@ -1,5 +1,5 @@
 #version 330
-// EVENT_HORIZON_STUDIO_ABI=17
+// EVENT_HORIZON_STUDIO_ABI=18
 #extension GL_ARB_separate_shader_objects : require
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
@@ -169,6 +169,27 @@ vec4 debrisField(vec3 ray,float age,float p,float mainRadius,float orbit,float l
     }
     return vec4(color,alpha);
 }
+// A spherical volume clipped to the upper hemisphere and actual scene
+// depth. Unlike a single surface intersection, this also works from inside
+// the pressure dome and when foreground geometry cuts through its thickness.
+float pressureVolume(vec3 ray,vec3 center,float radius,float limit){
+    if(radius<=.001)return 0.;
+    float b=dot(ray,center);
+    float disc=b*b-dot(center,center)+radius*radius;
+    if(disc<0.)return 0.;
+    float root=sqrt(max(0.,disc));
+    float lo=max(0.,b-root),hi=min(limit,b+root);
+    if(abs(ray.y)<1e-7){
+        if(center.y>0.)return 0.;
+    }else if(ray.y>0.)lo=max(lo,center.y/ray.y);
+    else hi=min(hi,center.y/ray.y);
+    return max(0.,hi-lo);
+}
+float pressureShellPath(vec3 ray,float radius,float width,float limit){
+    float outer=pressureVolume(ray,target,radius+width,limit);
+    if(outer<=0.)return 0.;
+    return max(0.,outer-pressureVolume(ray,target,max(.001,radius-width),limit));
+}
 void main(){
     vec3 baseColor=texture(SceneColor,uv).rgb;
     vec3 original=baseColor;
@@ -197,6 +218,13 @@ void main(){
     bool destinationSurface=surface;
     vec3 destinationHit=hit;
     vec2 opticalUV=uv;
+    // The same expanding 3D front drives both the optical distortion and glow.
+    float pressureT=sat(after/48.);
+    float pressureRadius=mix(mainRadius*.65,260.,1.-pow(1.-pressureT,1.7));
+    float pressureWidth=mix(2.2,6.5,pressureT);
+    float pressureLife=(lensAnchor.w>=.49 && after>=0. && after<48.)?eased(after/1.5)*(1.-eased((pressureT-.62)/.38)):0.;
+    float pressurePath=pressureLife>.0001?pressureShellPath(ray,pressureRadius,pressureWidth,sceneDistance):0.;
+    float pressureDisplacement=0.;
     vec3 mainPlaneAxis=vec3(0.);
     float mainPlaneDistance=0.;
     // Bounded, target-relative refraction. Warp colour AND depth together, only on
@@ -220,6 +248,30 @@ void main(){
             if(abs(length(warpedHit)-length(hit))<max(3.,length(hit)*.08)){
                 hit=warpedHit;
                 original=texture(SceneColor,warpedUV).rgb;
+            }
+        }
+    }
+    // Refract only illuminated terrain near the advancing pressure front.
+    // Keep the original world depth for geometry; never sample sky or reveal
+    // ordinary world imagery through the blackout. Reject depth discontinuities.
+    if(destinationSurface && pressurePath>.001){
+        float q=(length(destinationHit-target)-pressureRadius)/max(pressureWidth*2.5,.01);
+        float localFront=exp(-q*q*.72);
+        pressureDisplacement=-pressureWidth*1.65*q*localFront*pressureLife;
+        float len=length(delta);
+        if(len>.0001 && localFront>.015 && lensAnchor.x>-1.){
+            float magnitude=min(.035,.022*pressureLife*localFront*(1.+.35*q));
+            vec2 sourceUV=uv+delta/len/aspect*magnitude;
+            if(all(greaterThanEqual(sourceUV,vec2(.001)))&&all(lessThanEqual(sourceUV,vec2(.999)))){
+                float sourceDepth=texture(SceneDepth,sourceUV).r;
+                if(sourceDepth>0.0000001){
+                    vec3 sourceHit=unproject(sourceUV,sourceDepth);
+                    if(abs(length(sourceHit)-length(destinationHit))<max(3.,sceneDistance*.065)){
+                        hit=sourceHit;
+                        original=vec3(dot(texture(SceneColor,sourceUV).rgb,vec3(.2126,.7152,.0722)));
+                        opticalUV=sourceUV;
+                    }
+                }
             }
         }
     }
@@ -364,7 +416,7 @@ void main(){
         // Map destination radius to a fixed ring train. Multiplying its
         // outer envelope by the same scale prevents new rings wrapping in.
         float sourceRadius=dist/safeScale;
-        float contourDistance=max(0.,sourceRadius+warp);
+        float contourDistance=max(0.,sourceRadius+warp+pressureDisplacement/safeScale);
         float coordinate=contourDistance/spacing-ringTrainPhase(p,after,strength);
         float ringDistance=abs(fract(coordinate+.5)-.5)*spacing;
         float aa=clamp(fwidth(dist),.06,1.6);
@@ -478,7 +530,7 @@ void main(){
     }
     // Debris is visible only in front of the original scene depth and orb cores.
     // It vanishes before the complete silent-horizon blackout.
-    if(lensAnchor.w>.5 && after<0.){
+    if(mod(floor(lensAnchor.w*4.+.01),2.)>.5 && after<0.){
         vec4 debris=debrisField(ray,age,p,mainRadius,fragmentOrbit,foregroundLimit);
         scene=mix(scene,debris.rgb,debris.a);
     }
@@ -495,18 +547,16 @@ void main(){
         scene+=WHITE*fringe*strike*(1.-core);
         scene+=WHITE*exp(-dist*dist/1600.)*strike*.35;
     }
-    // A depth-occluded atmospheric pressure shell gives the impact a sense of scale.
-    if(after>=0.&&after<36.){
-        float k=eased(after/36.);
-        float r=4.+128.*k;
-        vec3 center=target+vec3(0.,-r*.18,0.);
-        float entry=sphereEntry(ray,center,r);
-        if(entry<sceneDistance){
-            vec3 q=ray*entry-center;
-            float above=smoothstep(0.,r*.12,q.y-r*.18);
-            float grazing=1.-abs(dot(normalize(q),ray));
-            scene+=WHITE*pow(sat(grazing),3.)*above*.28*(1.-k)*eased(after/4.);
-        }
+    // Thin luminous pressure front, with a restrained translucent body.
+    // Integrate shell thickness only in front of actual terrain; the
+    // tangent path is longer and therefore naturally produces a white rim.
+    // The shell can pass the camera without reversing or disappearing.
+    if(pressurePath>.0001){
+        float opticalDepth=pressurePath/max(pressureWidth*2.,.01);
+        float body=1.-exp(-opticalDepth*.8);
+        float leading=smoothstep(1.15,4.2,opticalDepth);
+        float hot=1.-eased((pressureT-.12)/.88);
+        scene+=WHITE*pressureLife*(body*.055+leading*(.52+.28*hot));
     }
     // During the final sliver of recovery, alpha blend with the actual late frame
     // so the normal HUD/hand returns smoothly without modifying user settings.

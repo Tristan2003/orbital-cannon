@@ -93,9 +93,9 @@ def setup(wall=False,pattern=False,background=False,sky_only=False,foreground_on
     active(0x84C1);bindtex(0x0DE1,textures[1]);dd=(F*len(depth))(*depth);teximage(0x0DE1,0,0x822E,W,H,0,0x1903,0x1406,C.cast(dd,P))
     return bytes(rgb)
 clear=gl('Clear',None,U);draw=gl('DrawArrays',None,U,I,I);read=gl('ReadPixels',None,I,I,I,I,U,U,P)
-def render(age=180,opening=1,fade=1,refraction=1,radius=30,studio=(0,0,0,0),secondary_burial=0,secondary_distance=1,main_radius=30,lens_strength=0,lens_radius=2.5,secondary_lens=0,collapse_refraction=0,charge=240,debris=0,shake=0,target_xyz=(0,-20,-100)):
+def render(age=180,opening=1,fade=1,refraction=1,radius=30,studio=(0,0,0,0),secondary_burial=0,secondary_distance=1,main_radius=30,lens_strength=0,lens_radius=2.5,secondary_lens=0,collapse_refraction=0,charge=240,debris=0,shake=0,target_xyz=(0,-20,-100),pressure=0):
     tex=[0.]*16;tex[0:4]=[age,charge,main_radius,fade];tex[4:8]=[opening,radius,secondary_distance,refraction];tex[8:12]=studio;tex[12:16]=[*target_xyz,1+secondary_burial]
-    upload(ubo,dyn,identity+tex+[collapse_refraction,debris,shake,1]+[lens_strength,lens_radius,secondary_lens,0]);clear(0x4000);draw(4,0,6)
+    upload(ubo,dyn,identity+tex+[collapse_refraction,debris*.25+pressure*.5,shake,1]+[lens_strength,lens_radius,secondary_lens,0]);clear(0x4000);draw(4,0,6)
     pixels=(C.c_ubyte*(W*H*4))();read(0,0,W,H,0x1908,0x1401,C.cast(pixels,P));assert gl('GetError',U)()==0;return bytes(pixels)
 def pixel(im,x,y):return im[(y*W+x)*4:(y*W+x)*4+3]
 def test_main_lensing():
@@ -220,6 +220,31 @@ def test_camera_shake():
     assert off==on,'shake outside 200-block range'
     print('PASS coherent camera shake, silent horizon, distance cutoff and recovery')
 
+def test_pressure_dome():
+    args=dict(charge=320,opening=0,studio=(.5,8,15,1),main_radius=20,radius=20,secondary_distance=50,refraction=0)
+    def compare(age,**kw):
+        return render(age=age,**args,**kw,pressure=0),render(age=age,**args,**kw,pressure=1)
+    setup(pattern=True,sky_only=True)
+    for age in (280,319.9,370,400):
+        off,on=compare(age)
+        assert off==on,'pressure outside impact timeline'
+    off,on=compare(328)
+    assert off!=on,'no expanding pressure dome'
+    off2,on2=compare(350)
+    assert off2!=on2,'pressure disappeared when camera entered dome'
+    diff=lambda a,b:{i for i in range(0,len(a),4) if a[i:i+3]!=b[i:i+3]}
+    assert diff(off,on)!=diff(off2,on2),'pressure front did not expand'
+    sky=on2
+    setup(pattern='inverted',sky_only=True)
+    assert sky==compare(350)[1],'pressure revealed source sky'
+    setup(foreground_only=True)
+    off,on=compare(322)
+    assert off==on,'pressure visible through foreground'
+    setup(background=True)
+    off,on=compare(333)
+    assert off!=on,'pressure absent over terrain'
+    print('PASS pressure dome expansion, camera crossing, foreground occlusion, sky preservation and retirement')
+
 if '--lensing-only' in sys.argv:
     test_main_lensing()
     test_secondary_lensing()
@@ -227,6 +252,7 @@ if '--lensing-only' in sys.argv:
     test_suspense_blackout()
     test_debris()
     test_camera_shake()
+    test_pressure_dome()
     sys.exit(0)
 
 # V2.5.6: half-buried opaque orb, foreground occlusion, 40-second recovery.
@@ -339,3 +365,5 @@ test_suspense_blackout()
 test_debris()
 
 test_camera_shake()
+
+test_pressure_dome()
