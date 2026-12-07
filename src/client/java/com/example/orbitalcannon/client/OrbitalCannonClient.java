@@ -6,10 +6,23 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.KeyMapping;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
 public final class OrbitalCannonClient implements ClientModInitializer {
     @Override public void onInitializeClient() {
         GpuProbe.initialize(RenderSettings.load());
+        var studioKey=KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.orbitalcannon.studio",InputConstants.Type.KEYBOARD,InputConstants.KEY_F8,
+                KeyMapping.Category.register(Identifier.fromNamespaceAndPath("orbitalcannon","studio"))));
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            while(studioKey.consumeClick()){
+                if(mc.level!=null && mc.player!=null && mc.gui.screen()==null && mc.gui.overlay()==null)
+                    mc.gui.setScreen(new StudioScreen());
+            }
+        });
         ClientPlayNetworking.registerGlobalReceiver(OrbitalBeamPayload.TYPE, (payload, context) ->
                 context.client().execute(() -> GpuProbe.receive(payload, context.client().level)));
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("orbitalcannon", "cinematic_hud"), (g, delta) -> {

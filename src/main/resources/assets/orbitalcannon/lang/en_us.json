@@ -1,1 +1,5 @@
-{"item.orbitalcannon.orbital_remote":"Event Horizon — Rift Key"}
+{
+  "item.orbitalcannon.orbital_remote": "Event Horizon — Rift Key",
+  "key.orbitalcannon.studio": "Open Event Horizon Studio",
+  "key.category.orbitalcannon.studio": "Event Horizon"
+}

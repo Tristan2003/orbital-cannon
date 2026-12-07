@@ -55,5 +55,32 @@ record StudioPreset(double mainOrbRadius, double burialPercent, double secondary
             log.accept("Studio preset not applied (keeping previous values): "+e.getMessage());
         }
     }
+    String serialize(){
+        return "# Event Horizon Studio - save to apply while Minecraft is running.\n"
+                +"mainOrbRadius="+mainOrbRadius+"\n"
+                +"burialPercent="+burialPercent+"\n"
+                +"secondaryOrbRadius="+secondaryOrbRadius+"\n"
+                +"maximumOrbitalSpeed="+maximumOrbitalSpeed+"\n"
+                +"rimBrightness="+rimBrightness+"\n"
+                +"blackoutDuration="+blackoutDuration+"\n";
+    }
+    /** Publish the snapshot only after a complete validated file is saved. */
+    static void save(Path config,StudioPreset candidate)throws IOException{
+        String text=candidate.serialize();
+        StudioPreset checked=parse(text);
+        Files.createDirectories(config);
+        Path target=config.resolve("event-horizon-studio.properties");
+        Path temp=Files.createTempFile(config,"studio-preset-",".tmp");
+        try{
+            Files.writeString(temp,text);
+            try{
+                Files.move(temp,target,java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }catch(java.nio.file.AtomicMoveNotSupportedException e){
+                Files.move(temp,target,java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+            current=checked;attempted=text;
+        }finally{Files.deleteIfExists(temp);}
+    }
     double holdTicks(double charge){return Math.max(0,blackoutDuration*20-charge-CinematicBlackout.RECOVERY_TICKS);}
 }

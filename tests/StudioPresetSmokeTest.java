@@ -10,6 +10,15 @@ public final class StudioPresetSmokeTest {
             try{StudioPreset.parse(bad);throw new AssertionError("accepted "+bad);}
             catch(IllegalArgumentException expected){}
         }
-        System.out.println("Studio preset defaults, validation and duration passed");
+        var dir=java.nio.file.Files.createTempDirectory("studio-preset-test");
+        try{
+            StudioPreset.save(dir,custom);
+            if(!StudioPreset.current().equals(custom))throw new AssertionError("save current");
+            if(!StudioPreset.parse(java.nio.file.Files.readString(dir.resolve("event-horizon-studio.properties"))).equals(custom))throw new AssertionError("save roundtrip");
+        }finally{
+            java.nio.file.Files.deleteIfExists(dir.resolve("event-horizon-studio.properties"));
+            java.nio.file.Files.deleteIfExists(dir);
+        }
+        System.out.println("Studio preset defaults, validation, duration and save passed");
     }
 }
