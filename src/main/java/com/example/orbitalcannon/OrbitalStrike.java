@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Event Horizon: opening, crossing, collapse. No forced camera or continuous laser. */
 public final class OrbitalStrike {
-    public static final int CHARGE_TICKS=240, PORTAL_HEIGHT=160, AFTER_TICKS=160;
+    public static final int CHARGE_TICKS=StrikeTimeline.IMPACT, PORTAL_HEIGHT=160, AFTER_TICKS=160;
     private static final int FLAGS=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE|Block.UPDATE_SUPPRESS_DROPS;
     private static final List<OrbitalStrike> ACTIVE=new ArrayList<>();
     private final ServerLevel level;
@@ -108,8 +108,8 @@ public final class OrbitalStrike {
             affectEntities();
             excavateImmediately();
         }
-        if(age%10==0){String phase=age<40?"SEALING":age<145?"OPENING THE RIFT":age<215?"EVENT HORIZON":age<CHARGE_TICKS?"SINGULARITY CROSSING":d<60?"COLLAPSE":"AFTERMATH";
-            if(!(breach&&d==0))announce(String.format(Locale.ROOT,"RIFT // %s // %s%s",breach?"BREACH":"ECHO",phase,age<CHARGE_TICKS?String.format(Locale.ROOT," // %.1fs",-d/20.0):""));}
+        if(age%10==0){String phase=age<40?"SEALING":age<145?"OPENING THE RIFT":age<215?"EVENT HORIZON":age<StrikeTimeline.FORMATION?"SINGULARITY CROSSING":age<CHARGE_TICKS?"SILENT HORIZON":d<60?"COLLAPSE":"AFTERMATH";
+            if(!StrikeTimeline.silent(age,CHARGE_TICKS)&&!(breach&&d==0))announce(String.format(Locale.ROOT,"RIFT // %s // %s%s",breach?"BREACH":"ECHO",phase,age<CHARGE_TICKS?String.format(Locale.ROOT," // %.1fs",-d/20.0):""));}
         age++;
         if(d>=AFTER_TICKS)return true;
         return false;

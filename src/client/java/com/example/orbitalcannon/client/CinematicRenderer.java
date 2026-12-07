@@ -1,5 +1,7 @@
 package com.example.orbitalcannon.client;
 
+import com.example.orbitalcannon.StrikeTimeline;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
@@ -63,7 +65,10 @@ final class CinematicRenderer implements AutoCloseable {
             lastDraw=System.nanoTime();return;
         }
         // Preserve faint terrain if the depth-aware shader is unavailable; do not hide the scene entirely.
-        final double backdropAlpha=depthAware?alpha*.88:alpha;
+        boolean silent=StrikeTimeline.silent(frame.age(),frame.charge());
+        double visibility=StrikeTimeline.visibility(frame.age(),frame.charge());
+        final double backdropAlpha=depthAware?alpha*(1-.12*visibility):alpha;
+        RiftVisuals.Frame visual=RiftVisuals.visualFrame(frame);
         boolean used=false;
         try{
             var device=RenderSystem.tryGetDevice();
@@ -89,12 +94,14 @@ final class CinematicRenderer implements AutoCloseable {
             var mesh=buffer.appendDraw(effects.getVertexFormatBinding(0),PrimitiveTopology.QUADS,RenderSystem.getProjectionType().vertexSorting());
             var v=buffer.getVertexBuilder(mesh);
             // Match the original world draw: no orthographic framing or forced camera.
-            RiftVisuals.Sink emissive=(vx,vy,vz,r,g,b,a)->v.addVertex((float)vx,(float)vy,(float)vz).setColor(r,g,b,(float)(a*alpha));
+            RiftVisuals.Sink emissive=(vx,vy,vz,r,g,b,a)->v.addVertex((float)vx,(float)vy,(float)vz).setColor(r,g,b,(float)(a*alpha*visibility));
             com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline portalPipeline=null; // No legacy unoccluded portal in this preset.
-            double cx=x,cy=y,cz=z,radius=RealisticRift.radius(frame);
+            double cx=x,cy=y,cz=z,radius=RealisticRift.radius(visual);
             boolean usePortal=portalPipeline!=null && !portalPipeline.isClosed() && Math.sqrt(cx*cx+cy*cy+cz*cz)>radius*3.5;
-            RealisticRift.mesh(emissive,frame,x,y,z,!usePortal,false);
-            VoidContours.mesh(emissive,frame,x,y,z,cameraY,terrain);
+            if(!silent){
+                RealisticRift.mesh(emissive,visual,x,y,z,!usePortal,false);
+                VoidContours.mesh(emissive,visual,x,y,z,cameraY,terrain);
+            }
             // Keep one harmless degenerate quad when the portal is the only visible element.
             for(int i=0;i<4;i++)emissive.vertex(x,y,z,0,0,0,0);
             StagedVertexBuffer.Draw portalDraw=null;

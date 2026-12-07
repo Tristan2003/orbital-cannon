@@ -41,6 +41,7 @@ final class OrbitalAudio {
         return center.add(Math.cos(angle)*orbit,0,Math.sin(angle)*orbit);
     }
     void tick(int age,int charge){
+        int formation=(int)StrikeTimeline.formation(charge);
         // Original charge is 11.05s at natural pitch.
         if(age==0)play(OrbitalSounds.CHARGE,.83f,1f);
         // Two low, quiet layers underpin the charge without drowning out formation.
@@ -48,9 +49,9 @@ final class OrbitalAudio {
         if(age==118)play(OrbitalSounds.GRAVITY_BED,.36f,1f);
         for(int i=0;i<OrbitalAudioTimeline.ORBS;i++){
             int arrival=OrbitalAudioTimeline.arrival(i);
-            if(age==arrival-8)play(OrbitalSounds.SHAFT_FALL,landing(i,charge),.84f,1f);
+            if(age==arrival-8)play(OrbitalSounds.SHAFT_FALL,landing(i,formation),.84f,1f);
             if(age==arrival){
-                Vec3 at=landing(i,charge);
+                Vec3 at=landing(i,formation);
                 play(OrbitalSounds.SHAFT_CONTACT,at,.74f,.92f+i*.04f);
                 play(OrbitalSounds.ORB_SNAP,at,.39f,1.05f+i*.06f);
             }
@@ -60,8 +61,8 @@ final class OrbitalAudio {
             if(age==OrbitalAudioTimeline.PULSES[i])
                 play(OrbitalSounds.HEART_PULSE,.48f+i*.025f,.85f+i*.07f);
         }
-        // 1.72s inward sweep ends 0.28s before the impact at nominal TPS.
-        if(age==charge-40)play(OrbitalSounds.IMPLOSION_PULL,.76f,1f);
+        // Inward vacuum sweep finishes just before the silent hold.
+        if(age==formation-40)play(OrbitalSounds.IMPLOSION_PULL,.76f,1f);
         if(age==charge){
             // Original sub-bass release and sharp electrical transient.
             play(OrbitalSounds.BLAST,.91f,1f);

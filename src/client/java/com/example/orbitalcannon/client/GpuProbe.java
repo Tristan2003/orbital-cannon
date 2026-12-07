@@ -1,5 +1,7 @@
 package com.example.orbitalcannon.client;
 
+import com.example.orbitalcannon.StrikeTimeline;
+
 import com.example.orbitalcannon.OrbitalCannonMod;
 import com.example.orbitalcannon.network.OrbitalBeamPayload;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -240,8 +242,10 @@ public final class GpuProbe {
         // Only cosmetic LOD; leave the shared GPU lifecycle untouched.
         if (!c.preview() && x*x+z*z>256*256) sides=Math.min(sides,24);
         if (!c.preview() && x*x+z*z>512*512) sides=Math.min(sides,12);
-        RealisticRift.mesh((vx,vy,vz,r,g,b,a) -> v.addVertex((float)vx,(float)vy,(float)vz).setColor(r,g,b,a),
-                new RiftVisuals.Frame(c.age(),c.charge(),c.height(),c.preview()?.19:1.0,sides,c.mainRadius()),x,y,z,true,c.preview());
+        if(StrikeTimeline.silent(c.age(),c.charge()))return;
+        float visibility=(float)StrikeTimeline.visibility(c.age(),c.charge());
+        RealisticRift.mesh((vx,vy,vz,r,g,b,a) -> v.addVertex((float)vx,(float)vy,(float)vz).setColor(r,g,b,a*visibility),
+                RiftVisuals.visualFrame(new RiftVisuals.Frame(c.age(),c.charge(),c.height(),c.preview()?.19:1.0,sides,c.mainRadius())),x,y,z,true,c.preview());
     }
     public static String hudPhase() {
         if(extracted.isEmpty()) return "IDLE | "+settings.quality();

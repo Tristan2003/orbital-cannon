@@ -1,5 +1,7 @@
 package com.example.orbitalcannon.client;
 
+import com.example.orbitalcannon.StrikeTimeline;
+
 /** Event Horizon meshes: an annular sky aperture, spiral accretion streams and collapse.
  * No Minecraft APIs or resource ownership. All geometry is emitted as additive quads. */
 final class RiftVisuals {
@@ -7,11 +9,16 @@ final class RiftVisuals {
     record Frame(double age,double charge,double height,double unit,int sides,double mainRadius){
         Frame(double age,double charge,double height,double unit,int sides){this(age,charge,height,unit,sides,30);}
     }
+    static Frame visualFrame(Frame f){
+        return new Frame(StrikeTimeline.visualAge(f.age(),f.charge()),StrikeTimeline.formation(f.charge()),f.height(),f.unit(),f.sides(),f.mainRadius());
+    }
     @FunctionalInterface interface Sink {void vertex(double x,double y,double z,float r,float g,float b,float a);}
     private record C(float r,float g,float b){}
     private static final C GOLD=new C(1,.51f,.10f), IVORY=new C(1,.92f,.78f), VIOLET=new C(.42f,.07f,1), RED=new C(1,.06f,.25f), MAGENTA=new C(.86f,.12f,.70f);
     private RiftVisuals(){}
     static String phase(double age,double charge){
+        if(StrikeTimeline.silent(age,charge))return "SILENT HORIZON";
+        age=StrikeTimeline.visualAge(age,charge);charge=StrikeTimeline.formation(charge);
         double p=age/charge,d=age-charge;
         return p<1.0/6?"SEALING":p<.60?"RIFT OPENING":p<215.0/240?"EVENT HORIZON":d<0?"SINGULARITY CROSSING":d<60?"COLLAPSE":"AFTERMATH";
     }

@@ -47,7 +47,7 @@ final class SceneResonance implements AutoCloseable {
     private String attemptedVertex, attemptedFragment;
     private GpuFormat attemptedFormat;
     private StudioPreset lastDrawPreset;
-    private static final String STUDIO_ABI="// EVENT_HORIZON_STUDIO_ABI=14";
+    private static final String STUDIO_ABI="// EVENT_HORIZON_STUDIO_ABI=15";
     private static final java.util.Set<String> warnedOverrides=new java.util.HashSet<>();
     private static final java.nio.file.Path OVERRIDES=net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("event-horizon-studio");
 
@@ -201,7 +201,7 @@ final class SceneResonance implements AutoCloseable {
             }
             Matrix4f data=new Matrix4f().zero()
                     .m00((float)f.age()).m01((float)f.charge()).m02((float)f.mainRadius()).m03((float)opacity)
-                    .m10((float)RealisticRift.opening(f)).m11((float)RealisticRift.radius(f)).m12((float)preset.secondaryOrbDistance()).m13(1f)
+                    .m10((float)RealisticRift.opening(RiftVisuals.visualFrame(f))).m11((float)RealisticRift.radius(RiftVisuals.visualFrame(f))).m12((float)preset.secondaryOrbDistance()).m13(1f)
                     .m20((float)(preset.burialPercent()/100)).m21((float)preset.secondaryOrbRadius())
                     .m22((float)preset.maximumOrbitalSpeed()).m23((float)(preset.rimBrightness()/100))
                     .m30((float)x).m31((float)y).m32((float)z).m33(1f+(float)(preset.secondaryBurialPercent()/100));
@@ -252,7 +252,7 @@ final class SceneResonance implements AutoCloseable {
                 // Older overrides silently ignore Studio metadata or use incompatible interfaces.
                 // Preserve user files, but never select an outdated contract over the bundled shader.
                 if(custom.contains(STUDIO_ABI))return custom;
-                if(warnedOverrides.add(name))LOG.warn("Ignoring outdated Studio shader override {}; using bundled ABI 14. Your file is unchanged.",path.toAbsolutePath());
+                if(warnedOverrides.add(name))LOG.warn("Ignoring outdated Studio shader override {}; using bundled ABI 15. Your file is unchanged.",path.toAbsolutePath());
             }
             try(InputStream in=SceneResonance.class.getResourceAsStream("/assets/orbitalcannon/shaders/core/"+name)){
                 if(in==null)throw new IOException("Missing shader "+name);

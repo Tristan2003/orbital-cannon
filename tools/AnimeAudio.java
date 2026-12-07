@@ -18,7 +18,7 @@ class AnimeAudio {
         new Cue("charge",11.05,.48,.12),new Cue("gravity",4.2,.43,.16),
         new Cue("descent",.40,.76,.06),new Cue("contact",.70,.78,.18),
         new Cue("snap",.27,.47,.09),new Cue("pulse",.23,.53,.04),
-        new Cue("implosion",1.72,.85,.05),new Cue("blast",5.2,.94,.14),
+        new Cue("implosion",1.90,.85,.035),new Cue("blast",5.2,.94,.14),
         new Cue("crack",.43,.72,.08),new Cue("thunder",3.8,.66,.18),
         new Cue("aftermath",5.1,.43,.17),new Cue("lock",.32,.43,.06)
     };
@@ -40,7 +40,11 @@ class AnimeAudio {
                 case "contact" -> v=.53*s(chirp(t,105,43,.70))*decay(t,5)+.26*s(chirp(t,670,95,.70))*decay(t,12)+.42*grit*decay(t,13)+.15*ring(t,1323,6)+.10*ring(t,2187,9);
                 case "snap" -> v=(.49*ring(t,965,13)+.25*ring(t,1583,17)+.21*ring(t,2417,20)+.14*grit*decay(t,28));
                 case "pulse" -> v=(.72*s(chirp(t,90,39,.23))+.25*mid)*decay(t,16);
-                case "implosion" -> {double phase=chirp(t,90,2350,cue.duration);v=(.42*s(phase+.85*s(32*t))+.19*s(phase*1.47)+.22*grit+.12*air+.28*s(44*t))*(.1+.9*smooth(u));}
+                case "implosion" -> {
+                    double phase=chirp(t,140,2900,cue.duration);
+                    double vacuum=1.-smooth((u-.82)/.18);
+                    v=(.44*s(phase+.85*s(32*t))+.18*s(phase*1.47)+.25*grit+.13*air+.30*s(chirp(t,67,34,cue.duration)))*(.12+.88*smooth(u))*vacuum;
+                }
                 case "blast" -> v=.65*s(chirp(t,78,30,5.2))*decay(t,1.05)+.23*s(chirp(t,151,61,5.2))*decay(t,1.9)+1.4*lo*decay(t,.83)+.75*mid*decay(t,2.4)+.50*grit*decay(t,13)+.12*ring(t,350,1.6);
                 case "crack" -> v=(.68*grit+.24*air+.19*s(chirp(t,1800,190,.43))+.3*mid)*decay(t,15);
                 case "thunder" -> v=(1.6*lo+.55*mid+.26*s(41*t)+.18*s(67*t))*(.72+.28*s(3*t))*decay(t,1.1);
@@ -49,7 +53,7 @@ class AnimeAudio {
                 default -> throw new IllegalArgumentException(cue.name);
             }
             double attack=smooth(t/(cue.name.equals("blast")||cue.name.equals("crack")?.003:.012));
-            double release=smooth((cue.duration-t)/(cue.name.equals("descent")?.018:.07));
+            double release=smooth((cue.duration-t)/(cue.name.equals("charge")?.65:cue.name.equals("implosion")?.18:cue.name.equals("descent")?.018:.07));
             v*=attack*release;
             int a=i-(int)(.079*RATE),b=i-(int)(.137*RATE);
             if(a>=0)v+=cue.echo*samples[a]*release;

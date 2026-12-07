@@ -11,7 +11,7 @@ import net.minecraft.resources.Identifier;
 public record OrbitalBeamPayload(int x, int groundY, int z, int satelliteY, int chargeTicks, int radiusTenths)
         implements CustomPacketPayload {
     public static final Type<OrbitalBeamPayload> TYPE = new Type<>(
-            Identifier.fromNamespaceAndPath(OrbitalCannonMod.MOD_ID, "orbital_beam_scaled"));
+            Identifier.fromNamespaceAndPath(OrbitalCannonMod.MOD_ID, "orbital_beam_suspense"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, OrbitalBeamPayload> CODEC =
             StreamCodec.composite(

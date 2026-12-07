@@ -1,5 +1,5 @@
 #version 330
-// EVENT_HORIZON_STUDIO_ABI=14
+// EVENT_HORIZON_STUDIO_ABI=15
 #extension GL_ARB_separate_shader_objects : require
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
@@ -112,6 +112,17 @@ void main(){
     vec3 original=baseColor;
     float depth=texture(SceneDepth,uv).r;
     float age=timing.x,charge=max(1.,timing.y),mainRadius=clamp(timing.z,5.,65.),fade=sat(timing.w);
+    // Preserve formation timing and insert four seconds of absolute black.
+    float suspenseVisibility=1.;
+    if(charge==320.){
+        if(age>=240. && age<320.){
+            fragColor=vec4(0.,0.,0.,1.);
+            return;
+        }
+        if(age<240.)suspenseVisibility=eased((240.-age)/8.);
+        else age-=80.;
+        charge=240.;
+    }
     float p=sat(age/charge),after=age-charge;
     float strike=discharge(after);
     // Old test harnesses / zero-filled metadata use the established V2.5.6 defaults.
@@ -429,5 +440,5 @@ void main(){
     // During the final sliver of recovery, alpha blend with the actual late frame
     // so the normal HUD/hand returns smoothly without modifying user settings.
     float coverage=eased(fade/.075);
-    fragColor=vec4(mix(baseColor,clamp(scene,0.,1.),opaqueCore?1.:fade),opaqueCore?1.:coverage);
+    fragColor=vec4(mix(baseColor,clamp(scene*suspenseVisibility,0.,1.),opaqueCore?1.:fade),opaqueCore?1.:coverage);
 }
