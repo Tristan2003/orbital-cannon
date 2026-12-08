@@ -40,7 +40,6 @@ public final class CelestialGpu {
     private record Bolt(ClientLevel world,Vec3 from,Vec3 to,long time){}
     private record Frame(int kind,double age,Vec3 center,int sides){}
     private static final Map<Integer,Cast> casts=new LinkedHashMap<>();
-    private static final Map<Integer,Cast> armour=new LinkedHashMap<>();
     private static final List<Bolt> bolts=new ArrayList<>();
     private static List<Frame> frames=List.of();
     private static List<Bolt> rays=List.of();
@@ -94,8 +93,8 @@ public final class CelestialGpu {
     }
     private static Vec3 pos(int x,int y,int z){return new Vec3(x/32.,y/32.,z/32.);}
     static void receive(CelestialVisualPayload p,ClientLevel world){
-        if(glow==null||failed||world==null||p.kind()<0||p.kind()>5||p.age()<0||p.age()>240)return;
-        var store=p.kind()>=4?armour:casts;
+        if(glow==null||failed||world==null||p.kind()<0||p.kind()>3||p.age()<0||p.age()>240)return;
+        var store=casts;
         Cast old=store.get(p.id());
         if(old!=null&&old.world()==world&&p.age()<old.age())return;
         if(old==null&&store.size()>=16)store.remove(store.keySet().iterator().next());
@@ -124,12 +123,6 @@ public final class CelestialGpu {
             if(s.kind()==1&&age>120||s.kind()==2&&age>=60||s.kind()==3&&age>=240)continue;
             Vec3 center=anchor(s,partial);
             if(center!=null)next.add(new Frame(s.kind(),age,center,sides));
-        }
-        armour.values().removeIf(s->s.world()!=ctx.level()||ticks(now,s.time())>14);
-        for(Cast s:armour.values()){
-            double dt=ticks(now,s.time());
-            Vec3 center=anchor(s,partial);
-            if(center!=null)next.add(new Frame(s.kind(),dt,center,sides));
         }
         frames=List.copyOf(next);rays=List.copyOf(bolts);
     }
@@ -226,7 +219,7 @@ public final class CelestialGpu {
         endFrame();
         if(buffer!=null){buffer.close();buffer=null;}
         VOLUME.close();REFRACTION.close();DEPTH.close();SHADER.close();shaderDrawFailed=false;customGlow=false;preparedCamera=null;
-        casts.clear();armour.clear();bolts.clear();frames=List.of();rays=List.of();
+        casts.clear();bolts.clear();frames=List.of();rays=List.of();
     }
     private static void fail(RuntimeException e){failed=true;glowDraw=null;darkDraw=null;LOG.error("Celestial GPU disabled; secondary weapon gameplay remains active but visuals unavailable",e);}
 }

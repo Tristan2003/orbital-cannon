@@ -76,15 +76,6 @@ final class CelestialMesh {
                 }
                 ring(s,x,y+2.1,z,2.4,.025,.12,.12,a,n,CYAN,.35);
             }
-            case 4 -> {
-                double f=.32*Math.sin(Math.PI*clamp(age/14.));
-                ring(s,x,y+1.05,z,.87,.025,.12,.42,a,16,CYAN,f);
-            }
-            case 5 -> {
-                double f=clamp(1-age/14.);
-                ring(s,x,y+.30,z,1.15,.045,.20,.12,a,20,WHITE,f);
-                ring(s,x,y+1.65,z,.95,.045,.20,.5,-a,20,CYAN,f);
-            }
             default -> {}
         }
     }

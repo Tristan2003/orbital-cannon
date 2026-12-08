@@ -29,3 +29,15 @@ assert strike.index('protectFooting();')<strike.index('excavateImmediately();',s
 assert 'emergencyFooting.stream()' in strike
 assert 'RiftRescue.extract' in strike
 print('PASS armour assets, four-piece requirement, immunity gates and rescue ordering (source checks)')
+
+client=Path('src/client/java/com/example/orbitalcannon/client')
+png(a/'textures/block/seraph_armor.png',(128,64))
+renderer=(client/'SeraphArmorRenderer.java').read_text()
+assert 'ArmorRenderer.register' in renderer and 'submitTransformCopyingModel' in renderer
+assert 'LayerDefinition.create(mesh,128,64).bakeRoot()' in renderer
+assert all('RiftArmor.'+part in renderer for part in ('HELMET','CHESTPLATE','LEGGINGS','BOOTS'))
+assert 'SeraphArmorRenderer.register()' in (client/'OrbitalCannonClient.java').read_text()
+geo=(client/'SeraphArmorGeometry.java').read_text()
+assert geo.count('new Piece(')>=65
+assert all('new Piece("'+slot+'"' in geo for slot in ('HEAD','CHEST','LEGS','FEET'))
+print('PASS custom wearable geometry, material atlas, equipment renderer registration (source checks)')

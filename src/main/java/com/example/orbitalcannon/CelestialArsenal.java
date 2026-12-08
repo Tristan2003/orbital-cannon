@@ -106,11 +106,6 @@ final class CelestialArsenal {
     }
     static void tick(MinecraftServer server){
         ACTIVE.removeIf(CelestialArsenal::tickCast);
-        // Armour cosmetics now use the same GPU-only presentation channel.
-        for(ServerPlayer p:server.getPlayerList().getPlayers()){
-            if(!p.isAlive()||p.isSpectator()||!RiftArmor.fullSet(p)||p.tickCount%12!=0)continue;
-            armourVisual((ServerLevel)p.level(),p,4);
-        }
     }
     static void clear(){ACTIVE.clear();}
     private static boolean tickCast(Cast c){
@@ -281,15 +276,6 @@ final class CelestialArsenal {
             }
         }
         return ++c.age>=c.kind.duration;
-    }
-    static void shield(ServerLevel level,LivingEntity e){
-        armourVisual(level,e,5);
-    }
-    private static void armourVisual(ServerLevel level,LivingEntity e,int kind){
-        Vec3 p=e.position();
-        // Separate negative key space for armour, two independent channels per entity.
-        int key=-2*e.getId()-(kind-4)-1;
-        sendVisual(level,p,new CelestialVisualPayload(key,kind,0,pack(p.x),pack(p.y),pack(p.z),e.getId()));
     }
     private CelestialArsenal(){}
 }

@@ -21,7 +21,7 @@ assert 'CelestialArsenal.clear()' in (m/'OrbitalCannonMod.java').read_text()
 print('PASS celestial recipes, 3D models, timings, target filters and non-excavation (source checks)')
 
 assert all(x not in s for x in ('sendParticles(', 'ParticleTypes', 'ParticleOptions', 'orbitalBeam(', 'curvedRay(', 'mote('))
-assert 'visualSnapshot(c)' in s and 'visualBolt(c,' in s and 'armourVisual(' in s
+assert 'visualSnapshot(c)' in s and 'visualBolt(c,' in s
 assert 'c.deflectionFx++<2' in s and '128.*128.' in s
 print('PASS particle-free relics, bounded deflection effects and local observers')
 assert 'cooldown' not in s.split('enum Kind {',1)[1].split('static Item',1)[0]
@@ -39,7 +39,7 @@ client=Path('src/client/java/com/example/orbitalcannon/client')
 gpu=(client/'CelestialGpu.java').read_text()
 assert 'entity.getPosition(partial)' in gpu and 's.world().getEntity(s.anchorId())' in gpu
 assert 's.previous().lerp' not in gpu
-assert 'c.age<c.kind.duration' in s and 'e.getId()' in s
+assert 'c.age<c.kind.duration' in s and 'c.owner.getId()' in s
 assert 'celestial_visual_v2' in (m/'network/CelestialVisualPayload.java').read_text()
 assert (client/'CelestialDepthSnapshot.java').read_text().count('copyTextureToTexture(')==1
 assert (client/'CelestialRefraction.java').read_text().count('copyTextureToTexture(')==1
@@ -53,3 +53,8 @@ assert 'CelestialBalance.CHERUB_BOLT_DAMAGE' in s and 'CelestialBalance.CHERUB_F
 assert 'CelestialBalance.blastRadius(d)' in (client/'CelestialMesh.java').read_text()
 assert 'CelestialBalance.blastRadius(d)' in (client/'CelestialVolumes.java').read_text()
 print('PASS combat balance, radial blast and synchronized GPU impact radius')
+
+assert 'armourVisual(' not in s and 'CelestialArsenal.shield(' not in (m/'OrbitalStrike.java').read_text()
+assert 'Map<Integer,Cast> armour' not in gpu and 'p.kind()>3' in gpu
+assert 'case 4 ->' not in (client/'CelestialMesh.java').read_text()
+print('PASS armour world FX retired; weapon anchoring preserved')

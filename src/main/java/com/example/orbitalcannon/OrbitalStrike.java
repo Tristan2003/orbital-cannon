@@ -129,7 +129,6 @@ public final class OrbitalStrike {
             double distanceSquared=dx*dx+dy*dy+dz*dz;
             if(distanceSquared>=reachSquared)continue;
             if(entity instanceof LivingEntity living&&RiftArmor.fullSet(living)){
-                if(age%20==0&&!hold)CelestialArsenal.shield(level,living);
                 continue;
             }
             var v=entity.getDeltaMovement();

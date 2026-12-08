@@ -23,6 +23,7 @@ public final class OrbitalCannonClient implements ClientModInitializer {
         var settings=RenderSettings.load();
         GpuProbe.initialize(settings);
         CelestialGpu.initialize(settings);
+        SeraphArmorRenderer.register();
         ClientPlayNetworking.registerGlobalReceiver(CelestialVisualPayload.TYPE,(payload,context)->
                 context.client().execute(()->CelestialGpu.receive(payload,context.client().level)));
         ClientPlayNetworking.registerGlobalReceiver(CelestialBoltPayload.TYPE,(payload,context)->
