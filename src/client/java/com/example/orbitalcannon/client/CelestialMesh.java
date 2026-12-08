@@ -51,7 +51,7 @@ final class CelestialMesh {
                     for(int i=0;i<6;i++){
                         double p=i*Math.PI/3+age*.13+age*age*.0018;
                         double nx=x+Math.cos(p)*r,ny=y+1.4+Math.sin(t*Math.PI)*2+.32*Math.sin(p*2)*(1-t),nz=z+Math.sin(p)*r;
-                        orb(s,nx,ny,nz,.27,a+i,12,.85);
+                        orb(s,nx,ny,nz,.27,a+i,Math.min(n,16),.85);
                         beam(s,nx,ny,nz,x,y+1,z,.04,CYAN,.65);
                     }
                     orb(s,x,y+1,z,.45+.4*t,a,n,.95);
@@ -65,7 +65,7 @@ final class CelestialMesh {
             case 3 -> {
                 for(int i=0;i<6;i++){
                     double p=i*Math.PI/3+age*.10,r=2.4+.2*Math.sin(age*.07+i);
-                    orb(s,x+Math.cos(p)*r,y+2.1+.35*Math.sin(p*2),z+Math.sin(p)*r,.32,a+i,16,.9);
+                    orb(s,x+Math.cos(p)*r,y+2.1+.35*Math.sin(p*2),z+Math.sin(p)*r,.32,a+i,Math.min(n,16),.9);
                 }
                 ring(s,x,y+2.1,z,2.4,.025,.12,.12,a,n,CYAN,.35);
             }
@@ -137,9 +137,10 @@ final class CelestialMesh {
     }
     private static void helix(Sink s,double x,double y,double z,double h,double r,double a,double f,int n){
         if(h<=.001)return;
-        for(int i=0;i<48;i++){
-            double p=a+i*TAU/12,q=a+(i+1)*TAU/12;
-            beam(s,x+r*Math.cos(p),y+h*i/48,z+r*Math.sin(p),x+r*Math.cos(q),y+h*(i+1)/48,z+r*Math.sin(q),.055,CYAN,f*.75);
+        int steps=Math.min(48,Math.max(24,n*2));
+        for(int i=0;i<steps;i++){
+            double p=a+i*TAU*4/steps,q=a+(i+1)*TAU*4/steps;
+            beam(s,x+r*Math.cos(p),y+h*i/steps,z+r*Math.sin(p),x+r*Math.cos(q),y+h*(i+1)/steps,z+r*Math.sin(q),.055,CYAN,f*.75);
         }
     }
     // Crossed ribbons give a world-space luminous line from multiple viewpoints.
@@ -156,8 +157,9 @@ final class CelestialMesh {
     }
     private static void sphere(Sink s,double x,double y,double z,double r,int n,int col,double f){
         int steps=Math.min(24,seg(n));
-        for(int j=0;j<8;j++)for(int i=0;i<steps;i++){
-            double a=TAU*i/steps,b=TAU*(i+1)/steps,p=-Math.PI/2+Math.PI*j/8,q=p+Math.PI/8;
+        int bands=steps<=12?6:8;
+        for(int j=0;j<bands;j++)for(int i=0;i<steps;i++){
+            double a=TAU*i/steps,b=TAU*(i+1)/steps,p=-Math.PI/2+Math.PI*j/bands,q=p+Math.PI/bands;
             sp(s,x,y,z,r,a,p,col,f);sp(s,x,y,z,r,b,p,col,f);sp(s,x,y,z,r,b,q,col,f);sp(s,x,y,z,r,a,q,col,f);
         }
     }

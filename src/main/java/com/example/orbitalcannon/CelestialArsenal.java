@@ -169,8 +169,13 @@ final class CelestialArsenal {
     private static void visualSnapshot(Cast c){
         if(c.age%4!=0 && c.age!=c.kind.duration-1 && c.age!=c.kind.duration)return;
         int kind=switch(c.kind){case JUDGEMENT->0;case HALO->1;case CHOIR->2;case CHERUB->3;};
+        // Attach only moving effects; Judgement locks to the impact coordinates on tick 24.
+        int anchor=c.kind==Kind.CHERUB?c.owner.getId():
+            c.kind==Kind.JUDGEMENT&&c.age<c.kind.duration&&c.tracked!=null&&c.tracked.isAlive()
+                &&c.tracked.level()==c.level&&c.tracked.distanceToSqr(c.owner.position())<=96.*96.
+                &&loaded(c.level,c.tracked.position())?c.tracked.getId():0;
         sendVisual(c.level,c.center,new CelestialVisualPayload(c.visualId,kind,c.age,
-                pack(c.center.x),pack(c.center.y),pack(c.center.z)));
+                pack(c.center.x),pack(c.center.y),pack(c.center.z),anchor));
     }
     private static int pack(double value){return (int)Math.round(value*32);}
     private static void sendVisual(ServerLevel level,Vec3 center,CelestialVisualPayload packet){
@@ -268,7 +273,7 @@ final class CelestialArsenal {
         Vec3 p=e.position();
         // Separate negative key space for armour, two independent channels per entity.
         int key=-2*e.getId()-(kind-4)-1;
-        sendVisual(level,p,new CelestialVisualPayload(key,kind,0,pack(p.x),pack(p.y),pack(p.z)));
+        sendVisual(level,p,new CelestialVisualPayload(key,kind,0,pack(p.x),pack(p.y),pack(p.z),e.getId()));
     }
     private CelestialArsenal(){}
 }

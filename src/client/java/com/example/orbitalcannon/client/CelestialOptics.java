@@ -58,7 +58,8 @@ final class CelestialOptics {
         int limit=switch(quality){case 1->12;case 2->24;case 3->40;default->56;};
         var next=new ArrayList<Lens>();
         for(Lens f:all)if(Double.isFinite(f.x()+f.y()+f.z()+f.radius()+f.strength())
-                &&f.distance()>f.radius()*1.15&&f.distance()<144.)next.add(f);
+                &&f.distance()>f.radius()*1.15&&f.distance()<144.
+                &&CelestialPerformance.significant(f.distance(),f.radius()*3.4,f.strength(),quality))next.add(f);
         // Prefer largest apparent, strongest fields; avoid a server-spammed unbounded postprocess.
         next.sort(Comparator.comparingDouble((Lens l)->l.strength()*l.radius()/Math.max(1,l.distance())).reversed());
         if(next.size()>limit)next.subList(limit,next.size()).clear();

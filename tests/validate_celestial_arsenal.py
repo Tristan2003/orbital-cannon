@@ -33,3 +33,15 @@ print('PASS zero item cooldowns, overlapping relic casts and bounded workload')
 
 assert 'c.struck.add(e.getUUID())' in s and 'c.owner.hasLineOfSight(e)' in s
 assert 'return tickCherub(c)' in s and 'return tickChoir(c)' in s
+
+# Entity-anchored visuals must never reintroduce stale snapshot interpolation.
+client=Path('src/client/java/com/example/orbitalcannon/client')
+gpu=(client/'CelestialGpu.java').read_text()
+assert 'entity.getPosition(partial)' in gpu and 's.world().getEntity(s.anchorId())' in gpu
+assert 's.previous().lerp' not in gpu
+assert 'c.age<c.kind.duration' in s and 'e.getId()' in s
+assert 'celestial_visual_v2' in (m/'network/CelestialVisualPayload.java').read_text()
+assert (client/'CelestialDepthSnapshot.java').read_text().count('copyTextureToTexture(')==1
+assert (client/'CelestialRefraction.java').read_text().count('copyTextureToTexture(')==1
+assert 'copyTextureToTexture(' not in (client/'CelestialVolumeRenderer.java').read_text()
+print('PASS entity anchoring, impact detachment and shared depth copy source checks')

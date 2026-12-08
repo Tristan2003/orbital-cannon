@@ -8,6 +8,7 @@ import com.mojang.renderpearl.api.pipeline.*;
 import com.mojang.renderpearl.frontend.FrontendCommandEncoder;
 import net.fabricmc.fabric.api.client.rendering.v1.level.*;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -27,6 +28,7 @@ public final class CelestialGpu {
     private static final CelestialShader SHADER=new CelestialShader();
     private static final CelestialRefraction REFRACTION=new CelestialRefraction();
     private static final CelestialVolumeRenderer VOLUME=new CelestialVolumeRenderer();
+    private static final CelestialDepthSnapshot DEPTH=new CelestialDepthSnapshot();
     private static Matrix4f lensView;
     private static com.mojang.renderpearl.api.buffers.GpuBufferSlice lensProjection;
     private static boolean shaderDrawFailed,customGlow;
@@ -34,9 +36,9 @@ public final class CelestialGpu {
     private static int quality;
     private static final Vector4f WHITE=new Vector4f(1,1,1,1);
     private static final Vector3f ZERO=new Vector3f();
-    private record Cast(ClientLevel world,int kind,int age,Vec3 center,Vec3 previous,long time){}
+    private record Cast(ClientLevel world,int kind,int age,int anchorId,Vec3 center,long time){}
     private record Bolt(ClientLevel world,Vec3 from,Vec3 to,long time){}
-    private record Frame(int kind,double age,Vec3 center){}
+    private record Frame(int kind,double age,Vec3 center,int sides){}
     private static final Map<Integer,Cast> casts=new LinkedHashMap<>();
     private static final Map<Integer,Cast> armour=new LinkedHashMap<>();
     private static final List<Bolt> bolts=new ArrayList<>();
@@ -67,11 +69,18 @@ public final class CelestialGpu {
                     var fields=new ArrayList<CelestialOptics.Lens>();
                     for(Frame f:frames)CelestialOptics.collect(fields,f.kind(),f.age(),
                             f.center().x-preparedCamera.x,f.center().y-preparedCamera.y,f.center().z-preparedCamera.z);
-                    REFRACTION.render(ctx.gameRenderer(),lensView,lensProjection,CelestialOptics.bounded(fields,quality));
+                    var lenses=CelestialOptics.bounded(fields,quality);
                     var volumes=new ArrayList<CelestialVolumes.Field>();
                     for(Frame f:frames)CelestialVolumes.collect(volumes,f.kind(),f.age(),
                             f.center().x-preparedCamera.x,f.center().y-preparedCamera.y,f.center().z-preparedCamera.z);
-                    VOLUME.render(ctx.gameRenderer(),lensView,lensProjection,CelestialVolumes.bounded(volumes,quality),quality);
+                    var boundedVolumes=CelestialVolumes.bounded(volumes,quality);
+                    if(!lenses.isEmpty()||!boundedVolumes.isEmpty()){
+                        var depth=DEPTH.capture(ctx.gameRenderer());
+                        if(depth!=null){
+                            REFRACTION.render(ctx.gameRenderer(),lensView,lensProjection,lenses,depth);
+                            VOLUME.render(ctx.gameRenderer(),lensView,lensProjection,boundedVolumes,quality,depth);
+                        }
+                    }
                 }
             }finally{endFrame();}
         });
@@ -91,7 +100,7 @@ public final class CelestialGpu {
         if(old!=null&&old.world()==world&&p.age()<old.age())return;
         if(old==null&&store.size()>=16)store.remove(store.keySet().iterator().next());
         Vec3 center=pos(p.x(),p.y(),p.z());
-        store.put(p.id(),new Cast(world,p.kind(),p.age(),center,old!=null&&old.world()==world?old.center():center,System.nanoTime()));
+        store.put(p.id(),new Cast(world,p.kind(),p.age(),p.anchorId(),center,System.nanoTime()));
     }
     static void receive(CelestialBoltPayload p,ClientLevel world){
         if(glow==null||failed||world==null)return;
@@ -106,21 +115,31 @@ public final class CelestialGpu {
         long now=System.nanoTime();extractedTime=now;
         casts.values().removeIf(s->s.world()!=ctx.level()||ticks(now,s.time())>(s.kind()==0&&s.age()>=24?19:10));
         bolts.removeIf(b->b.world()!=ctx.level()||ticks(now,b.time())>7);
+        float partial=Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         List<Frame> next=new ArrayList<>();
         for(Cast s:casts.values()){
             double dt=ticks(now,s.time()),age=s.age()+dt;
             // Impact begins only on authoritative tick-24 snapshot.
             if(s.kind()==0&&s.age()<24)age=Math.min(23.99,age);
             if(s.kind()==1&&age>120||s.kind()==2&&age>=60||s.kind()==3&&age>=240)continue;
-            next.add(new Frame(s.kind(),age,s.kind()==3||s.kind()==0&&s.age()<24?
-                    s.previous().lerp(s.center(),Math.min(1,dt/3.)):s.center()));
+            Vec3 center=anchor(s,partial);
+            if(center!=null)next.add(new Frame(s.kind(),age,center,sides));
         }
         armour.values().removeIf(s->s.world()!=ctx.level()||ticks(now,s.time())>14);
         for(Cast s:armour.values()){
             double dt=ticks(now,s.time());
-            next.add(new Frame(s.kind(),dt,s.previous().lerp(s.center(),Math.min(1,dt/3.))));
+            Vec3 center=anchor(s,partial);
+            if(center!=null)next.add(new Frame(s.kind(),dt,center,sides));
         }
         frames=List.copyOf(next);rays=List.copyOf(bolts);
+    }
+    private static Vec3 anchor(Cast s,float partial){
+        if(s.anchorId()==0)return s.center();
+        // Local and remote entities use the exact same interpolated position as
+        // the normal entity renderer. Never blend two stale server snapshots.
+        var entity=s.world().getEntity(s.anchorId());
+        if(entity==null||!entity.isAlive())return null;
+        return entity.getPosition(partial);
     }
     private static void prepare(LevelTerrainRenderContext ctx){
         if(failed||glow==null||dark==null||used||(frames.isEmpty()&&rays.isEmpty()))return;
@@ -141,13 +160,22 @@ public final class CelestialGpu {
             var dv=buffer.getVertexBuilder(darkDraw);
             Vec3 camera=ctx.levelState().cameraRenderState.pos;
             preparedCamera=camera;
+            // One camera-relative snapshot for meshes, lensing and volumes.
+            // Cull distant effects and choose mesh detail once per cast.
+            var visible=new ArrayList<Frame>();
+            for(Frame f:frames){
+                double distance=f.center().distanceToSqr(camera);
+                if(distance<=160.*160.)visible.add(new Frame(f.kind(),f.age(),f.center(),CelestialPerformance.sides(sides,distance)));
+            }
+            frames=List.copyOf(visible);
+            rays=rays.stream().filter(b->Math.min(b.from().distanceToSqr(camera),b.to().distanceToSqr(camera))<=144.*144.).toList();
             CelestialMesh.Sink shadow=(x,y,z,r,g,b,a)->dv.addVertex((float)x,(float)y,(float)z).setColor(r,g,b,a);
-            for(Frame f:frames)CelestialMesh.shadow(shadow,f.kind(),f.age(),f.center().x-camera.x,f.center().y-camera.y,f.center().z-camera.z,sides);
+            for(Frame f:frames)CelestialMesh.shadow(shadow,f.kind(),f.age(),f.center().x-camera.x,f.center().y-camera.y,f.center().z-camera.z,f.sides());
             for(int i=0;i<4;i++)shadow.vertex(0,0,-1,0,0,0,0);
             glowDraw=buffer.appendDraw(glow.getVertexFormatBinding(0),PrimitiveTopology.QUADS,RenderSystem.getProjectionType().vertexSorting());
             var gv=buffer.getVertexBuilder(glowDraw);
             CelestialMesh.Sink light=(x,y,z,r,g,b,a)->gv.addVertex((float)x,(float)y,(float)z).setColor(r,g,b,a);
-            for(Frame f:frames)CelestialMesh.mesh(light,f.kind(),f.age(),f.center().x-camera.x,f.center().y-camera.y,f.center().z-camera.z,sides);
+            for(Frame f:frames)CelestialMesh.mesh(light,f.kind(),f.age(),f.center().x-camera.x,f.center().y-camera.y,f.center().z-camera.z,f.sides());
             for(Bolt b:rays)CelestialMesh.bolt(light,b.from().x-camera.x,b.from().y-camera.y,b.from().z-camera.z,
                     b.to().x-camera.x,b.to().y-camera.y,b.to().z-camera.z,ticks(extractedTime,b.time()));
             for(int i=0;i<4;i++)light.vertex(0,0,-1,0,0,0,0);
@@ -197,7 +225,7 @@ public final class CelestialGpu {
     public static void close(){
         endFrame();
         if(buffer!=null){buffer.close();buffer=null;}
-        VOLUME.close();REFRACTION.close();SHADER.close();shaderDrawFailed=false;customGlow=false;preparedCamera=null;
+        VOLUME.close();REFRACTION.close();DEPTH.close();SHADER.close();shaderDrawFailed=false;customGlow=false;preparedCamera=null;
         casts.clear();armour.clear();bolts.clear();frames=List.of();rays=List.of();
     }
     private static void fail(RuntimeException e){failed=true;glowDraw=null;darkDraw=null;LOG.error("Celestial GPU disabled; secondary weapon gameplay remains active but visuals unavailable",e);}

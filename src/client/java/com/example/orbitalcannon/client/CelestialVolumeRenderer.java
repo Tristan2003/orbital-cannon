@@ -33,8 +33,6 @@ final class CelestialVolumeRenderer implements AutoCloseable {
     private RenderPipeline definition;
     private CompiledRenderPipeline compiled;
     private GpuFormat format;
-    private GpuTexture depthCopy;
-    private GpuTextureView depthView;
     private GpuSampler nearest;
     private StagedVertexBuffer buffer;
     private boolean failed,reported,warned;
@@ -58,33 +56,22 @@ final class CelestialVolumeRenderer implements AutoCloseable {
         if(compiled!=null&&!compiled.isClosed())compiled.close();
         definition=candidate;compiled=replacement;format=targetFormat;return true;
     }
-    private void resize(int w,int h,GpuFormat df){
-        var device=RenderSystem.getDevice();
-        if(depthCopy==null||depthCopy.isClosed()||depthCopy.getWidth(0)!=w||depthCopy.getHeight(0)!=h||depthCopy.getFormat()!=df){
-            if(depthView!=null)depthView.close();
-            if(depthCopy!=null)depthCopy.close();
-            depthCopy=device.createTexture(()->"Celestial world depth",GpuTexture.USAGE_COPY_DST|GpuTexture.USAGE_TEXTURE_BINDING,df,w,h,1,1);
-            depthView=device.createTextureView(depthCopy);
-        }
-    }
-    void render(GameRenderer renderer,Matrix4f view,GpuBufferSlice projection,List<CelestialVolumes.Field> lenses,int quality){
+    void render(GameRenderer renderer,Matrix4f view,GpuBufferSlice projection,List<CelestialVolumes.Field> lenses,int quality,GpuTextureView depthView){
         if(failed||lenses.isEmpty()||projection.buffer().isClosed())return;
         boolean used=false;
         try{
             var device=RenderSystem.tryGetDevice();
             if(device==null||!(device.createCommandEncoder() instanceof FrontendCommandEncoder encoder)||encoder.isInRenderPass())return;
             var target=renderer.mainRenderTarget();
-            var color=target.getColorTextureView();var depth=target.getDepthTextureView();
+            var color=target.getColorTextureView();var depth=depthView;
             int w=target.width,h=target.height;
             if(w<=0||h<=0||color==null||depth==null||color.isClosed()||depth.isClosed()
                     ||color.baseMipLevel()!=0||depth.baseMipLevel()!=0||color.getWidth(0)!=w||color.getHeight(0)!=h
                     ||depth.getWidth(0)!=w||depth.getHeight(0)!=h
-                    ||(depth.texture().usage()&GpuTexture.USAGE_COPY_SRC)==0){
+){
                 if(!warned){warned=true;LOG.warn("World attachments unavailable; particle-free celestial meshes retained");}return;
             }
             if(!compile(color.texture().getFormat()))return;
-            resize(w,h,depth.texture().getFormat());
-            encoder.copyTextureToTexture(depth.texture(),depthCopy,0,0,0,0,0,w,h);
             if(nearest==null||nearest.isClosed())nearest=device.createSampler(AddressMode.CLAMP_TO_EDGE,AddressMode.CLAMP_TO_EDGE,FilterMode.NEAREST,FilterMode.NEAREST,1,OptionalDouble.empty());
             if(buffer==null)buffer=new StagedVertexBuffer(()->"Celestial volume proxies",RenderType.SMALL_BUFFER_SIZE);
             used=true;
@@ -121,8 +108,6 @@ final class CelestialVolumeRenderer implements AutoCloseable {
     }
     @Override public void close(){
         if(buffer!=null){buffer.close();buffer=null;}
-        if(depthView!=null){depthView.close();depthView=null;}
-        if(depthCopy!=null){depthCopy.close();depthCopy=null;}
         if(nearest!=null){nearest.close();nearest=null;}
         if(compiled!=null){if(!compiled.isClosed())compiled.close();compiled=null;}
         failed=false;reported=false;warned=false;

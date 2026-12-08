@@ -56,7 +56,8 @@ final class CelestialVolumes {
     static List<Field> bounded(List<Field> all,int quality){
         int max=switch(quality){case 1->8;case 2->16;case 3->24;default->32;};
         var next=new ArrayList<Field>();
-        for(Field f:all)if(Double.isFinite(f.x()+f.y()+f.z()+f.size()+f.strength())&&f.distance()-f.bound()<144)next.add(f);
+        for(Field f:all)if(Double.isFinite(f.x()+f.y()+f.z()+f.size()+f.strength())&&f.distance()-f.bound()<144
+                &&CelestialPerformance.significant(f.distance(),f.bound(),f.strength(),quality))next.add(f);
         next.sort(Comparator.comparingDouble((Field f)->f.strength()*f.bound()/Math.max(1,f.distance())).reversed());
         if(next.size()>max)next.subList(max,next.size()).clear();
         return List.copyOf(next);
