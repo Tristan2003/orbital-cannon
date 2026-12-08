@@ -3,6 +3,8 @@ package com.example.orbitalcannon;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import com.example.orbitalcannon.network.OrbitalBeamPayload;
+import com.example.orbitalcannon.network.CelestialVisualPayload;
+import com.example.orbitalcannon.network.CelestialBoltPayload;
 import com.example.orbitalcannon.network.RiftTargetPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
@@ -27,6 +29,8 @@ public class OrbitalCannonMod implements ModInitializer {
         RiftArmor.register();
         CelestialArsenal.register();
         PayloadTypeRegistry.clientboundPlay().register(OrbitalBeamPayload.TYPE, OrbitalBeamPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(CelestialVisualPayload.TYPE,CelestialVisualPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(CelestialBoltPayload.TYPE,CelestialBoltPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(RiftTargetPayload.TYPE,RiftTargetPayload.CODEC);
         ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->RiftGuide.grant(handler.player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->OrbitalRemoteItem.forget(handler.player.getUUID()));

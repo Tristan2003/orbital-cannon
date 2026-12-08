@@ -1,5 +1,7 @@
 package com.example.orbitalcannon;
 
+import com.example.orbitalcannon.network.CelestialVisualPayload;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.HashSet;
@@ -40,9 +42,11 @@ final class CelestialArsenal {
     static Item SPEAR,HALO,CHOIR,CHERUB;
     private static final List<Cast> ACTIVE=new ArrayList<>();
     private static final int MAX_CASTS=8;
+    private static int nextVisualId;
     private static final class Cast {
         final ServerLevel level; final ServerPlayer owner; final Kind kind;
         final LivingEntity tracked;
+        final int visualId=++nextVisualId;
         Vec3 center; int age; int deflectionFx;
         final Set<UUID> struck=new HashSet<>();
         Cast(ServerLevel level,ServerPlayer owner,Kind kind,Vec3 center,LivingEntity tracked){
@@ -120,12 +124,14 @@ final class CelestialArsenal {
         if(c.kind==Kind.CHERUB){
             c.center=c.owner.position();
             if(!loaded(c.level,c.center))return true;
+            visualSnapshot(c);
             return tickCherub(c);
         }
         if(c.tracked!=null&&c.tracked.isAlive()&&c.tracked.level()==c.level
                 &&c.tracked.distanceToSqr(c.owner.position())<=96.*96.&&loaded(c.level,c.tracked.position()))
             c.center=c.tracked.position();
         if(!loaded(c.level,c.center))return true;
+        visualSnapshot(c);
         if(c.kind==Kind.CHOIR)return tickChoir(c);
         c.deflectionFx=0;
         if(c.kind==Kind.JUDGEMENT){
@@ -181,6 +187,25 @@ final class CelestialArsenal {
         }
         c.age++;
         return false;
+    }
+    private static void visualSnapshot(Cast c){
+        if(c.age%4!=0 && c.age!=c.kind.duration-1 && c.age!=c.kind.duration)return;
+        int kind=switch(c.kind){case JUDGEMENT->0;case HALO->1;case CHOIR->2;case CHERUB->3;};
+        sendVisual(c.level,c.center,new CelestialVisualPayload(c.visualId,kind,c.age,
+                pack(c.center.x),pack(c.center.y),pack(c.center.z)));
+    }
+    private static int pack(double value){return (int)Math.round(value*32);}
+    private static void sendVisual(ServerLevel level,Vec3 center,CelestialVisualPayload packet){
+        for(ServerPlayer p:level.players())if(p.distanceToSqr(center)<=128.*128.
+                &&ServerPlayNetworking.canSend(p,CelestialVisualPayload.TYPE))
+            ServerPlayNetworking.send(p,packet);
+    }
+    private static void visualBolt(Cast c,Vec3 from,Vec3 to){
+        // A separate payload keeps the target coordinates precise without changing cast state.
+        for(ServerPlayer p:c.level.players())if(p.distanceToSqr(from)<=128.*128.
+                &&ServerPlayNetworking.canSend(p,com.example.orbitalcannon.network.CelestialBoltPayload.TYPE))
+            ServerPlayNetworking.send(p,new com.example.orbitalcannon.network.CelestialBoltPayload(
+                pack(from.x),pack(from.y),pack(from.z),pack(to.x),pack(to.y),pack(to.z)));
     }
     private static Vec3 offset(Vec3 center,CelestialPattern.Point p){
         return center.add(p.x(),p.y(),p.z());
@@ -244,6 +269,7 @@ final class CelestialArsenal {
     private static void bolt(Cast c,Vec3 from,LivingEntity target,int amount){
         Vec3 to=target.position().add(0,.8,0);
         int samples=Math.max(2,Math.min(18,(int)Math.ceil(from.distanceTo(to))));
+        visualBolt(c,from,to);
         curvedRay(c.level,from,to,samples,c.age*.15);
         singularity(c.level,to,.28,c.age*.13);
         damage(c,target,amount);
@@ -273,6 +299,7 @@ final class CelestialArsenal {
                 Vec3 to=target.position().add(0,.8,0);
                 for(int i=0;i<CelestialPattern.SENTINELS;i++){
                     Vec3 from=offset(c.center,CelestialPattern.cherubNode(c.age,i));
+                    visualBolt(c,from,to);
                     curvedRay(c.level,from,to,14,c.age*.12+i);
                 }
                 shockwave(c.level,to,1.5,c.age);

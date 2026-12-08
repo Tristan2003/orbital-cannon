@@ -1,6 +1,8 @@
 package com.example.orbitalcannon.client;
 
 import com.example.orbitalcannon.network.OrbitalBeamPayload;
+import com.example.orbitalcannon.network.CelestialVisualPayload;
+import com.example.orbitalcannon.network.CelestialBoltPayload;
 import com.example.orbitalcannon.network.RiftTargetPayload;
 import com.example.orbitalcannon.LockedPreset;
 import net.minecraft.core.BlockPos;
@@ -18,7 +20,13 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
 public final class OrbitalCannonClient implements ClientModInitializer {
     @Override public void onInitializeClient() {
-        GpuProbe.initialize(RenderSettings.load());
+        var settings=RenderSettings.load();
+        GpuProbe.initialize(settings);
+        CelestialGpu.initialize(settings);
+        ClientPlayNetworking.registerGlobalReceiver(CelestialVisualPayload.TYPE,(payload,context)->
+                context.client().execute(()->CelestialGpu.receive(payload,context.client().level)));
+        ClientPlayNetworking.registerGlobalReceiver(CelestialBoltPayload.TYPE,(payload,context)->
+                context.client().execute(()->CelestialGpu.receive(payload,context.client().level)));
         // Verified against the Fabric render API dump. Keep other mods'
         // wrappers intact and never alter the player's F1 preference.
         for(Identifier id:new Identifier[]{VanillaHudElements.CROSSHAIR,VanillaHudElements.HOTBAR,

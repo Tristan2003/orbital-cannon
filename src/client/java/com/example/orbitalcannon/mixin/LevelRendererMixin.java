@@ -1,6 +1,7 @@
 package com.example.orbitalcannon.mixin;
 
 import com.example.orbitalcannon.client.GpuProbe;
+import com.example.orbitalcannon.client.CelestialGpu;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
@@ -18,5 +19,6 @@ public abstract class LevelRendererMixin {
     private void orbitalcannon$draw(ChunkSectionsToRender sections, FeatureRenderDispatcher.PreparedFrame features,
                                     RenderPass pass, CallbackInfo ci) {
         GpuProbe.draw(pass);
+        CelestialGpu.draw(pass);
     }
 }
