@@ -10,6 +10,8 @@ jobs:
           distribution: temurin
           java-version: 25
       - run: chmod +x gradlew && ./gradlew build
+      - name: Relic audio resource and duration regression
+        run: python3 tests/validate_relic_audio.py
       - name: Strike clock and audio schedule regression
         run: |
           mkdir -p build/timeline-test

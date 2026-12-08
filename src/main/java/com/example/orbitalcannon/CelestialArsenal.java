@@ -71,7 +71,7 @@ final class CelestialArsenal {
         // No per-item or per-caster cooldown; overlapping casts are allowed.
         // Keep the existing global workload cap to bound concurrent entity scans.
         if(ACTIVE.size()>=MAX_CASTS){
-            Fx.sound(level,player.position(),OrbitalSounds.BEEP,.35f,.55f);feedback(player,kind,0,0,RelicStatePayload.BUSY);return false;
+            Fx.sound(level,player.position(),OrbitalSounds.RELIC_REJECT,.55f,1f);feedback(player,kind,0,0,RelicStatePayload.BUSY);return false;
         }
         // Cherubs are summoned around the caster, even while looking at sky.
         if(kind==Kind.CHERUB){
@@ -95,9 +95,9 @@ final class CelestialArsenal {
                 }
             }
         }
-        if(tracked==null&&!block){Fx.sound(level,player.position(),OrbitalSounds.BEEP,.35f,.55f);feedback(player,kind,0,0,RelicStatePayload.NO_TARGET);return false;}
+        if(tracked==null&&!block){Fx.sound(level,player.position(),OrbitalSounds.RELIC_REJECT,.55f,1f);feedback(player,kind,0,0,RelicStatePayload.NO_TARGET);return false;}
         Vec3 center=tracked!=null?tracked.position():end.add(0,.08,0);
-        if(!loaded(level,center)){feedback(player,kind,0,0,RelicStatePayload.UNLOADED);return false;}
+        if(!loaded(level,center)){Fx.sound(level,player.position(),OrbitalSounds.RELIC_REJECT,.55f,1f);feedback(player,kind,0,0,RelicStatePayload.UNLOADED);return false;}
         begin(new Cast(level,player,kind,center,tracked));
         Fx.sound(level,player.position(),switch(kind){
             case JUDGEMENT->OrbitalSounds.RELIC_SPEAR;
@@ -149,7 +149,8 @@ final class CelestialArsenal {
                 return true;
             }
         }else{
-            if(c.age%30==0)Fx.sound(c.level,c.center,OrbitalSounds.HEART_PULSE,.55f,1.6f);
+            if(c.age%CelestialBalance.HALO_PULSE_INTERVAL==0&&c.age<c.kind.duration)
+                Fx.sound(c.level,c.center,OrbitalSounds.HALO_PULSE,.68f,1f);
             for(Entity e:c.level.getAllEntities()){
                 if(!e.isAlive()||e.isPassenger()||e==c.owner)continue;
                 double dx=e.getX()-c.center.x,dy=e.getY()-c.center.y,dz=e.getZ()-c.center.z;
@@ -169,11 +170,13 @@ final class CelestialArsenal {
                     double ux=r>.05?dx/r:1,uz=r>.05?dz/r:0;
                     e.push((ux*CelestialBalance.HALO_DEFLECTION-v.x)*.80,(.22-v.y)*.5,(uz*CelestialBalance.HALO_DEFLECTION-v.z)*.80);
                     // Bound the added deflection visuals independently of projectile count.
-                    if(c.age%4==0 && c.deflectionFx++<2)
+                    if(c.age%4==0 && c.deflectionFx++<2){
                         visualBolt(c,e.position(),e.position().add(ux*2,.35,uz*2));
+                        if(c.deflectionFx==1)Fx.sound(c.level,e.position(),OrbitalSounds.HALO_DEFLECT,.52f,1f);
+                    }
                 }
             }
-            if(c.age>=c.kind.duration)return true;
+            if(c.age>=c.kind.duration){Fx.sound(c.level,c.center,OrbitalSounds.HALO_CLOSE,.68f,1f);return true;}
         }
         c.age++;
         return false;
@@ -209,9 +212,7 @@ final class CelestialArsenal {
     private static void judgementBlast(Cast c){
         // A real server-side radial blast, without vanilla explosion particles,
         // block excavation, fire, or collateral damage to friendly entities.
-        Fx.sound(c.level,c.center,OrbitalSounds.SHAFT_CONTACT,1.5f,1.15f);
-        Fx.sound(c.level,c.center,OrbitalSounds.DISCHARGE_CRACK,1.6f,.75f);
-        Fx.sound(c.level,c.center,OrbitalSounds.DISCHARGE_THUNDER,1.4f,.90f);
+        Fx.sound(c.level,c.center,OrbitalSounds.SPEAR_IMPACT,1.05f,1f);
         List<LivingEntity> victims=new ArrayList<>();
         double radius=CelestialBalance.JUDGEMENT_RADIUS;
         for(Entity e:c.level.getAllEntities())
@@ -231,12 +232,10 @@ final class CelestialArsenal {
         c.level.getServer().getCommands().performPrefixedCommand(source,"damage "+target.getUUID()+" "+amount+" minecraft:magic");
     }
     private static boolean tickChoir(Cast c){
-        if(c.age<CelestialPattern.CHOIR_CHARGE){
-            if(c.age%6==0)Fx.sound(c.level,c.center,OrbitalSounds.HEART_PULSE,.72f,.85f+c.age*.025f);
-        }else{
+        if(c.age>=CelestialPattern.CHOIR_CHARGE){
             double radius=CelestialPattern.waveRadius(c.age);
             if(c.age==CelestialPattern.CHOIR_CHARGE)
-                Fx.sound(c.level,c.center,OrbitalSounds.DISCHARGE_CRACK,1.1f,1.55f);
+                Fx.sound(c.level,c.center,OrbitalSounds.CHOIR_RELEASE,1.05f,1f);
             // The advancing shockwave affects each hostile once per cast.
             List<LivingEntity> victims=new ArrayList<>();
             for(Entity e:c.level.getAllEntities()){
@@ -280,7 +279,7 @@ final class CelestialArsenal {
             var target=nearestHostile(c,node,CelestialPattern.CHERUB_RANGE);
             if(target!=null){
                 bolt(c,node,target,CelestialBalance.CHERUB_BOLT_DAMAGE);
-                Fx.sound(c.level,node,OrbitalSounds.BEEP,.35f,1.8f);
+                Fx.sound(c.level,node,OrbitalSounds.CHERUB_BOLT,.56f,1f);
             }
         }
         if(c.age==c.kind.duration-1){
@@ -293,7 +292,7 @@ final class CelestialArsenal {
                     visualBolt(c,from,to);
                 }
                 damage(c,target,CelestialBalance.CHERUB_FINAL_DAMAGE);
-                Fx.sound(c.level,to,OrbitalSounds.SHAFT_CONTACT,.8f,1.6f);
+                Fx.sound(c.level,to,OrbitalSounds.CHERUB_FINAL,.95f,1f);
             }
         }
         return ++c.age>=c.kind.duration;

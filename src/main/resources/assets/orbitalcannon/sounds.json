@@ -122,10 +122,8 @@
     "subtitle": "subtitles.orbitalcannon.relic_spear",
     "sounds": [
       {
-        "name": "orbitalcannon:anime/descent",
-        "attenuation_distance": 16,
-        "volume": 0.8,
-        "pitch": 1.35
+        "name": "orbitalcannon:anime/spear_charge",
+        "attenuation_distance": 16
       }
     ]
   },
@@ -133,10 +131,8 @@
     "subtitle": "subtitles.orbitalcannon.relic_halo",
     "sounds": [
       {
-        "name": "orbitalcannon:anime/pulse",
-        "attenuation_distance": 16,
-        "volume": 0.8,
-        "pitch": 1.2
+        "name": "orbitalcannon:anime/halo_open",
+        "attenuation_distance": 16
       }
     ]
   },
@@ -144,10 +140,8 @@
     "subtitle": "subtitles.orbitalcannon.relic_choir",
     "sounds": [
       {
-        "name": "orbitalcannon:anime/implosion",
-        "attenuation_distance": 16,
-        "volume": 0.7,
-        "pitch": 1.25
+        "name": "orbitalcannon:anime/choir_charge",
+        "attenuation_distance": 16
       }
     ]
   },
@@ -155,10 +149,107 @@
     "subtitle": "subtitles.orbitalcannon.relic_cherub",
     "sounds": [
       {
-        "name": "orbitalcannon:anime/snap",
-        "attenuation_distance": 16,
-        "volume": 0.85,
-        "pitch": 1.5
+        "name": "orbitalcannon:anime/cherub_deploy",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "spear_impact": {
+    "subtitle": "subtitles.orbitalcannon.spear_impact",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/spear_impact",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "halo_pulse": {
+    "subtitle": "subtitles.orbitalcannon.halo_pulse",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/halo_pulse",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "halo_deflect": {
+    "subtitle": "subtitles.orbitalcannon.halo_deflect",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/halo_deflect",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "halo_close": {
+    "subtitle": "subtitles.orbitalcannon.halo_close",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/halo_close",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "choir_release": {
+    "subtitle": "subtitles.orbitalcannon.choir_release",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/choir_release",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "cherub_bolt": {
+    "subtitle": "subtitles.orbitalcannon.cherub_bolt",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/cherub_bolt",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "cherub_final": {
+    "subtitle": "subtitles.orbitalcannon.cherub_final",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/cherub_final",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "rift_lock": {
+    "subtitle": "subtitles.orbitalcannon.rift_lock",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/rift_lock",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "rift_commit": {
+    "subtitle": "subtitles.orbitalcannon.rift_commit",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/rift_commit",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "rift_cancel": {
+    "subtitle": "subtitles.orbitalcannon.rift_cancel",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/rift_cancel",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "relic_reject": {
+    "subtitle": "subtitles.orbitalcannon.relic_reject",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/relic_reject",
+        "attenuation_distance": 16
       }
     ]
   }
