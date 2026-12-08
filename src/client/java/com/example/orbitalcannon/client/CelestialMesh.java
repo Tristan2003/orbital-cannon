@@ -140,6 +140,63 @@ final class CelestialMesh {
         double depth=(.16*(1-radius*radius))*scale;
         v(s,x,y,depth,color,alpha);
     }
+    /** Local-space divine effects. +Z points along the attack. */
+    static void divine(Sink s,int kind,double age,int detail){
+        if(age<0)return;
+        int n=Math.max(12,Math.min(36,detail));
+        if(kind==0||kind==1){
+            double life=kind==0?9:14,t=clamp(age/life);
+            if(t>=1)return;
+            double fade=Math.pow(1-t,.8),radius=kind==0?1.1+3.3*(1-Math.pow(1-t,2)):2.1+5.8*(1-Math.pow(1-t,2));
+            double arc=kind==0?Math.toRadians(40):Math.toRadians(55);
+            for(int i=0;i<n;i++){
+                double u=i/(double)n,w=(i+1)/(double)n;
+                crescent(s,kind,u,w,radius,arc,.50,CYAN,fade*.16);
+                crescent(s,kind,u,w,radius,arc,.18,kind==0?WHITE:VIOLET,fade*.85);
+                crescent(s,kind,u,w,radius-.28,arc,.10,VIOLET,fade*.44);
+            }
+        }else if(kind==2){
+            // A single luminous head with a continuous tapered accretion wake.
+            double phase=age*.5;
+            ring(s,0,0,0,.21,.045,.22,Math.PI/2,phase,n,WHITE,.95);
+            ring(s,0,0,0,.34,.035,.18,.8,-phase,n,VIOLET,.76);
+            sphere(s,0,0,0,.24,12,CYAN,.16);
+            for(int i=0;i<n;i++){
+                double a=TAU*i/n,b=TAU*(i+1)/n;
+                v(s,.15*Math.cos(a),.15*Math.sin(a),.12,WHITE,.82);
+                v(s,.15*Math.cos(b),.15*Math.sin(b),.12,WHITE,.82);
+                v(s,.035*Math.cos(b+phase),.035*Math.sin(b+phase),-1.5,VIOLET,0);
+                v(s,.035*Math.cos(a+phase),.035*Math.sin(a+phase),-1.5,VIOLET,0);
+            }
+        }else if(kind==3){
+            double t=clamp(age/11.),f=1-t;
+            if(f<=0)return;
+            double r=.18+1.55*(1-Math.pow(1-t,2));
+            ring(s,0,0,0,r,.045,.28,.8,age*.16,n,WHITE,f*.8);
+            ring(s,0,0,0,r*.8,.07,.22,1.25,-age*.18,n,VIOLET,f*.65);
+            sphere(s,0,0,0,.15+.5*t,12,CYAN,f*.18);
+        }
+    }
+    static void divineShadow(Sink s,int kind,double age){
+        if(kind==2)sphere(s,0,0,0,.135,12,BLACK,.95);
+        if(kind==3&&age<4)sphere(s,0,0,0,.15*(1-age/4),12,BLACK,.75*(1-age/4));
+    }
+    private static void crescent(Sink s,int kind,double a,double b,double radius,double arc,double width,int color,double fade){
+        slashPoint(s,kind,a,radius,arc,-width,color,0);
+        slashPoint(s,kind,a,radius,arc,0,color,fade);
+        slashPoint(s,kind,b,radius,arc,0,color,fade);
+        slashPoint(s,kind,b,radius,arc,-width,color,0);
+        slashPoint(s,kind,a,radius,arc,0,color,fade);
+        slashPoint(s,kind,a,radius,arc,width,color,0);
+        slashPoint(s,kind,b,radius,arc,width,color,0);
+        slashPoint(s,kind,b,radius,arc,0,color,fade);
+    }
+    private static void slashPoint(Sink s,int kind,double t,double radius,double arc,double edge,int color,double alpha){
+        double a=(2*t-1)*arc,taper=Math.pow(Math.max(0,Math.sin(Math.PI*t)),.65);
+        double r=Math.max(.05,radius+edge*taper),x=Math.sin(a)*r,z=Math.cos(a)*r;
+        double y=kind==0?x*.56-.20+edge*.20:Math.sin(Math.PI*t)*.28+edge*.45;
+        v(s,x,y,z,color,alpha*taper);
+    }
     private static void orb(Sink s,double x,double y,double z,double r,double a,int n,double f){
         ring(s,x,y,z,r,.035,.16,.4,a,n,WHITE,f);
         ring(s,x,y,z,r*1.32,.035,.18,1.15,-a,n,CYAN,f*.75);

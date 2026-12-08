@@ -67,3 +67,16 @@ assert 'w.id()!=local.getId()' in gpu
 assert 'Unlimited frontal absorption' in lang['tooltip.orbitalcannon.divine.3.stats']
 assert 'aegis_state_v2' in (m/'network/AegisStatePayload.java').read_text()
 print('PASS indefinite sneak-held ward, no depletion or timer, active state protocol')
+
+assert 'DivineVisualPayload.TYPE' in mod
+assert 'DivineVisualPayload.BLADE,eye,eye.add(dir)' in s
+assert 'DivineVisualPayload.SCYTHE' in s and 'DivineVisualPayload.FLIGHT' in s
+assert 'DivineVisualPayload.IMPACT' in s and 'DivineVisualPayload.CANCEL' in s
+assert 'CelestialBoltPayload' not in s
+assert 's.from().lerp(s.to(),Math.min(1,elapsed))' in gpu
+assert 'CelestialMesh.divine(divineSink(light,f,camera)' in gpu
+assert 'CelestialMesh.divineShadow(divineSink(shadow,f,camera)' in gpu
+assert 'divine.size()>=48' in gpu and 'divine.clear()' in gpu
+assert 'fields.add(new CelestialOptics.Lens' in gpu
+assert 'divineFrames.isEmpty()' in gpu
+print('PASS dedicated divine geometry, interpolated projectile snapshots, impact and bounded optical integration (source checks)')

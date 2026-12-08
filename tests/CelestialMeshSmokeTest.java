@@ -31,6 +31,17 @@ public final class CelestialMeshSmokeTest {
             },open,hp,hit);
             if(open==0?ward[0]!=0:ward[0]!=408)throw new AssertionError("ward geometry budget "+ward[0]);
         }
+        for(int detail:new int[]{12,24,40,64})for(int k=0;k<4;k++)for(double age=0;age<=16;age+=.25){
+            int[] vertices={0};
+            CelestialMesh.Sink effect=(x,y,z,r,g,b,a)->{
+                if(!Double.isFinite(x+y+z)||Math.abs(x)>10||Math.abs(y)>10||Math.abs(z)>10||a<0||a>1||!Float.isFinite(a))
+                    throw new AssertionError("divine vertex");
+                vertices[0]++;
+            };
+            CelestialMesh.divine(effect,k,age,detail);CelestialMesh.divineShadow(effect,k,age);
+            if(vertices[0]%4!=0||vertices[0]>2200)throw new AssertionError("divine budget "+vertices[0]);
+            if(age==0&&vertices[0]==0)throw new AssertionError("empty effect "+k);
+        }
         System.out.println("PASS celestial GPU mesh "+frames+" frames; peak "+peak+" vertices; Aegis 408 bounded vertices");
     }
 }

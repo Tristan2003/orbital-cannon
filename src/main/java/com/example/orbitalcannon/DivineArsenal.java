@@ -1,6 +1,6 @@
 package com.example.orbitalcannon;
 
-import com.example.orbitalcannon.network.CelestialBoltPayload;
+import com.example.orbitalcannon.network.DivineVisualPayload;
 import com.example.orbitalcannon.network.AegisStatePayload;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -34,9 +34,12 @@ final class DivineArsenal {
     enum Kind { BLADE,BOW,SCYTHE,SHIELD }
     static Item BLADE,BOW,SCYTHE,SHIELD;
     private static final List<Flight> FLIGHTS=new ArrayList<>();
+    private static int nextVisualId;
+    private static int visualId(){nextVisualId=(nextVisualId+1)&0x0fffffff;return nextVisualId;}
     private static final Map<UUID,Ward> WARDS=new HashMap<>();
     private static final class Flight {
         final ServerLevel level; final ServerPlayer owner; final Vec3 direction;
+        final int id=visualId();
         Vec3 position; double remaining; final double speed; final int damage;
         Flight(ServerLevel level,ServerPlayer owner,Vec3 direction,double power){
             this.level=level;this.owner=owner;this.direction=direction;position=owner.getEyePosition();
@@ -111,8 +114,7 @@ final class DivineArsenal {
             case BLADE -> {
                 Vec3 end=p.pick(DivineBalance.BLADE_RANGE,1f,false).getLocation();
                 Mob target=firstMob(level,eye,end,.25);
-                Vec3 hit=target==null?end:target.getBoundingBox().getCenter();
-                bolt(level,eye.add(dir.scale(.6)),hit);
+                visual(level,visualId(),DivineVisualPayload.BLADE,eye,eye.add(dir));
                 Fx.sound(level,p.position(),OrbitalSounds.BLADE_SLASH,.84f,1f);
                 if(target!=null){target.push(dir.x*.8,.25,dir.z*.8);damage(level,target,DivineBalance.BLADE_DAMAGE);}
             }
@@ -129,14 +131,8 @@ final class DivineArsenal {
                     Vec3 push=flat.normalize();mob.push(push.x*1.5,.42,push.z*1.5);
                     damage(level,mob,DivineBalance.SCYTHE_DAMAGE);
                 }
-                // A six-segment GPU energy crescent; no vanilla particles.
-                Vec3 prev=null;
-                double heading=Math.atan2(horizontal.z,horizontal.x);
-                for(int i=0;i<=6;i++){
-                    double a=heading+Math.toRadians(-55+i*110./6);
-                    Vec3 point=eye.add(Math.cos(a)*5,-.5,Math.sin(a)*5);
-                    if(prev!=null)bolt(level,prev,point);prev=point;
-                }
+                // One authored crescent, animated locally rather than six detached bolts.
+                visual(level,visualId(),DivineVisualPayload.SCYTHE,eye.add(0,-.5,0),eye.add(0,-.5,0).add(horizontal));
                 Fx.sound(level,p.position(),OrbitalSounds.SCYTHE_SWEEP,.95f,1f);
             }
             case SHIELD -> {return false;}
@@ -183,21 +179,27 @@ final class DivineArsenal {
             }
         }
         FLIGHTS.removeIf(f->{
-            if(!f.owner.isAlive()||f.owner.level()!=f.level||!f.level.players().contains(f.owner))return true;
+            if(!f.owner.isAlive()||f.owner.level()!=f.level||!f.level.players().contains(f.owner)){
+                visual(f.level,f.id,DivineVisualPayload.CANCEL,f.position,f.position);return true;
+            }
             Vec3 end=f.position.add(f.direction.scale(Math.min(f.remaining,f.speed)));
             var terrain=f.level.clip(new ClipContext(f.position,end,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,f.owner));
             boolean blocked=terrain.getType()==HitResult.Type.BLOCK;
             if(blocked)end=terrain.getLocation();
             Mob mob=firstMob(f.level,f.position,end,.18);
             if(mob!=null){
-                Vec3 hit=mob.getBoundingBox().getCenter();bolt(f.level,f.position,hit);
+                Vec3 hit=mob.getBoundingBox().getCenter();
+                visual(f.level,f.id,DivineVisualPayload.IMPACT,f.position,hit);
                 mob.push(-f.direction.x*.8,.38,-f.direction.z*.8);
                 damage(f.level,mob,f.damage);
                 Fx.sound(f.level,hit,OrbitalSounds.BOW_HIT,.78f,1f);return true;
             }
-            bolt(f.level,f.position,end);f.remaining-=f.position.distanceTo(end);f.position=end;
-            if(blocked){Fx.sound(f.level,end,OrbitalSounds.BOW_HIT,.65f,1f);return true;}
-            return f.remaining<=.001;
+            f.remaining-=f.position.distanceTo(end);
+            boolean finished=blocked||f.remaining<=.001;
+            visual(f.level,f.id,finished?DivineVisualPayload.IMPACT:DivineVisualPayload.FLIGHT,f.position,end);
+            f.position=end;
+            if(blocked){Fx.sound(f.level,end,OrbitalSounds.BOW_HIT,.65f,1f);}
+            return finished;
         });
         var it=WARDS.values().iterator();
         while(it.hasNext()){
@@ -210,9 +212,9 @@ final class DivineArsenal {
         }
     }
     private static int pack(double x){return (int)Math.round(x*32);}
-    private static void bolt(ServerLevel level,Vec3 from,Vec3 to){
-        var payload=new CelestialBoltPayload(pack(from.x),pack(from.y),pack(from.z),pack(to.x),pack(to.y),pack(to.z));
-        for(ServerPlayer p:level.players())if(p.distanceToSqr(from)<=128.*128.&&ServerPlayNetworking.canSend(p,CelestialBoltPayload.TYPE))
+    private static void visual(ServerLevel level,int id,int kind,Vec3 from,Vec3 to){
+        var payload=new DivineVisualPayload((id<<3)|kind,pack(from.x),pack(from.y),pack(from.z),pack(to.x),pack(to.y),pack(to.z));
+        for(ServerPlayer p:level.players())if(Math.min(p.distanceToSqr(from),p.distanceToSqr(to))<=128.*128.&&ServerPlayNetworking.canSend(p,DivineVisualPayload.TYPE))
             ServerPlayNetworking.send(p,payload);
     }
     static void clear(){FLIGHTS.clear();WARDS.clear();}

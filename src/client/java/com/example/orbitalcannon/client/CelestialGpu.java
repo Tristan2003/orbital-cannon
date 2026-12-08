@@ -3,6 +3,7 @@ package com.example.orbitalcannon.client;
 import com.example.orbitalcannon.network.CelestialVisualPayload;
 import com.example.orbitalcannon.network.CelestialBoltPayload;
 import com.example.orbitalcannon.network.AegisStatePayload;
+import com.example.orbitalcannon.network.DivineVisualPayload;
 import com.example.orbitalcannon.OrbitalCannonMod;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
@@ -49,6 +50,10 @@ public final class CelestialGpu {
     private record WardFrame(Vec3 center,Vec3 right,Vec3 up,Vec3 forward,double opening,double strength,double flash){}
     private static final Map<Integer,WardState> wards=new LinkedHashMap<>();
     private static List<WardFrame> shields=List.of();
+    private record DivineState(ClientLevel world,int kind,Vec3 from,Vec3 to,long received,long began){}
+    private record DivineFrame(int kind,Vec3 center,Vec3 right,Vec3 up,Vec3 forward,double age,int detail){}
+    private static final Map<Integer,DivineState> divine=new LinkedHashMap<>();
+    private static List<DivineFrame> divineFrames=List.of();
     private static RenderPipeline glow,dark;
     private static CompiledRenderPipeline glowCompiled,darkCompiled;
     private static StagedVertexBuffer buffer;
@@ -74,6 +79,12 @@ public final class CelestialGpu {
                     var fields=new ArrayList<CelestialOptics.Lens>();
                     for(Frame f:frames)CelestialOptics.collect(fields,f.kind(),f.age(),
                             f.center().x-preparedCamera.x,f.center().y-preparedCamera.y,f.center().z-preparedCamera.z);
+                    for(DivineFrame f:divineFrames){
+                        if(f.kind()!=2&&f.kind()!=3)continue;
+                        Vec3 p=f.center().subtract(preparedCamera);
+                        double t=f.kind()==2?1:Math.max(0,1-f.age()/11.);
+                        fields.add(new CelestialOptics.Lens(p.x,p.y,p.z,f.kind()==2?.34:.25+f.age()*.075,.65*t));
+                    }
                     var lenses=CelestialOptics.bounded(fields,quality);
                     var volumes=new ArrayList<CelestialVolumes.Field>();
                     for(Frame f:frames)CelestialVolumes.collect(volumes,f.kind(),f.age(),
@@ -113,6 +124,41 @@ public final class CelestialGpu {
         if(from.distanceToSqr(to)>64.*64.)return;
         if(bolts.size()>=64)bolts.remove(0);
         bolts.add(new Bolt(world,from,to,System.nanoTime()));
+    }
+    static void receive(DivineVisualPayload p,ClientLevel world){
+        if(world==null||failed||glow==null||p.kind()>DivineVisualPayload.CANCEL)return;
+        if(p.kind()==DivineVisualPayload.CANCEL){divine.remove(p.id());return;}
+        Vec3 from=pos(p.ax(),p.ay(),p.az()),to=pos(p.bx(),p.by(),p.bz());
+        if(from.distanceToSqr(to)>64.*64.)return;
+        long now=System.nanoTime();
+        DivineState old=divine.get(p.id());
+        if(old==null&&divine.size()>=48)divine.remove(divine.keySet().iterator().next());
+        long began=old!=null&&old.world()==world&&old.kind()==p.kind()?old.began():now;
+        divine.put(p.id(),new DivineState(world,p.kind(),from,to,now,began));
+    }
+    private static void extractDivine(ClientLevel level,long now){
+        divine.values().removeIf(s->s.world()!=level||ticks(now,s.received())>
+            switch(s.kind()){case 0->9;case 1->14;case 2->6;default->11;});
+        var next=new ArrayList<DivineFrame>();
+        for(DivineState s:divine.values()){
+            double elapsed=ticks(now,s.received()),age=ticks(now,s.began());
+            Vec3 dir=s.to().subtract(s.from()).normalize();
+            if(dir.lengthSqr()<.0001)dir=new Vec3(0,0,1);
+            Vec3 right=new Vec3(dir.z,0,-dir.x).normalize();
+            if(right.lengthSqr()<.0001)right=new Vec3(1,0,0);
+            Vec3 up=dir.cross(right).normalize();
+            Vec3 center=s.kind()==2?s.from().lerp(s.to(),Math.min(1,elapsed)):
+                s.kind()==3?s.to():s.from();
+            next.add(new DivineFrame(s.kind(),center,right,up,dir,age,sides));
+        }
+        divineFrames=List.copyOf(next);
+    }
+    private static CelestialMesh.Sink divineSink(CelestialMesh.Sink sink,DivineFrame f,Vec3 camera){
+        Vec3 origin=f.center().subtract(camera);
+        return (u,v,d,r,g,b,a)->sink.vertex(
+            origin.x+f.right().x*u+f.up().x*v+f.forward().x*d,
+            origin.y+f.right().y*u+f.up().y*v+f.forward().y*d,
+            origin.z+f.right().z*u+f.up().z*v+f.forward().z*d,r,g,b,a);
     }
     static void receive(AegisStatePayload p,ClientLevel world){
         if(world==null||glow==null||failed||p.event()<0||p.event()>3||p.active()<0||p.active()>1)return;
@@ -168,6 +214,7 @@ public final class CelestialGpu {
         }
         frames=List.copyOf(next);rays=List.copyOf(bolts);
         extractShields(ctx.level(),partial,now);
+        extractDivine(ctx.level(),now);
     }
     private static Vec3 anchor(Cast s,float partial){
         if(s.anchorId()==0)return s.center();
@@ -178,7 +225,7 @@ public final class CelestialGpu {
         return entity.getPosition(partial);
     }
     private static void prepare(LevelTerrainRenderContext ctx){
-        if(failed||glow==null||dark==null||used||(frames.isEmpty()&&rays.isEmpty()&&shields.isEmpty()))return;
+        if(failed||glow==null||dark==null||used||(frames.isEmpty()&&rays.isEmpty()&&shields.isEmpty()&&divineFrames.isEmpty()))return;
         try{
             var device=RenderSystem.tryGetDevice();
             if(device==null||!(device.createCommandEncoder() instanceof FrontendCommandEncoder encoder)||encoder.isInRenderPass())return;
@@ -205,8 +252,11 @@ public final class CelestialGpu {
             }
             frames=List.copyOf(visible);
             rays=rays.stream().filter(b->Math.min(b.from().distanceToSqr(camera),b.to().distanceToSqr(camera))<=144.*144.).toList();
+            divineFrames=divineFrames.stream().filter(f->f.center().distanceToSqr(camera)<=128.*128.).map(f->
+                new DivineFrame(f.kind(),f.center(),f.right(),f.up(),f.forward(),f.age(),CelestialPerformance.sides(sides,f.center().distanceToSqr(camera)))).toList();
             CelestialMesh.Sink shadow=(x,y,z,r,g,b,a)->dv.addVertex((float)x,(float)y,(float)z).setColor(r,g,b,a);
             for(Frame f:frames)CelestialMesh.shadow(shadow,f.kind(),f.age(),f.center().x-camera.x,f.center().y-camera.y,f.center().z-camera.z,f.sides());
+            for(DivineFrame f:divineFrames)CelestialMesh.divineShadow(divineSink(shadow,f,camera),f.kind(),f.age());
             for(int i=0;i<4;i++)shadow.vertex(0,0,-1,0,0,0,0);
             glowDraw=buffer.appendDraw(glow.getVertexFormatBinding(0),PrimitiveTopology.QUADS,RenderSystem.getProjectionType().vertexSorting());
             var gv=buffer.getVertexBuilder(glowDraw);
@@ -214,6 +264,7 @@ public final class CelestialGpu {
             for(Frame f:frames)CelestialMesh.mesh(light,f.kind(),f.age(),f.center().x-camera.x,f.center().y-camera.y,f.center().z-camera.z,f.sides());
             for(Bolt b:rays)CelestialMesh.bolt(light,b.from().x-camera.x,b.from().y-camera.y,b.from().z-camera.z,
                     b.to().x-camera.x,b.to().y-camera.y,b.to().z-camera.z,ticks(extractedTime,b.time()));
+            for(DivineFrame f:divineFrames)CelestialMesh.divine(divineSink(light,f,camera),f.kind(),f.age(),f.detail());
             for(WardFrame w:shields){
                 if(w.center().distanceToSqr(camera)>96.*96.)continue;
                 Vec3 origin=w.center().subtract(camera);
@@ -271,7 +322,7 @@ public final class CelestialGpu {
         endFrame();
         if(buffer!=null){buffer.close();buffer=null;}
         VOLUME.close();REFRACTION.close();DEPTH.close();SHADER.close();shaderDrawFailed=false;customGlow=false;preparedCamera=null;
-        casts.clear();bolts.clear();wards.clear();frames=List.of();rays=List.of();shields=List.of();
+        casts.clear();bolts.clear();wards.clear();divine.clear();divineFrames=List.of();frames=List.of();rays=List.of();shields=List.of();
     }
     private static void fail(RuntimeException e){failed=true;glowDraw=null;darkDraw=null;LOG.error("Celestial GPU disabled; secondary weapon gameplay remains active but visuals unavailable",e);}
 }
