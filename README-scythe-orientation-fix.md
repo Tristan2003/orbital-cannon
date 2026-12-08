@@ -1,0 +1,3 @@
+# Native scythe facing correction
+
+The imported scythe blade extends toward negative X, unlike the original baked scythe. Its native special renderer now uses a dedicated display base with a 180-degree yaw adjustment in each display context. No mesh vertices, UVs, textures, damage, or other weapons changed. New installations automatically select this display base. Existing local native scythe installations: pull the branch, run `python tools/fix_scythe_orientation.py`, then rebuild. Disable the original resource pack, which would override the local item definition. The fix is based on the source geometry mismatch; actual first-/third-person presentation still requires in-game confirmation.

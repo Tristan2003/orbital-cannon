@@ -8,6 +8,7 @@ import json
 import struct
 from pathlib import Path
 import zipfile
+from fix_scythe_orientation import apply as fix_orientation
 
 ROOT=Path(__file__).resolve().parents[1]
 ASSETS=ROOT/'src/main/resources/assets/orbitalcannon'
@@ -40,7 +41,11 @@ def main():
     # All data is validated before writing; activate the new item definition last.
     item=ASSETS/'items/void_scythe.json'
     original=ROOT/'design-packs/legacy-arsenal/assets/orbitalcannon/items/void_scythe.json'
-    if item.read_bytes() not in (original.read_bytes(),verified[PREFIX+'items/void_scythe.json']):
+    current=json.loads(item.read_text())
+    installed=json.loads(verified[PREFIX+'items/void_scythe.json'])
+    corrected=json.loads(verified[PREFIX+'items/void_scythe.json'])
+    corrected['model']['base']='orbitalcannon:item/void_scythe_native_display'
+    if current not in (json.loads(original.read_text()),installed,corrected):
         raise ValueError('Unexpected local item changes; refusing to overwrite custom work.')
     for name,data in verified.items():
         if name=='MODEL-SOURCE.json' or name.endswith('/items/void_scythe.json'):continue
@@ -50,6 +55,7 @@ def main():
     provenance=ASSETS/'weapon_mesh/desolate_scythe_source.json'
     provenance.write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
     item.write_bytes(verified[PREFIX+'items/void_scythe.json'])
+    fix_orientation()
     print('Installed 3,940-triangle Desolate Devil Scythe and 2K texture in main mod resources.')
     print('Rebuild with gradlew.bat clean build. Disable other arsenal resource packs.')
     print('Attribution: nodgerty / CC BY 4.0; see weapon_mesh/desolate_scythe_source.json')
