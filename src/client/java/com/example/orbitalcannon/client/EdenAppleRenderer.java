@@ -8,6 +8,13 @@ import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.constant.DataTickets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import com.geckolib.renderer.base.RenderPassInfo;
+import com.geckolib.animation.state.BoneSnapshot;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import org.joml.Quaternionf;
 /** GeckoLib owns model animation and normal item submission. Existing GPU
  * world ability visuals remain independent. */
 final class EdenAppleRenderer extends GeoItemRenderer<EdenAppleItem>{
@@ -20,6 +27,50 @@ final class EdenAppleRenderer extends GeoItemRenderer<EdenAppleItem>{
     @Override public void submit(GeoRenderState state,PoseStack pose,SubmitNodeCollector collector,int outlineColor){
         state.addGeckolibData(DataTickets.PACKED_LIGHT,0x00F000F0);
         super.submit(state,pose,collector,outlineColor);
+    }
+    @Override public void adjustRenderPose(RenderPassInfo<GeoRenderState> pass){
+        // Imported vertices already use the working native item coordinate system.
+        if(pass.getGeckolibData(EdenPolygonSpecialRenderer.POLYGON)==null)super.adjustRenderPose(pass);
+    }
+    private static BoneSnapshot snapshot(RenderPassInfo<GeoRenderState> pass,String name){
+        var bone=pass.model().getBone(name).orElse(null);
+        return bone==null?null:bone.frameSnapshot;
+    }
+    @Override public void submitRenderTasks(RenderPassInfo<GeoRenderState> pass,OrderedSubmitNodeCollector tasks,RenderType renderType){
+        var polygon=pass.getGeckolibData(EdenPolygonSpecialRenderer.POLYGON);
+        if(polygon==null||pass.model().getBone("float").isEmpty()){
+            super.submitRenderTasks(pass,tasks,renderType);return;
+        }
+        int overlay=pass.packedOverlay(),tint=pass.renderColor();
+        for(int i=0;i<polygon.mesh.parts.size();i++){
+            var part=polygon.mesh.parts.get(i);var rig=polygon.rigs.get(i);
+            var texture=Identifier.fromNamespaceAndPath("orbitalcannon",part.texture());
+            var type=RenderTypes.entityCutout(texture);
+            tasks.submitCustomGeometry(pass.poseStack(),type,(p,out)->pass.renderPosed(()->{
+                // GeckoLib resolves idle/switch/attack/charge on the same instance
+                // cache as the baked cuboid model. Consume snapshots only inside renderPosed.
+                var pose=new PoseStack();pose.last().set(p);
+                var root=snapshot(pass,"float");
+                if(root!=null)root.translate(pose);
+                pose.translate(.5f,.94f,.5f);
+                if(root!=null){root.rotate(pose);root.scale(pose);}
+                var driver=snapshot(pass,EdenPolygonMesh.DRIVERS[rig.role()]);
+                if(driver!=null&&rig.role()!=0)
+                    pose.mulPose(new Quaternionf().rotationAxis(driver.getRotY()*rig.turns(),rig.x(),rig.y(),rig.z()));
+                pose.translate(-.5f,-.94f,-.5f);
+                int color=rig.role()==0?0xFFFFFFFF:tint;
+                var vs=part.vertices();
+                for(int v=0;v<vs.size();v+=3){
+                    vertex(pose.last(),out,vs.get(v),color,overlay);
+                    vertex(pose.last(),out,vs.get(v+1),color,overlay);
+                    vertex(pose.last(),out,vs.get(v+2),color,overlay);
+                    vertex(pose.last(),out,vs.get(v+2),color,overlay);
+                }
+            }));
+        }
+    }
+    private static void vertex(PoseStack.Pose p,VertexConsumer out,WeaponTriangleMesh.Vertex v,int color,int overlay){
+        out.addVertex(p,v.x(),v.y(),v.z()).setColor(color).setUv(v.u(),v.v()).setOverlay(overlay).setLight(0xF000F0).setNormal(p,v.nx(),v.ny(),v.nz());
     }
     static void register(){
         EdenAppleItem.setRenderProvider(new GeoRenderProvider(){

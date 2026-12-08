@@ -142,6 +142,8 @@ jobs:
           python3 -m pip install numpy Pillow trimesh
           python3 tools/import_weapon_mesh.py --diagnostic
           python3 tests/validate_eden_asset_studio.py
+          javac -cp build/weapon-mesh-test -d build/weapon-mesh-test src/client/java/com/example/orbitalcannon/client/EdenPolygonMesh.java tests/EdenPolygonMeshSmokeTest.java
+          java -cp build/weapon-mesh-test com.example.orbitalcannon.client.EdenPolygonMeshSmokeTest build/eden-animated-test/mesh.ehm build/eden-animated-test/rig.eha
           python3 tools/eden_asset_studio.py export --folder build/eden-asset-studio/blockbench
       - uses: actions/upload-artifact@v4
         with:

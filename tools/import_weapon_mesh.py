@@ -11,7 +11,7 @@ import trimesh
 
 MAX_TRIANGLES=24000
 NS='assets/orbitalcannon/'
-def emit_pack(parts, out, metadata, item='void_scythe'):
+def emit_pack(parts, out, metadata, item='void_scythe', rigs=None):
     if item not in ('void_scythe','eden_apple'):raise ValueError('Unsupported item')
     if not 1<=len(parts)<=32: raise ValueError('Expected 1–32 materials')
     total=sum(len(p[0]) for p in parts)
@@ -34,6 +34,13 @@ def emit_pack(parts, out, metadata, item='void_scythe'):
     files[NS+f'weapon_mesh/{item}.ehm']=data.getvalue()
     files[NS+f'items/{item}.json']=json.dumps({'model':{'type':'minecraft:special','base':'orbitalcannon:item/'+item,'model':{'type':'orbitalcannon:weapon_mesh','mesh':'orbitalcannon:weapon_mesh/'+item+'.ehm'}},**({'hand_animation_on_swap':False} if item=='eden_apple' else {})},indent=2)
     files['pack.mcmeta']=json.dumps({'pack':{'description':'Event Horizon | Native '+item.replace('_',' ').title()+' Preview','min_format':[97,1],'max_format':[97,1]}})
+    if rigs is not None:
+        if item!='eden_apple' or len(rigs)!=len(parts):raise ValueError('Invalid animated part list')
+        if sum(role==0 for role,*_ in rigs)!=1:raise ValueError('Animated Eden requires exactly one event horizon mesh')
+        files[NS+'weapon_mesh/eden_apple.eha']=b'EHA1'+struct.pack('>i',len(rigs))+b''.join(struct.pack('>Bbfff',role,turns,*axis) for role,turns,axis in rigs)
+        files[NS+'items/eden_apple.json']=json.dumps({'model':{'type':'minecraft:special','base':'orbitalcannon:item/eden_apple','model':{'type':'orbitalcannon:eden_polygon','mesh':'orbitalcannon:weapon_mesh/eden_apple.ehm','rig':'orbitalcannon:weapon_mesh/eden_apple.eha'}},'hand_animation_on_swap':False},indent=2)
+        files['pack.mcmeta']=json.dumps({'pack':{'description':'Event Horizon | Animated Eden Apple','min_format':[97,1],'max_format':[97,1]}})
+        metadata['animation']='GeckoLib float and ring driver snapshots; original GLB node spin axes'
     files['MODEL-SOURCE.json']=json.dumps(metadata,indent=2)
     out.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
@@ -59,7 +66,8 @@ def diagnostic(out):
         tri(a,b,c);tri((a[0],a[1],-.025),(c[0],c[1],-.025),(b[0],b[1],-.025))
     emit_pack([(verts,Image.new('RGBA',(4,4),(147,171,209,255)))],out,{'author':'Event Horizon','source':'original diagnostic geometry','purpose':'renderer smoke test only'})
 
-def import_glb(path,out,author,source,license_name,item='void_scythe'):
+def import_glb(path,out,author,source,license_name,item='void_scythe',animated=False):
+    if animated and item!='eden_apple':raise ValueError('Animated route only supports Eden Apple')
     if path.stat().st_size>100*1024*1024:raise ValueError('GLB too large')
     raw=path.read_bytes()
     if len(raw)<20 or raw[:4]!=b'glTF' or struct.unpack_from('<I',raw,4)[0]!=2:raise ValueError('Expected GLB 2.0')
@@ -71,7 +79,7 @@ def import_glb(path,out,author,source,license_name,item='void_scythe'):
     if any(m.get('alphaMode','OPAQUE')!='OPAQUE' for m in doc.get('materials',[])):raise ValueError('Only opaque materials supported')
     if any(p.get('mode',4)!=4 or p.get('targets') for m in doc.get('meshes',[]) for p in m.get('primitives',[])):raise ValueError('Only static triangle primitives supported')
     scene=trimesh.load(io.BytesIO(raw),file_type='glb',force='scene',process=False)
-    parts=[]
+    parts=[];rigs=[]
     for node in scene.graph.nodes_geometry:
         transform,name=scene.graph[node];mesh=scene.geometry[name].copy();mesh.apply_transform(transform)
         if len(mesh.faces)==0:continue
@@ -95,6 +103,19 @@ def import_glb(path,out,author,source,license_name,item='void_scythe'):
         # Trimesh UV convention is bottom-origin; PNG upload uses top-origin.
         verts=np.concatenate([mesh.vertices[idx],normals[idx],np.column_stack([uv[idx,0],1-uv[idx,1]])],axis=1)
         parts.append((verts,img))
+        if animated:
+            # Blender glTF exports Y-up; each node transform maps local Y (disk normal)
+            # into the flattened geometry coordinate frame.
+            label=str(node).lower().replace('_',' ').replace('-',' ')
+            labels=(('event horizon',0,0),('photon ring',1,1),('inner accretion',1,-1),
+                    ('hot plasma filament',1,2),('main accretion ribbon',2,1),
+                    ('outer cobalt filament',2,-2),('counter orbit',3,1),('outer violet filament',2,2))
+            match=next(((role,turns) for prefix,role,turns in labels if label.startswith(prefix)),None)
+            if match is None:raise ValueError('Unrecognized animated part: '+str(node)+'; keep original Blender object names')
+            axis=np.asarray(transform[:3,:3],dtype=float)@np.array([0.,1.,0.])
+            norm=np.linalg.norm(axis)
+            if not np.isfinite(norm) or norm<1e-6:raise ValueError('Invalid spin axis')
+            rigs.append((*match,axis/norm))
     if not parts:raise ValueError('No triangles')
     if sum(len(v) for v,_ in parts)>MAX_TRIANGLES*3:raise ValueError('Triangle budget exceeded')
     xyz=np.concatenate([v[:,:3] for v,_ in parts]);lo=xyz.min(axis=0);hi=xyz.max(axis=0);span=float(max(hi-lo))
@@ -102,15 +123,16 @@ def import_glb(path,out,author,source,license_name,item='void_scythe'):
     scale,center=(.86,np.array([.5,.94,.5])) if item=='eden_apple' else (1.9,.5)
     for verts,_ in parts:
         verts[:,:3]=(verts[:,:3]-(lo+hi)/2)*scale/span+center
-    emit_pack(parts,out,{'author':author,'source':source,'license':license_name,'source_sha256':hashlib.sha256(raw).hexdigest(),'modifications':'Normalized scale and center, flattened static nodes, retained triangle positions/normals and UVs, baked base color factor, resized textures to <=2048. No PBR maps.'},item=item)
+    emit_pack(parts,out,{'author':author,'source':source,'license':license_name,'source_sha256':hashlib.sha256(raw).hexdigest(),'modifications':'Normalized scale and center, flattened static nodes, retained triangle positions/normals and UVs, baked base color factor, resized textures to <=2048. No PBR maps.'},item=item,rigs=rigs if animated else None)
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('glb',type=Path,nargs='?');p.add_argument('--output',type=Path,default=Path('build/design-packs/native-scythe-prototype.zip'))
     p.add_argument('--item',choices=('void_scythe','eden_apple'),default='void_scythe')
+    p.add_argument('--animated',action='store_true',help='Use GeckoLib-driven rigid polygon parts (Eden Apple only)')
     p.add_argument('--diagnostic',action='store_true');p.add_argument('--author');p.add_argument('--source');p.add_argument('--license')
     a=p.parse_args()
     if a.diagnostic:diagnostic(a.output)
     else:
         if not all((a.glb,a.author,a.source,a.license)):p.error('GLB import requires source, author and licence')
-        import_glb(a.glb,a.output,a.author,a.source,a.license,item=a.item)
+        import_glb(a.glb,a.output,a.author,a.source,a.license,item=a.item,animated=a.animated)
 if __name__=='__main__':main()

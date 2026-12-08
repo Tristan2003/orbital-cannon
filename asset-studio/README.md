@@ -75,3 +75,22 @@ CI verifies the exact live Blockbench exports, rejection of invalid models, the 
 importer with a smooth mesh fixture, triangle budget, texture data and resource pack
 paths. The Blender GUI and Blender scene rendering still need testing on a machine with
 Blender installed. No local editor installation is performed by the repo scripts.
+
+## C — Animated polygon preview (alpha.5)
+
+Use your existing generated GLB (no need to regenerate Blender artwork):
+    python tools/import_weapon_mesh.py asset-studio/blender/eden_apple/eden_apple.glb --item eden_apple --animated --author "Event Horizon" --source "Original Eden Apple Blender model" --license MIT --output build/design-packs/eden-apple-animated.zip
+    Copy-Item .\build\design-packs\eden-apple-animated.zip .\run\resourcepacks\ -Force
+    .\gradlew.bat clean build
+    .\gradlew.bat runClient
+
+Disable the old Native Eden Apple Preview and enable Animated Eden Apple. The same GLB
+is now rendered through GeckoLib's actual renderPosed bone snapshots: hover, scale,
+mode-switch, attack and charge, with independent counter-rotations of the imported
+ring parts around their original node axes. The core is untinted and rings use
+the selected mode palette. Keep the original eight Blender object names when editing.
+The EHM1 triangles and EHA1 rig metadata are validated together on model bake;
+invalid mesh/rig data falls back to the GeckoLib cuboid model. The original static
+preview and default model are unchanged. Current lensing still uses its prior approximate
+first-person pose; exact viewmodel lensing and GPU wisps are separate future upgrades.
+This is rigid part animation, not importing Blender's arbitrary skeletal keyframes.

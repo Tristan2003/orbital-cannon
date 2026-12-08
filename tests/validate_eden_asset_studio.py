@@ -62,5 +62,24 @@ with tempfile.TemporaryDirectory() as directory:
         assert pos==len(data) and 0<total<=24000
         xyz=np.concatenate(vertices);lo=xyz.min(0);hi=xyz.max(0)
         assert np.allclose((lo+hi)/2,[.5,.94,.5],atol=1e-5) and np.isclose(max(hi-lo),.86,atol=1e-5)
+    # Animated fixture has the same object naming and glTF-local spin axis contract.
+    scene=trimesh.Scene()
+    for obj,name,color in [(core,'Event horizon | smooth sphere',(2,1,5,255)),(ring,'Photon ring',(190,110,255,255))]:
+        obj.visual=trimesh.visual.TextureVisuals(uv=np.zeros((len(obj.vertices),2)),material=trimesh.visual.material.PBRMaterial(baseColorFactor=color))
+        scene.add_geometry(obj,node_name=name,geom_name=name)
+    glb.write_bytes(scene.export(file_type='glb'))
+    animated=tmp/'eden-animated.zip'
+    mesh.import_glb(glb,animated,'Event Horizon','animated regression mesh','MIT',item='eden_apple',animated=True)
+    with zipfile.ZipFile(animated) as z:
+        item=json.loads(z.read(ns+'items/eden_apple.json'))
+        assert item['model']['model']['type']=='orbitalcannon:eden_polygon'
+        rig=z.read(ns+'weapon_mesh/eden_apple.eha')
+        assert rig[:8]==b'EHA1'+struct.pack('>i',2) and len(rig)==36
+        records=[struct.unpack_from('>Bbfff',rig,8+i*14) for i in range(2)]
+        assert {(r[0],r[1]) for r in records}=={(0,0),(1,1)}
+        assert all(np.isclose(np.linalg.norm(r[2:]),1) for r in records)
+        fixture=ROOT/'build/eden-animated-test';fixture.mkdir(parents=True,exist_ok=True)
+        (fixture/'mesh.ehm').write_bytes(z.read(ns+'weapon_mesh/eden_apple.ehm'))
+        (fixture/'rig.eha').write_bytes(rig)
     compile((ROOT/'tools/blender_eden_apple.py').read_text(),'blender_eden_apple.py','exec')
     print('PASS studio round-trip, invalid export rejection, static smooth GLB conversion and bounded emissive Eden preview')
