@@ -57,6 +57,16 @@ with zipfile.ZipFile(jar) as z:
             assert (root/p).exists(),p
             assert z.read('assets/orbitalcannon/'+p.as_posix())==(root/p).read_bytes()
         assert json.loads((preview/'items'/f'{n}.json').read_text())['model']['model']=='orbitalcannon:item/imported/'+n
+    # Verify the dedicated polygon display even when the native assets are not installed on CI.
+    native='models/item/void_scythe_native_display.json'
+    assert z.read('assets/orbitalcannon/'+native)==(root/native).read_bytes()
+    poses=json.loads((root/native).read_text())['display']
+    for hand,sign in [('righthand',1),('lefthand',-1)]:
+        assert poses['firstperson_'+hand]['scale']==[.7425]*3
+        assert poses['thirdperson_'+hand]['scale']==[.945]*3
+        assert poses['firstperson_'+hand]['rotation']==[0,-90*sign,12*sign]
+        assert poses['thirdperson_'+hand]['rotation']==[0,-90*sign,0]
+    assert poses['gui']['scale']==[.42]*3
     # Keep the verified material atlas, not the old procedural texture.
     atlas=root/'textures/block/machined_relic.png'
     record=json.loads((root/'weapon_materials.json').read_text())
