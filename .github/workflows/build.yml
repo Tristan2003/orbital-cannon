@@ -97,6 +97,19 @@ jobs:
         with:
           name: orbital-cannon-jar
           path: build/libs/*.jar
+      - name: GPU scythe shader compile and link
+        run: |
+          python3 tests/validate_gpu_scythe_gl.py
+          python3 tests/validate_gpu_scythe_gl.py --zero-to-one
+      - name: Package optional GPU scythe
+        run: |
+          mkdir -p build/design-packs
+          cd design-packs/gpu-scythe
+          zip -r ../../build/design-packs/event-horizon-gpu-scythe.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpu-scythe-experiment
+          path: build/design-packs/event-horizon-gpu-scythe.zip
       - name: Native item mesh parser regression
         run: |
           mkdir -p build/weapon-mesh-test

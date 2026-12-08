@@ -1,0 +1,13 @@
+{
+  "pack": {
+    "description": "Event Horizon | GPU Scythe Experiment",
+    "min_format": [
+      97,
+      1
+    ],
+    "max_format": [
+      97,
+      1
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+Enable the optional GPU pipeline by creating config/orbitalcannon-gpu-scythe.enabled in the Minecraft instance before launch. Then enable this resource pack. Disable the pack to restore the installed Desolate Devil Scythe or original model. To disable shader registration, remove the marker and restart. No gameplay changes. Experimental shader path; no texture files required.
