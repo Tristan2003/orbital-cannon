@@ -9,7 +9,7 @@ import com.geckolib.model.DefaultedItemGeoModel;
 final class EdenAppleRenderer extends GeoItemRenderer<EdenAppleItem>{
     EdenAppleRenderer(){super(new DefaultedItemGeoModel<EdenAppleItem>(Identifier.fromNamespaceAndPath("orbitalcannon","eden_apple")));}
     static void register(){
-        EdenAppleItem.setRenderProvider(()->new GeoRenderProvider(){
+        EdenAppleItem.setRenderProvider(new GeoRenderProvider(){
             private EdenAppleRenderer renderer;
             @Override public GeoItemRenderer<?> getGeoItemRenderer(){
                 if(renderer==null)renderer=new EdenAppleRenderer();

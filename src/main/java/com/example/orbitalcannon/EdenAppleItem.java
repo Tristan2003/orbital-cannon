@@ -1,6 +1,5 @@
 package com.example.orbitalcannon;
 import com.geckolib.animatable.GeoItem;
-import com.geckolib.animatable.client.GeoRenderProvider;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
@@ -25,13 +24,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.Level;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 /** Unified relic. Existing ability engines remain authoritative. */
 public final class EdenAppleItem extends Item implements GeoItem {
     private static DataComponentType<Integer> MODE;
-    private static Supplier<GeoRenderProvider> provider=()->GeoRenderProvider.DEFAULT;
+    // GeckoLib's Object-returning provider accessor is intentionally side-safe.
+    // Only the physical client installs this object; never resolve renderer classes here.
+    private static Object provider;
     private static final RawAnimation IDLE=RawAnimation.begin().thenLoop("eden.idle");
     private final AnimatableInstanceCache cache=GeckoLibUtil.createInstanceCache(this);
     private EdenAppleItem(Properties p){super(p);GeoItem.registerSyncedAnimatable(this);}
@@ -100,8 +99,8 @@ public final class EdenAppleItem extends Item implements GeoItem {
     void animate(ServerPlayer player,ItemStack stack,String animation){
         triggerAnim(player,GeoItem.getOrAssignId(stack,player.level()),"eden",animation);
     }
-    public static void setRenderProvider(Supplier<GeoRenderProvider> factory){provider=factory;}
-    @Override public void createGeoRenderer(Consumer<GeoRenderProvider> consumer){consumer.accept(provider.get());}
+    public static void setRenderProvider(Object clientProvider){provider=java.util.Objects.requireNonNull(clientProvider);}
+    @Override public Object getRenderProvider(){return provider;}
     @Override public AnimatableInstanceCache getAnimatableInstanceCache(){return cache;}
     @Override public void registerControllers(AnimatableManager.ControllerRegistrar controllers){
         controllers.add(new AnimationController<EdenAppleItem>("eden",3,test->test.setAndContinue(IDLE))

@@ -21,7 +21,9 @@ assert 'EdenMode.AEGIS' in (m/'DivineArsenal.java').read_text() and 'EdenMode.AE
 assert 'persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT)' in eden
 assert '!EdenMode.valid(id)' in eden and '!isApple(stack)' in eden
 assert 'addCooldown(' not in eden
-assert 'EdenAppleItem.setRenderProvider' in (c/'EdenAppleRenderer.java').read_text()
+assert 'EdenAppleItem.setRenderProvider(new GeoRenderProvider()' in (c/'EdenAppleRenderer.java').read_text()
+assert 'public Object getRenderProvider()' in eden and 'import com.geckolib.animatable.client.' not in eden
+assert 'net.minecraft.client.' not in eden and 'createGeoRenderer(' not in eden
 assert 'EdenMode.values()' in (c/'EdenWheel.java').read_text()
 model='geckolib/models/item/eden_apple.geo.json'
 animation='geckolib/animations/item/eden_apple.animation.json'
