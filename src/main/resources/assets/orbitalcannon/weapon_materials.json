@@ -1,0 +1,40 @@
+{
+  "resolution": [
+    256,
+    256
+  ],
+  "atlas_sha256": "b6599ecdbb857cf534d2213f3120f3a50d626b9448d163623ea53b8f95b02c37",
+  "materials": [
+    {
+      "asset": "Metal037",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "source": "https://ambientcg.com/view?id=Metal037",
+      "download": "https://ambientcg.com/get?file=Metal037_1K-JPG.zip",
+      "archive_sha256": "8c00ba7b0da30590903a047d38c0ca9511082e9c2669008c456c8dd7cbc08e2d",
+      "color_map": "Metal037_1K-JPG_Color.jpg",
+      "color_sha256": "66fd509bce4ec86236bb69f379a4ea946ff4d52050c56ca5d1da207a71d407fe"
+    },
+    {
+      "asset": "Metal012",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "source": "https://ambientcg.com/view?id=Metal012",
+      "download": "https://ambientcg.com/get?file=Metal012_1K-JPG.zip",
+      "archive_sha256": "c4792207f133357c6a6bfb008f6192b8691268fb0a2ca95b45825ac797e5028f",
+      "color_map": "Metal012_1K-JPG_Color.jpg",
+      "color_sha256": "9d32b9bbcf071433a3ed69f0409cc11886bb3c554300acaf0da93a92a2059e5b"
+    },
+    {
+      "asset": "Leather007",
+      "author": "ambientCG",
+      "license": "CC0-1.0",
+      "source": "https://ambientcg.com/view?id=Leather007",
+      "download": "https://ambientcg.com/get?file=Leather007_1K-JPG.zip",
+      "archive_sha256": "51cfcbdae2fb83ad3e339f79783a69850f5186a38552096e5a2b3d02845e5581",
+      "color_map": "Leather007_1K-JPG_Color.jpg",
+      "color_sha256": "df4faaeb972d5c6e16c21f51b276e961c6f52ee256397d7bf3b95f341c4e2cfb"
+    }
+  ],
+  "modifications": "Cropped, resized, grayscale color-graded; original energy cells preserved."
+}
