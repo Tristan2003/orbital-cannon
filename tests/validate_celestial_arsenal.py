@@ -70,14 +70,23 @@ print('PASS armour world FX retired; weapon anchoring preserved')
 # Check static mesh bounds, valid rotation angles and texture coordinates.
 import struct,zlib
 atlas=(a/'textures/block/machined_relic.png').read_bytes()
-assert atlas[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',atlas[16:24])==(128,128)
+assert atlas[:8]==b'\x89PNG\r\n\x1a\n'
+size=struct.unpack('>II',atlas[16:24])
+manifest=a/'weapon_materials.json'
+assert size==((256,256) if manifest.exists() else (128,128))
+if manifest.exists():
+    import hashlib
+    provenance=json.loads(manifest.read_text())
+    assert provenance['atlas_sha256']==hashlib.sha256(atlas).hexdigest()
+    assert [m['asset'] for m in provenance['materials']]==['Metal037','Metal012','Leather007']
+    assert all(m['license']=='CC0-1.0' and len(m['color_sha256'])==64 for m in provenance['materials'])
 pos=8; compressed=b''
 while pos<len(atlas):
     n=struct.unpack('>I',atlas[pos:pos+4])[0]; kind=atlas[pos+4:pos+8]; data=atlas[pos+8:pos+8+n]
     assert zlib.crc32(kind+data)==struct.unpack('>I',atlas[pos+8+n:pos+12+n])[0]
     if kind==b'IDAT': compressed+=data
     pos+=12+n
-assert len(zlib.decompress(compressed))==128*(128*4+1)
+assert len(zlib.decompress(compressed))==size[1]*(size[0]*4+1)
 for name in ('judgement_spear','seraph_halo','choir_cannon','cherub_array'):
     model=json.loads((a/'models/item'/f'{name}.json').read_text())
     assert model['textures']['machined']=='orbitalcannon:block/machined_relic'

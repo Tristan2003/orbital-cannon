@@ -3,12 +3,20 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 25
+      - name: Import licensed weapon materials
+        if: github.ref == 'refs/heads/visuals/singularity-arsenal'
+        run: |
+          python3 -m pip install Pillow==11.3.0
+          python3 tools/import_weapon_materials.py --self-test
+          python3 tools/import_weapon_materials.py
       - run: chmod +x gradlew && ./gradlew build
       - name: Relic audio resource and duration regression
         run: python3 tests/validate_relic_audio.py
@@ -83,3 +91,12 @@ jobs:
         with:
           name: orbital-cannon-jar
           path: build/libs/*.jar
+      - name: Publish verified weapon atlas to development branch
+        if: github.ref == 'refs/heads/visuals/singularity-arsenal'
+        run: |
+          git add src/main/resources/assets/orbitalcannon/textures/block/machined_relic.png src/main/resources/assets/orbitalcannon/weapon_materials.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Vendor verified CC0 ambientCG weapon material atlas"
+          git push origin HEAD:refs/heads/visuals/singularity-arsenal
