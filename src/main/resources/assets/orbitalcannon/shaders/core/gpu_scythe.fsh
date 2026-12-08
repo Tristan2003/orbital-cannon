@@ -37,11 +37,10 @@ void main(){
     if(material==0){
         rgb+=silver*.08*pow(bands,15.)+violet*.26*glyph*(.45+.55*pulse);
     }else if(material==1){
-        // Dark forged center with bright sharp bevel and narrow flowing veins.
-        rgb=mix(metal,vec3(.04,.022,.075),.18);
-        rgb+=violet*(.045+.24*vein)*(.55+.45*pulse);
-        rgb+=silver*pow(rim,2.4)*.78+cyan*pow(rim,5.)*.24;
-        rgb+=violet*.10*glyph;
+        // Solid forged metal, without transverse animated bands on the blade face.
+        rgb=mix(metal,vec3(.025,.020,.042),.16);
+        rgb+=silver*pow(rim,2.0)*.42;
+        rgb+=violet*.035*(.6+.4*pulse);
     }else if(material==2){
         rgb=metal*.85+cyan*.58*pow(.5+.5*sin(PI*18.*t),12.)*(.6+.4*pulse)+violet*rim*.22;
     }else if(material==3){
@@ -51,7 +50,7 @@ void main(){
     }else if(material==5){
         rgb=metal+silver*rim*.35+cyan*.22*glyph;
     }else{
-        rgb=mix(violet,vec3(.72,.64,1.),.32+.30*pulse)+cyan*rim*.80+silver*pow(vein,2.)*.38;
+        rgb=mix(violet,vec3(.82,.76,1.),.42+.18*pulse)+cyan*rim*.48+silver*pow(vein,3.)*.18;
     }
     fragColor=vec4(clamp(rgb*tint.rgb,0.,1.),1.);
 }

@@ -16,7 +16,15 @@ public class GpuScytheDesignSmokeTest{
         }
         var tip=GpuScytheDesign.sample(1,1,0,0,0);
         var mid=GpuScytheDesign.sample(1,.5,0,0,0);
-        if(tip.x()<.8||tip.y()>=mid.y()-.5)throw new AssertionError("hooked blade");
+        if(tip.x()<.8||tip.y()>=mid.y()-.35||tip.y()<.30)throw new AssertionError("shallow hooked blade");
+        for(int i=0;i<=100;i++){
+            double t=i/100.;
+            var blade=GpuScytheDesign.sample(1,t,0,0,0);
+            var edge=GpuScytheDesign.sample(6,t,0,0,0);
+            double width=GpuScytheDesign.bladeWidth(t);
+            if(Math.hypot(edge.x()-(blade.x()-blade.dx()*width),edge.y()-(blade.y()-blade.dy()*width))>1e-6)
+                throw new AssertionError("misaligned cutting edge "+t);
+        }
         var ring0=GpuScytheDesign.sample(2,0,0,0,0);
         var ring1=GpuScytheDesign.sample(2,0,0,.25,0);
         if(Math.abs(ring0.x()-ring1.x())<.05)throw new AssertionError("ring motion");

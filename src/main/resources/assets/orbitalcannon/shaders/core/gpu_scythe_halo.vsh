@@ -31,11 +31,9 @@ void main(){
         float neck=.30*exp(-pow((t-.92)*17.,2.));
         width=(grip+pommel+neck)*smoothstep(0.,.025,t)*(1.-smoothstep(.975,1.,t));
     }else if(material==1){
-        // Broad forged root, narrowing curved blade, nine sharpened teeth.
-        float root=mix(1.32,.24,pow(t,.72));
-        float teeth=.965+.035*cos(t*PI*18.);
-        width=(root+.13*pow(t,2.))*teeth*(.99+.01*sin(phase+t*15.));
-        width*=1.-smoothstep(.96,1.,t);
+        // Stable silhouette, shallow bevel and continuously tapered point.
+        // Keep in sync with GpuScytheDesign.bladeWidth for the edge rail.
+        width=(1.02-.82*t+.16*sin(PI*t))*(1.-smoothstep(.90,1.,t));
     }else if(material==2){
         width=1.+.19*cos(t*PI*12.+phase*2.);
     }else if(material==3){
@@ -46,7 +44,7 @@ void main(){
     }else if(material==5){
         width=.84+.10*cos(6.*PI*t+phase);
     }else{
-        width=(.65+.25*sin(PI*t))*(.89+.11*sin(phase*2.+t*14.))*smoothstep(0.,.08,t)*(1.-smoothstep(.94,1.,t));
+        width=(.80+.12*sin(phase*2.+t*12.))*smoothstep(0.,.07,t)*(1.-smoothstep(.91,1.,t));
     }
     vec3 expanded=Position+d*UV0.y*width*1.9;
     vec4 view=ModelViewMat*vec4(expanded,1.);
