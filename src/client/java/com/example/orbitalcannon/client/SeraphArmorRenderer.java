@@ -39,13 +39,13 @@ final class SeraphArmorRenderer implements ArmorRenderer {
         int index=0;
         for(var p:SeraphArmorGeometry.PIECES){
             if(!p.slot().equals(slot.name()))continue;
-            int u=(p.material()%4)*32,v=(p.material()/4)*32;
+            int u=(p.material()%4)*64,v=(p.material()/4)*64;
             var cube=CubeListBuilder.create().texOffs(u,v)
                 .addBox(-p.w()/2,-p.h()/2,-p.d()/2,p.w(),p.h(),p.d());
             bones.get(p.bone()).addOrReplaceChild("seraph_"+index++,cube,
                 PartPose.offsetAndRotation(p.x(),p.y(),p.z(),p.rx(),p.ry(),p.rz()));
         }
-        return new Model.Simple(LayerDefinition.create(mesh,128,64).bakeRoot(),RenderTypes::armorCutoutNoCull);
+        return new Model.Simple(LayerDefinition.create(mesh,256,128).bakeRoot(),RenderTypes::armorCutoutNoCull);
     }
     @Override public void render(PoseStack pose,SubmitNodeCollector queue,ItemStack stack,HumanoidRenderState state,
             EquipmentSlot slot,int light,HumanoidModel<HumanoidRenderState> contextModel){

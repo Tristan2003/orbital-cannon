@@ -31,13 +31,26 @@ assert 'RiftRescue.extract' in strike
 print('PASS armour assets, four-piece requirement, immunity gates and rescue ordering (source checks)')
 
 client=Path('src/client/java/com/example/orbitalcannon/client')
-png(a/'textures/block/seraph_armor.png',(128,64))
+png(a/'textures/block/seraph_armor.png',(256,128))
 renderer=(client/'SeraphArmorRenderer.java').read_text()
 assert 'ArmorRenderer.register' in renderer and 'submitTransformCopyingModel' in renderer
-assert 'LayerDefinition.create(mesh,128,64).bakeRoot()' in renderer
+assert 'LayerDefinition.create(mesh,256,128).bakeRoot()' in renderer
 assert all('RiftArmor.'+part in renderer for part in ('HELMET','CHESTPLATE','LEGGINGS','BOOTS'))
 assert 'SeraphArmorRenderer.register()' in (client/'OrbitalCannonClient.java').read_text()
 geo=(client/'SeraphArmorGeometry.java').read_text()
 assert geo.count('new Piece(')>=65
 assert all('new Piece("'+slot+'"' in geo for slot in ('HEAD','CHEST','LEGS','FEET'))
 print('PASS custom wearable geometry, material atlas, equipment renderer registration (source checks)')
+
+# Cuboid UV net fits its own 64x64 material cell.
+import re
+for line in geo.splitlines():
+    if 'new Piece(' not in line: continue
+    values=re.search(r'new Piece\("[^"]+","[^"]+",(\d+),(.+)\)',line)
+    assert values
+    material=int(values.group(1))
+    dims=[float(v.rstrip('f')) for v in values.group(2).split(',')]
+    w,h,d=dims[3:6]
+    assert 0<=material<8 and 2*(w+d)<=64 and h+d<=64
+assert geo.count('new Piece(')>=120
+print('PASS refined armour geometry and isolated material UV cells')

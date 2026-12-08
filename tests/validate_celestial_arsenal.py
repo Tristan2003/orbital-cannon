@@ -10,7 +10,7 @@ for name in ('judgement_spear','seraph_halo','choir_cannon','cherub_array'):
     item=json.loads((a/'items'/f'{name}.json').read_text())
     assert item['model']['model']=='orbitalcannon:item/'+name
     model=json.loads((a/'models/item'/f'{name}.json').read_text())
-    assert len(model['elements'])>=12
+    assert 40<=len(model['elements'])<=100
     assert all(t.startswith('orbitalcannon:block/') for t in model['textures'].values())
 s=(m/'CelestialArsenal.java').read_text()
 assert 'JUDGEMENT(64,24,CelestialBalance.JUDGEMENT_RADIUS)' in s and 'HALO(48,120,9)' in s
@@ -58,3 +58,25 @@ assert 'armourVisual(' not in s and 'CelestialArsenal.shield(' not in (m/'Orbita
 assert 'Map<Integer,Cast> armour' not in gpu and 'p.kind()>3' in gpu
 assert 'case 4 ->' not in (client/'CelestialMesh.java').read_text()
 print('PASS armour world FX retired; weapon anchoring preserved')
+
+# Check static mesh bounds, valid rotation angles and texture coordinates.
+import struct,zlib
+atlas=(a/'textures/block/machined_relic.png').read_bytes()
+assert atlas[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',atlas[16:24])==(128,128)
+pos=8; compressed=b''
+while pos<len(atlas):
+    n=struct.unpack('>I',atlas[pos:pos+4])[0]; kind=atlas[pos+4:pos+8]; data=atlas[pos+8:pos+8+n]
+    assert zlib.crc32(kind+data)==struct.unpack('>I',atlas[pos+8+n:pos+12+n])[0]
+    if kind==b'IDAT': compressed+=data
+    pos+=12+n
+assert len(zlib.decompress(compressed))==128*(128*4+1)
+for name in ('judgement_spear','seraph_halo','choir_cannon','cherub_array'):
+    model=json.loads((a/'models/item'/f'{name}.json').read_text())
+    assert model['textures']['machined']=='orbitalcannon:block/machined_relic'
+    for element in model['elements']:
+        assert all(-16<=x<y<=32 for x,y in zip(element['from'],element['to']))
+        assert len(element['faces'])==6
+        if 'rotation' in element: assert element['rotation']['angle'] in (-45,-22.5,0,22.5,45)
+        for face in element['faces'].values():
+            assert face['texture']=='#machined' and all(0<=v<=16 for v in face['uv'])
+print('PASS machined relic model bounds, texture atlas and valid rotations')

@@ -1,16 +1,16 @@
 {
   "gui_light": "side",
-  "ambientocclusion": false,
+  "ambientocclusion": true,
   "textures": {
-    "particle": "orbitalcannon:block/seraph_palette",
-    "palette": "orbitalcannon:block/seraph_palette"
+    "particle": "orbitalcannon:block/machined_relic",
+    "machined": "orbitalcannon:block/machined_relic"
   },
   "display": {
     "gui": {
       "rotation": [
-        25,
+        24,
         35,
-        -20
+        -15
       ],
       "translation": [
         0,
@@ -18,9 +18,9 @@
         0
       ],
       "scale": [
-        0.72,
-        0.72,
-        0.72
+        0.82,
+        0.82,
+        0.82
       ]
     },
     "ground": {
@@ -128,1668 +128,4353 @@
   },
   "elements": [
     {
+      "name": "Handle",
       "from": [
-        7,
-        1,
-        7
+        6.85,
+        0.25,
+        6.75
       ],
       "to": [
-        9,
-        7,
-        9
+        9.15,
+        5.75,
+        9.25
       ],
       "faces": {
         "north": {
           "uv": [
-            13,
-            1,
-            15,
-            7
+            8.18,
+            8.25,
+            11.82,
+            15.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "south": {
           "uv": [
-            13,
-            1,
-            15,
-            7
+            8.18,
+            8.25,
+            11.82,
+            15.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "east": {
           "uv": [
-            13,
-            1,
-            15,
-            7
+            8.18,
+            8.45,
+            11.82,
+            15.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "west": {
           "uv": [
-            13,
-            1,
-            15,
-            7
+            8.18,
+            8.45,
+            11.82,
+            15.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "up": {
           "uv": [
-            13,
-            1,
-            15,
-            7
+            8.18,
+            8.15,
+            11.82,
+            15.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "down": {
           "uv": [
-            13,
-            1,
-            15,
-            7
+            8.18,
+            8.8,
+            11.82,
+            15.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         }
       }
     },
     {
+      "name": "Handle knurl",
       "from": [
-        6,
-        1,
-        6
+        6.725,
+        0.89,
+        6.625
       ],
       "to": [
-        10,
-        2,
-        10
+        9.275,
+        1.11,
+        9.375
       ],
       "faces": {
         "north": {
           "uv": [
-            1,
-            1,
-            3,
-            7
+            0.18,
+            0.25,
+            3.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "south": {
           "uv": [
-            1,
-            1,
-            3,
-            7
+            0.18,
+            0.25,
+            3.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "east": {
           "uv": [
-            1,
-            1,
-            3,
-            7
+            0.18,
+            0.45,
+            3.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "west": {
           "uv": [
-            1,
-            1,
-            3,
-            7
+            0.18,
+            0.45,
+            3.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "up": {
           "uv": [
-            1,
-            1,
-            3,
-            7
+            0.18,
+            0.15,
+            3.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "down": {
           "uv": [
-            1,
-            1,
-            3,
-            7
+            0.18,
+            0.8,
+            3.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         }
       }
     },
     {
+      "name": "Handle knurl",
       "from": [
-        6,
-        6,
-        6
+        6.725,
+        1.79,
+        6.625
       ],
       "to": [
-        10,
-        8,
-        10
+        9.275,
+        2.01,
+        9.375
       ],
       "faces": {
         "north": {
           "uv": [
-            1,
-            1,
-            3,
-            7
+            0.18,
+            0.25,
+            3.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "south": {
           "uv": [
-            1,
-            1,
-            3,
-            7
+            0.18,
+            0.25,
+            3.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "east": {
           "uv": [
-            1,
-            1,
-            3,
-            7
+            0.18,
+            0.45,
+            3.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "west": {
           "uv": [
-            1,
-            1,
-            3,
-            7
+            0.18,
+            0.45,
+            3.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "up": {
           "uv": [
-            1,
-            1,
-            3,
-            7
+            0.18,
+            0.15,
+            3.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "down": {
           "uv": [
-            1,
-            1,
-            3,
-            7
+            0.18,
+            0.8,
+            3.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         }
       }
     },
     {
+      "name": "Handle knurl",
       "from": [
-        6.7,
-        9.5,
-        6.7
+        6.725,
+        2.69,
+        6.625
       ],
       "to": [
-        9.3,
-        12.1,
-        9.3
+        9.275,
+        2.91,
+        9.375
       ],
       "faces": {
         "north": {
           "uv": [
-            5,
-            9,
-            7,
-            15
+            0.18,
+            0.25,
+            3.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "south": {
           "uv": [
-            5,
-            9,
-            7,
-            15
+            0.18,
+            0.25,
+            3.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "east": {
           "uv": [
-            5,
-            9,
-            7,
-            15
+            0.18,
+            0.45,
+            3.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "west": {
           "uv": [
-            5,
-            9,
-            7,
-            15
+            0.18,
+            0.45,
+            3.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "up": {
           "uv": [
-            5,
-            9,
-            7,
-            15
+            0.18,
+            0.15,
+            3.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "down": {
           "uv": [
-            5,
-            9,
-            7,
-            15
+            0.18,
+            0.8,
+            3.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Handle knurl",
+      "from": [
+        6.725,
+        3.59,
+        6.625
+      ],
+      "to": [
+        9.275,
+        3.81,
+        9.375
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.18,
+            0.25,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.18,
+            0.25,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.18,
+            0.45,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.18,
+            0.45,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.18,
+            0.15,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.18,
+            0.8,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Handle knurl",
+      "from": [
+        6.725,
+        4.49,
+        6.625
+      ],
+      "to": [
+        9.275,
+        4.71,
+        9.375
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.18,
+            0.25,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.18,
+            0.25,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.18,
+            0.45,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.18,
+            0.45,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.18,
+            0.15,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.18,
+            0.8,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Handle knurl",
+      "from": [
+        6.725,
+        5.39,
+        6.625
+      ],
+      "to": [
+        9.275,
+        5.61,
+        9.375
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.18,
+            0.25,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.18,
+            0.25,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.18,
+            0.45,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.18,
+            0.45,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.18,
+            0.15,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.18,
+            0.8,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Control cap",
+      "from": [
+        6.45,
+        -0.25,
+        6.45
+      ],
+      "to": [
+        9.55,
+        0.55,
+        9.55
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.18,
+            0.15,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.18,
+            0.8,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Reactor housing",
+      "from": [
+        5.5,
+        5.95,
+        5.7
+      ],
+      "to": [
+        10.5,
+        10.85,
+        10.3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.18,
+            0.25,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.18,
+            0.25,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.18,
+            0.45,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.18,
+            0.45,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.18,
+            0.15,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.18,
+            0.8,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Rear face",
+      "from": [
+        5.9,
+        6.3,
+        10.225
+      ],
+      "to": [
+        10.1,
+        10.5,
+        10.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.18,
+            0.25,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.18,
+            0.25,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.18,
+            0.45,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.18,
+            0.45,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.18,
+            0.15,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.18,
+            0.8,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Reactor recess",
+      "from": [
+        6.35,
+        7.35,
+        5.1
+      ],
+      "to": [
+        9.65,
+        10.65,
+        5.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.18,
+            8.25,
+            7.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.18,
+            8.25,
+            7.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.18,
+            8.45,
+            7.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.18,
+            8.45,
+            7.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.18,
+            8.15,
+            7.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.18,
+            8.8,
+            7.82,
+            15.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Reactor flange 0",
+      "from": [
+        10.11,
+        7.9516,
+        4.825
+      ],
+      "to": [
+        10.59,
+        10.0484,
+        5.375
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.18,
+            0.15,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.18,
+            0.8,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Reactor flange 1",
+      "from": [
+        8.6133,
+        10.4217,
+        4.825
+      ],
+      "to": [
+        10.7101,
+        10.9017,
+        5.375
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.18,
+            0.15,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.18,
+            0.8,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
         }
       },
-      "shade": false
+      "rotation": {
+        "origin": [
+          9.6617,
+          10.6617,
+          5.1
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
+      }
     },
     {
+      "name": "Reactor flange 2",
       "from": [
-        6.6,
-        14,
-        6.6
+        6.9516,
+        11.11,
+        4.825
       ],
       "to": [
-        9.4,
-        15.5,
-        9.4
+        9.0484,
+        11.59,
+        5.375
       ],
       "faces": {
         "north": {
           "uv": [
-            13,
-            1,
-            15,
-            7
+            8.18,
+            0.25,
+            11.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "south": {
           "uv": [
-            13,
-            1,
-            15,
-            7
+            8.18,
+            0.25,
+            11.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "east": {
           "uv": [
-            13,
-            1,
-            15,
-            7
+            8.18,
+            0.45,
+            11.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "west": {
           "uv": [
-            13,
-            1,
-            15,
-            7
+            8.18,
+            0.45,
+            11.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "up": {
           "uv": [
-            13,
-            1,
-            15,
-            7
+            8.18,
+            0.15,
+            11.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "down": {
           "uv": [
-            13,
-            1,
-            15,
-            7
+            8.18,
+            0.8,
+            11.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Reactor flange 3",
+      "from": [
+        5.2899,
+        10.4217,
+        4.825
+      ],
+      "to": [
+        7.3867,
+        10.9017,
+        5.375
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.18,
+            0.15,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.18,
+            0.8,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          6.3383,
+          10.6617,
+          5.1
+        ],
+        "axis": "z",
+        "angle": 45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Reactor flange 4",
+      "from": [
+        5.41,
+        7.9516,
+        4.825
+      ],
+      "to": [
+        5.89,
+        10.0484,
+        5.375
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.18,
+            0.15,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.18,
+            0.8,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Reactor flange 5",
+      "from": [
+        5.2899,
+        7.0983,
+        4.825
+      ],
+      "to": [
+        7.3867,
+        7.5783,
+        5.375
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.18,
+            0.15,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.18,
+            0.8,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          6.3383,
+          7.3383,
+          5.1
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Reactor flange 6",
+      "from": [
+        6.9516,
+        6.41,
+        4.825
+      ],
+      "to": [
+        9.0484,
+        6.89,
+        5.375
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.18,
+            0.15,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.18,
+            0.8,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Reactor flange 7",
+      "from": [
+        8.6133,
+        7.0983,
+        4.825
+      ],
+      "to": [
+        10.7101,
+        7.5783,
+        5.375
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.18,
+            0.15,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.18,
+            0.8,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          9.6617,
+          7.3383,
+          5.1
+        ],
+        "axis": "z",
+        "angle": 45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Reactor channel 0",
+      "from": [
+        9.54,
+        8.2415,
+        4.525
+      ],
+      "to": [
+        9.76,
+        9.7585,
+        4.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            12.18,
+            0.15,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            12.18,
+            0.8,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Reactor channel 1",
+      "from": [
+        8.4083,
+        10.0567,
+        4.525
+      ],
+      "to": [
+        9.9252,
+        10.2767,
+        4.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            12.18,
+            0.15,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            12.18,
+            0.8,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          9.1667,
+          10.1667,
+          4.7
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Reactor channel 2",
+      "from": [
+        7.2415,
+        10.54,
+        4.525
+      ],
+      "to": [
+        8.7585,
+        10.76,
+        4.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            12.18,
+            0.15,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            12.18,
+            0.8,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Reactor channel 3",
+      "from": [
+        6.0748,
+        10.0567,
+        4.525
+      ],
+      "to": [
+        7.5917,
+        10.2767,
+        4.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            12.18,
+            0.15,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            12.18,
+            0.8,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          6.8333,
+          10.1667,
+          4.7
+        ],
+        "axis": "z",
+        "angle": 45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Reactor channel 4",
+      "from": [
+        6.24,
+        8.2415,
+        4.525
+      ],
+      "to": [
+        6.46,
+        9.7585,
+        4.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            12.18,
+            0.15,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            12.18,
+            0.8,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Reactor channel 5",
+      "from": [
+        6.0748,
+        7.7233,
+        4.525
+      ],
+      "to": [
+        7.5917,
+        7.9433,
+        4.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            12.18,
+            0.15,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            12.18,
+            0.8,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          6.8333,
+          7.8333,
+          4.7
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Reactor channel 6",
+      "from": [
+        7.2415,
+        7.24,
+        4.525
+      ],
+      "to": [
+        8.7585,
+        7.46,
+        4.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            12.18,
+            0.15,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            12.18,
+            0.8,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Reactor channel 7",
+      "from": [
+        8.4083,
+        7.7233,
+        4.525
+      ],
+      "to": [
+        9.9252,
+        7.9433,
+        4.875
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            12.18,
+            0.15,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            12.18,
+            0.8,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          9.1667,
+          7.8333,
+          4.7
+        ],
+        "axis": "z",
+        "angle": 45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Singularity pellet",
+      "from": [
+        7.225,
+        8.225,
+        3.875
+      ],
+      "to": [
+        8.775,
+        9.775,
+        5.425
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.18,
+            8.25,
+            7.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.18,
+            8.25,
+            7.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.18,
+            8.45,
+            7.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.18,
+            8.45,
+            7.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.18,
+            8.15,
+            7.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.18,
+            8.8,
+            7.82,
+            15.65
+          ],
+          "texture": "#machined"
         }
       },
       "rotation": {
         "origin": [
           8,
-          10.8,
-          8
+          9,
+          4.65
         ],
         "axis": "z",
-        "angle": -180
+        "angle": 45,
+        "rescale": false
       }
     },
     {
+      "name": "Drone socket 0",
       "from": [
-        7.15,
-        14.3,
+        10.525,
+        10.075,
+        6.325
+      ],
+      "to": [
+        12.375,
+        11.925,
+        9.675
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.18,
+            0.25,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.18,
+            0.25,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.18,
+            0.45,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.18,
+            0.45,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.18,
+            0.15,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.18,
+            0.8,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Drone shell 0",
+      "from": [
+        10.65,
+        10.2,
+        5.45
+      ],
+      "to": [
+        12.25,
+        11.8,
+        6.65
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.18,
+            0.25,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.18,
+            0.25,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.18,
+            0.45,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.18,
+            0.45,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.18,
+            0.15,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.18,
+            0.8,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          11.45,
+          11,
+          6.05
+        ],
+        "axis": "z",
+        "angle": 45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Drone face 0",
+      "from": [
+        10.875,
+        10.425,
+        5.145
+      ],
+      "to": [
+        12.025,
+        11.575,
+        5.495
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.18,
+            0.15,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.18,
+            0.8,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          11.45,
+          11,
+          5.32
+        ],
+        "axis": "z",
+        "angle": 45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Drone core 0",
+      "from": [
+        11.125,
+        10.675,
+        4.925
+      ],
+      "to": [
+        11.775,
+        11.325,
+        5.175
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.18,
+            8.25,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.18,
+            8.25,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.18,
+            8.45,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.18,
+            8.45,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.18,
+            8.15,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.18,
+            8.8,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Drone rear contact 0",
+      "from": [
+        11.16,
+        10.71,
+        9.71
+      ],
+      "to": [
+        11.74,
+        11.29,
+        9.99
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            12.18,
+            0.15,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            12.18,
+            0.8,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Drone socket 1",
+      "from": [
+        8.8,
+        13.0628,
+        6.325
+      ],
+      "to": [
+        10.65,
+        14.9128,
+        9.675
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.18,
+            0.25,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.18,
+            0.25,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.18,
+            0.45,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.18,
+            0.45,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.18,
+            0.15,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.18,
+            0.8,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Drone shell 1",
+      "from": [
+        8.925,
+        13.1878,
+        5.45
+      ],
+      "to": [
+        10.525,
+        14.7878,
+        6.65
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.18,
+            0.25,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.18,
+            0.25,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.18,
+            0.45,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.18,
+            0.45,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.18,
+            0.15,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.18,
+            0.8,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          9.725,
+          13.9878,
+          6.05
+        ],
+        "axis": "z",
+        "angle": 45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Drone face 1",
+      "from": [
+        9.15,
+        13.4128,
+        5.145
+      ],
+      "to": [
+        10.3,
+        14.5628,
+        5.495
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.18,
+            0.15,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.18,
+            0.8,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          9.725,
+          13.9878,
+          5.32
+        ],
+        "axis": "z",
+        "angle": 45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Drone core 1",
+      "from": [
+        9.4,
+        13.6628,
+        4.925
+      ],
+      "to": [
+        10.05,
+        14.3128,
+        5.175
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.18,
+            8.25,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.18,
+            8.25,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.18,
+            8.45,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.18,
+            8.45,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.18,
+            8.15,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.18,
+            8.8,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Drone rear contact 1",
+      "from": [
+        9.435,
+        13.6978,
+        9.71
+      ],
+      "to": [
+        10.015,
+        14.2778,
+        9.99
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            12.18,
+            0.15,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            12.18,
+            0.8,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Drone socket 2",
+      "from": [
+        5.35,
+        13.0628,
+        6.325
+      ],
+      "to": [
+        7.2,
+        14.9128,
+        9.675
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.18,
+            0.25,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.18,
+            0.25,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.18,
+            0.45,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.18,
+            0.45,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.18,
+            0.15,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.18,
+            0.8,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Drone shell 2",
+      "from": [
+        5.475,
+        13.1878,
+        5.45
+      ],
+      "to": [
+        7.075,
+        14.7878,
+        6.65
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.18,
+            0.25,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.18,
+            0.25,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.18,
+            0.45,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.18,
+            0.45,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.18,
+            0.15,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.18,
+            0.8,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          6.275,
+          13.9878,
+          6.05
+        ],
+        "axis": "z",
+        "angle": 45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Drone face 2",
+      "from": [
+        5.7,
+        13.4128,
+        5.145
+      ],
+      "to": [
+        6.85,
+        14.5628,
+        5.495
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.18,
+            0.15,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.18,
+            0.8,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          6.275,
+          13.9878,
+          5.32
+        ],
+        "axis": "z",
+        "angle": 45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Drone core 2",
+      "from": [
+        5.95,
+        13.6628,
+        4.925
+      ],
+      "to": [
+        6.6,
+        14.3128,
+        5.175
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.18,
+            8.25,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.18,
+            8.25,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.18,
+            8.45,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.18,
+            8.45,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.18,
+            8.15,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.18,
+            8.8,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Drone rear contact 2",
+      "from": [
+        5.985,
+        13.6978,
+        9.71
+      ],
+      "to": [
+        6.565,
+        14.2778,
+        9.99
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            12.18,
+            0.15,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            12.18,
+            0.8,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Drone socket 3",
+      "from": [
+        3.625,
+        10.075,
+        6.325
+      ],
+      "to": [
+        5.475,
+        11.925,
+        9.675
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.18,
+            0.25,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.18,
+            0.25,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.18,
+            0.45,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.18,
+            0.45,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.18,
+            0.15,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.18,
+            0.8,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Drone shell 3",
+      "from": [
+        3.75,
+        10.2,
+        5.45
+      ],
+      "to": [
+        5.35,
+        11.8,
+        6.65
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.18,
+            0.25,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.18,
+            0.25,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.18,
+            0.45,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.18,
+            0.45,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.18,
+            0.15,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.18,
+            0.8,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          4.55,
+          11,
+          6.05
+        ],
+        "axis": "z",
+        "angle": 45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Drone face 3",
+      "from": [
+        3.975,
+        10.425,
+        5.145
+      ],
+      "to": [
+        5.125,
+        11.575,
+        5.495
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.18,
+            0.15,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.18,
+            0.8,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          4.55,
+          11,
+          5.32
+        ],
+        "axis": "z",
+        "angle": 45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Drone core 3",
+      "from": [
+        4.225,
+        10.675,
+        4.925
+      ],
+      "to": [
+        4.875,
+        11.325,
+        5.175
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.18,
+            8.25,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.18,
+            8.25,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.18,
+            8.45,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.18,
+            8.45,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.18,
+            8.15,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.18,
+            8.8,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Drone rear contact 3",
+      "from": [
+        4.26,
+        10.71,
+        9.71
+      ],
+      "to": [
+        4.84,
+        11.29,
+        9.99
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            12.18,
+            0.15,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            12.18,
+            0.8,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Drone socket 4",
+      "from": [
+        5.35,
+        7.0872,
+        6.325
+      ],
+      "to": [
+        7.2,
+        8.9372,
+        9.675
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.18,
+            0.25,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.18,
+            0.25,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.18,
+            0.45,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.18,
+            0.45,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.18,
+            0.15,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.18,
+            0.8,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Drone shell 4",
+      "from": [
+        5.475,
+        7.2122,
+        5.45
+      ],
+      "to": [
+        7.075,
+        8.8122,
+        6.65
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.18,
+            0.25,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.18,
+            0.25,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.18,
+            0.45,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.18,
+            0.45,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.18,
+            0.15,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.18,
+            0.8,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          6.275,
+          8.0122,
+          6.05
+        ],
+        "axis": "z",
+        "angle": 45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Drone face 4",
+      "from": [
+        5.7,
+        7.4372,
+        5.145
+      ],
+      "to": [
+        6.85,
+        8.5872,
+        5.495
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.18,
+            0.15,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.18,
+            0.8,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          6.275,
+          8.0122,
+          5.32
+        ],
+        "axis": "z",
+        "angle": 45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Drone core 4",
+      "from": [
+        5.95,
+        7.6872,
+        4.925
+      ],
+      "to": [
+        6.6,
+        8.3372,
+        5.175
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.18,
+            8.25,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.18,
+            8.25,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.18,
+            8.45,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.18,
+            8.45,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.18,
+            8.15,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.18,
+            8.8,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Drone rear contact 4",
+      "from": [
+        5.985,
+        7.7222,
+        9.71
+      ],
+      "to": [
+        6.565,
+        8.3022,
+        9.99
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            12.18,
+            0.15,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            12.18,
+            0.8,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Drone socket 5",
+      "from": [
+        8.8,
+        7.0872,
+        6.325
+      ],
+      "to": [
+        10.65,
+        8.9372,
+        9.675
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.18,
+            0.25,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.18,
+            0.25,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.18,
+            0.45,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.18,
+            0.45,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.18,
+            0.15,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.18,
+            0.8,
+            3.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Drone shell 5",
+      "from": [
+        8.925,
+        7.2122,
+        5.45
+      ],
+      "to": [
+        10.525,
+        8.8122,
+        6.65
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.18,
+            0.25,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.18,
+            0.25,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.18,
+            0.45,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.18,
+            0.45,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.18,
+            0.15,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.18,
+            0.8,
+            7.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          9.725,
+          8.0122,
+          6.05
+        ],
+        "axis": "z",
+        "angle": 45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Drone face 5",
+      "from": [
+        9.15,
+        7.4372,
+        5.145
+      ],
+      "to": [
+        10.3,
+        8.5872,
+        5.495
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.18,
+            0.25,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.18,
+            0.45,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.18,
+            0.15,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.18,
+            0.8,
+            11.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          9.725,
+          8.0122,
+          5.32
+        ],
+        "axis": "z",
+        "angle": 45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Drone core 5",
+      "from": [
+        9.4,
+        7.6872,
+        4.925
+      ],
+      "to": [
+        10.05,
+        8.3372,
+        5.175
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.18,
+            8.25,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.18,
+            8.25,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.18,
+            8.45,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.18,
+            8.45,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.18,
+            8.15,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.18,
+            8.8,
+            3.82,
+            15.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Drone rear contact 5",
+      "from": [
+        9.435,
+        7.7222,
+        9.71
+      ],
+      "to": [
+        10.015,
+        8.3022,
+        9.99
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            12.18,
+            0.25,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            12.18,
+            0.45,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            12.18,
+            0.15,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            12.18,
+            0.8,
+            15.82,
+            7.65
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Upper bridge",
+      "from": [
+        6.25,
+        14.375,
         6.2
       ],
       "to": [
-        8.85,
-        15.15,
-        6.6
+        9.75,
+        15.125,
+        9.8
       ],
       "faces": {
         "north": {
           "uv": [
-            9,
-            9,
-            11,
-            15
+            4.18,
+            0.25,
+            7.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "south": {
           "uv": [
-            9,
-            9,
-            11,
-            15
+            4.18,
+            0.25,
+            7.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "east": {
           "uv": [
-            9,
-            9,
-            11,
-            15
+            4.18,
+            0.45,
+            7.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "west": {
           "uv": [
-            9,
-            9,
-            11,
-            15
+            4.18,
+            0.45,
+            7.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "up": {
           "uv": [
-            9,
-            9,
-            11,
-            15
+            4.18,
+            0.15,
+            7.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "down": {
           "uv": [
-            9,
-            9,
-            11,
-            15
+            4.18,
+            0.8,
+            7.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          10.8,
-          8
-        ],
-        "axis": "z",
-        "angle": -180
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        6.9,
-        13.2,
-        7.2
-      ],
-      "to": [
-        9.1,
-        14,
-        8.8
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "south": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "east": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "west": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "up": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "down": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          10.8,
-          8
-        ],
-        "axis": "z",
-        "angle": -180
       }
     },
     {
+      "name": "Upper status strip",
       "from": [
-        6.6,
-        14,
-        6.6
+        6.875,
+        15.12,
+        6.925
       ],
       "to": [
-        9.4,
-        15.5,
-        9.4
+        9.125,
+        15.28,
+        9.075
       ],
       "faces": {
         "north": {
           "uv": [
-            13,
-            1,
-            15,
-            7
+            12.18,
+            0.25,
+            15.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "south": {
           "uv": [
-            13,
-            1,
-            15,
-            7
+            12.18,
+            0.25,
+            15.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "east": {
           "uv": [
-            13,
-            1,
-            15,
-            7
+            12.18,
+            0.45,
+            15.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "west": {
           "uv": [
-            13,
-            1,
-            15,
-            7
+            12.18,
+            0.45,
+            15.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "up": {
           "uv": [
-            13,
-            1,
-            15,
-            7
+            12.18,
+            0.15,
+            15.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         },
         "down": {
           "uv": [
-            13,
-            1,
-            15,
-            7
+            12.18,
+            0.8,
+            15.82,
+            7.65
           ],
-          "texture": "#palette"
+          "texture": "#machined"
         }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          10.8,
-          8
-        ],
-        "axis": "z",
-        "angle": -120
-      }
-    },
-    {
-      "from": [
-        7.15,
-        14.3,
-        6.2
-      ],
-      "to": [
-        8.85,
-        15.15,
-        6.6
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "south": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "east": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "west": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "up": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "down": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          10.8,
-          8
-        ],
-        "axis": "z",
-        "angle": -120
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        6.9,
-        13.2,
-        7.2
-      ],
-      "to": [
-        9.1,
-        14,
-        8.8
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "south": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "east": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "west": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "up": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "down": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          10.8,
-          8
-        ],
-        "axis": "z",
-        "angle": -120
-      }
-    },
-    {
-      "from": [
-        6.6,
-        14,
-        6.6
-      ],
-      "to": [
-        9.4,
-        15.5,
-        9.4
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "south": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "east": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "west": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "up": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "down": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          10.8,
-          8
-        ],
-        "axis": "z",
-        "angle": -60
-      }
-    },
-    {
-      "from": [
-        7.15,
-        14.3,
-        6.2
-      ],
-      "to": [
-        8.85,
-        15.15,
-        6.6
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "south": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "east": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "west": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "up": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "down": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          10.8,
-          8
-        ],
-        "axis": "z",
-        "angle": -60
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        6.9,
-        13.2,
-        7.2
-      ],
-      "to": [
-        9.1,
-        14,
-        8.8
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "south": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "east": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "west": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "up": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "down": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          10.8,
-          8
-        ],
-        "axis": "z",
-        "angle": -60
-      }
-    },
-    {
-      "from": [
-        6.6,
-        14,
-        6.6
-      ],
-      "to": [
-        9.4,
-        15.5,
-        9.4
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "south": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "east": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "west": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "up": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "down": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          10.8,
-          8
-        ],
-        "axis": "z",
-        "angle": 0
-      }
-    },
-    {
-      "from": [
-        7.15,
-        14.3,
-        6.2
-      ],
-      "to": [
-        8.85,
-        15.15,
-        6.6
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "south": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "east": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "west": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "up": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "down": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          10.8,
-          8
-        ],
-        "axis": "z",
-        "angle": 0
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        6.9,
-        13.2,
-        7.2
-      ],
-      "to": [
-        9.1,
-        14,
-        8.8
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "south": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "east": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "west": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "up": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "down": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          10.8,
-          8
-        ],
-        "axis": "z",
-        "angle": 0
-      }
-    },
-    {
-      "from": [
-        6.6,
-        14,
-        6.6
-      ],
-      "to": [
-        9.4,
-        15.5,
-        9.4
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "south": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "east": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "west": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "up": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "down": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          10.8,
-          8
-        ],
-        "axis": "z",
-        "angle": 60
-      }
-    },
-    {
-      "from": [
-        7.15,
-        14.3,
-        6.2
-      ],
-      "to": [
-        8.85,
-        15.15,
-        6.6
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "south": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "east": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "west": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "up": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "down": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          10.8,
-          8
-        ],
-        "axis": "z",
-        "angle": 60
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        6.9,
-        13.2,
-        7.2
-      ],
-      "to": [
-        9.1,
-        14,
-        8.8
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "south": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "east": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "west": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "up": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "down": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          10.8,
-          8
-        ],
-        "axis": "z",
-        "angle": 60
-      }
-    },
-    {
-      "from": [
-        6.6,
-        14,
-        6.6
-      ],
-      "to": [
-        9.4,
-        15.5,
-        9.4
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "south": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "east": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "west": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "up": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "down": {
-          "uv": [
-            13,
-            1,
-            15,
-            7
-          ],
-          "texture": "#palette"
-        }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          10.8,
-          8
-        ],
-        "axis": "z",
-        "angle": 120
-      }
-    },
-    {
-      "from": [
-        7.15,
-        14.3,
-        6.2
-      ],
-      "to": [
-        8.85,
-        15.15,
-        6.6
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "south": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "east": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "west": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "up": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        },
-        "down": {
-          "uv": [
-            9,
-            9,
-            11,
-            15
-          ],
-          "texture": "#palette"
-        }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          10.8,
-          8
-        ],
-        "axis": "z",
-        "angle": 120
-      },
-      "shade": false
-    },
-    {
-      "from": [
-        6.9,
-        13.2,
-        7.2
-      ],
-      "to": [
-        9.1,
-        14,
-        8.8
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "south": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "east": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "west": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "up": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        },
-        "down": {
-          "uv": [
-            1,
-            1,
-            3,
-            7
-          ],
-          "texture": "#palette"
-        }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          10.8,
-          8
-        ],
-        "axis": "z",
-        "angle": 120
       }
     }
   ]
