@@ -15,6 +15,7 @@ public final class OrbitalSounds {
     public static SoundEvent HUM;
     public static SoundEvent RELIC_SPEAR, RELIC_HALO, RELIC_CHOIR, RELIC_CHERUB;
     public static SoundEvent SPEAR_IMPACT, HALO_PULSE, HALO_DEFLECT, HALO_CLOSE, CHOIR_RELEASE, CHERUB_BOLT, CHERUB_FINAL, RIFT_LOCK, RIFT_COMMIT, RIFT_CANCEL, RELIC_REJECT;
+    public static SoundEvent BLADE_SLASH, BOW_FIRE, BOW_HIT, SCYTHE_SWEEP, AEGIS_OPEN, AEGIS_BLOCK, AEGIS_CLOSE;
     public static SoundEvent GRAVITY_BED, SHAFT_FALL, SHAFT_CONTACT, ORB_SNAP, HEART_PULSE, IMPLOSION_PULL, DISCHARGE_CRACK, DISCHARGE_THUNDER, AFTERMATH;
 
     private static SoundEvent register(String name) {
@@ -27,6 +28,13 @@ public final class OrbitalSounds {
         return Registry.register(BuiltInRegistries.SOUND_EVENT,id,SoundEvent.createFixedRangeEvent(id,range));
     }
     public static void init() {
+        BLADE_SLASH=spatial("blade_slash",24);
+        BOW_FIRE=spatial("bow_fire",24);
+        BOW_HIT=spatial("bow_hit",40);
+        SCYTHE_SWEEP=spatial("scythe_sweep",40);
+        AEGIS_OPEN=spatial("aegis_open",24);
+        AEGIS_BLOCK=spatial("aegis_block",24);
+        AEGIS_CLOSE=spatial("aegis_close",24);
         CHARGE = spatial("charge_whine",512);
         BLAST = spatial("strike_blast",768);
         BEEP = register("lock_beep");

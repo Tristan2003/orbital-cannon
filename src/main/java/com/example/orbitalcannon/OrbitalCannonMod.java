@@ -32,11 +32,20 @@ public class OrbitalCannonMod implements ModInitializer {
         return -1;
     }
 
+    public static int divineRelicKind(Item item){
+        if(item==DivineArsenal.BLADE)return 0;
+        if(item==DivineArsenal.BOW)return 1;
+        if(item==DivineArsenal.SCYTHE)return 2;
+        if(item==DivineArsenal.SHIELD)return 3;
+        return -1;
+    }
+
     @Override
     public void onInitialize() {
         OrbitalSounds.init();
         RiftArmor.register();
         CelestialArsenal.register();
+        DivineArsenal.register();
         PayloadTypeRegistry.clientboundPlay().register(OrbitalBeamPayload.TYPE, OrbitalBeamPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(CelestialVisualPayload.TYPE,CelestialVisualPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(CelestialBoltPayload.TYPE,CelestialBoltPayload.CODEC);
@@ -59,14 +68,16 @@ public class OrbitalCannonMod implements ModInitializer {
             entries.accept(RiftArmor.LEGGINGS);entries.accept(RiftArmor.BOOTS);
             entries.accept(CelestialArsenal.SPEAR);entries.accept(CelestialArsenal.HALO);
             entries.accept(CelestialArsenal.CHOIR);entries.accept(CelestialArsenal.CHERUB);
+            entries.accept(DivineArsenal.BLADE);entries.accept(DivineArsenal.BOW);entries.accept(DivineArsenal.SCYTHE);entries.accept(DivineArsenal.SHIELD);
         });
 
-        ServerTickEvents.END_SERVER_TICK.register(server -> {OrbitalStrike.tickAll();CelestialArsenal.tick(server);});
+        ServerTickEvents.END_SERVER_TICK.register(server -> {OrbitalStrike.tickAll();CelestialArsenal.tick(server);DivineArsenal.tick();});
         // effect entities are saved with the world, so sweep them on start and stop
         ServerLifecycleEvents.SERVER_STARTED.register(Disp::killEverything);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             OrbitalStrike.clear();
             CelestialArsenal.clear();
+            DivineArsenal.clear();
             Disp.killEverything(server);
         });
     }

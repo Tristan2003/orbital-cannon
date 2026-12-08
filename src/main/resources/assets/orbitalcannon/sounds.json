@@ -252,5 +252,68 @@
         "attenuation_distance": 16
       }
     ]
+  },
+  "blade_slash": {
+    "subtitle": "subtitles.orbitalcannon.blade_slash",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/blade_slash",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "bow_fire": {
+    "subtitle": "subtitles.orbitalcannon.bow_fire",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/bow_fire",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "bow_hit": {
+    "subtitle": "subtitles.orbitalcannon.bow_hit",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/bow_hit",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "scythe_sweep": {
+    "subtitle": "subtitles.orbitalcannon.scythe_sweep",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/scythe_sweep",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "aegis_open": {
+    "subtitle": "subtitles.orbitalcannon.aegis_open",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/aegis_open",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "aegis_block": {
+    "subtitle": "subtitles.orbitalcannon.aegis_block",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/aegis_block",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "aegis_close": {
+    "subtitle": "subtitles.orbitalcannon.aegis_close",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/aegis_close",
+        "attenuation_distance": 24
+      }
+    ]
   }
 }

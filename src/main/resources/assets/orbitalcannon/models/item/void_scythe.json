@@ -1,0 +1,2794 @@
+{
+  "gui_light": "side",
+  "ambientocclusion": true,
+  "textures": {
+    "particle": "orbitalcannon:block/machined_relic",
+    "machined": "orbitalcannon:block/machined_relic"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        20,
+        35,
+        -22
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        90,
+        12
+      ],
+      "translation": [
+        1,
+        1,
+        0
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        -90,
+        -12
+      ],
+      "translation": [
+        -1,
+        1,
+        0
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    }
+  },
+  "elements": [
+    {
+      "name": "Obsidian haft",
+      "from": [
+        6,
+        -6.5,
+        7
+      ],
+      "to": [
+        8,
+        16.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        }
+      }
+    },
+    {
+      "name": "Leather grip",
+      "from": [
+        5.7,
+        -3.65,
+        6.75
+      ],
+      "to": [
+        8.3,
+        3.85,
+        9.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            8.35,
+            11.75,
+            15.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            8.35,
+            11.75,
+            15.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            8.35,
+            11.75,
+            15.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            8.35,
+            11.75,
+            15.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            8.35,
+            11.75,
+            15.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            8.35,
+            11.75,
+            15.6
+          ]
+        }
+      }
+    },
+    {
+      "name": "Forged band",
+      "from": [
+        5.6,
+        -6.36,
+        6.6
+      ],
+      "to": [
+        8.4,
+        -5.64,
+        9.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        }
+      }
+    },
+    {
+      "name": "Forged band",
+      "from": [
+        5.6,
+        -3.36,
+        6.6
+      ],
+      "to": [
+        8.4,
+        -2.64,
+        9.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        }
+      }
+    },
+    {
+      "name": "Forged band",
+      "from": [
+        5.6,
+        0.64,
+        6.6
+      ],
+      "to": [
+        8.4,
+        1.36,
+        9.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        }
+      }
+    },
+    {
+      "name": "Forged band",
+      "from": [
+        5.6,
+        3.64,
+        6.6
+      ],
+      "to": [
+        8.4,
+        4.36,
+        9.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        }
+      }
+    },
+    {
+      "name": "Forged band",
+      "from": [
+        5.6,
+        9.64,
+        6.6
+      ],
+      "to": [
+        8.4,
+        10.36,
+        9.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        }
+      }
+    },
+    {
+      "name": "Forged band",
+      "from": [
+        5.6,
+        13.64,
+        6.6
+      ],
+      "to": [
+        8.4,
+        14.36,
+        9.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        }
+      }
+    },
+    {
+      "name": "Pommel",
+      "from": [
+        5.4,
+        -7.625,
+        6.4
+      ],
+      "to": [
+        8.6,
+        -6.375,
+        9.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        }
+      }
+    },
+    {
+      "name": "Scythe socket",
+      "from": [
+        4.75,
+        14.65,
+        6.2
+      ],
+      "to": [
+        9.25,
+        18.35,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            0.35,
+            7.75,
+            7.6
+          ]
+        }
+      }
+    },
+    {
+      "name": "Forged crescent 0",
+      "from": [
+        6.7,
+        17.45,
+        6.95
+      ],
+      "to": [
+        10.3,
+        20.55,
+        9.05
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8.5,
+          19,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Silver crescent edge 0",
+      "from": [
+        7.024,
+        17.94,
+        6.64
+      ],
+      "to": [
+        9.976,
+        18.66,
+        7.06
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8.5,
+          18.3,
+          6.85
+        ],
+        "axis": "z",
+        "angle": -22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Void edge rune 0",
+      "from": [
+        7.636,
+        18.71,
+        6.5
+      ],
+      "to": [
+        9.364,
+        19.09,
+        6.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8.5,
+          18.9,
+          6.6
+        ],
+        "axis": "z",
+        "angle": -22.5,
+        "rescale": false
+      },
+      "light_emission": 12
+    },
+    {
+      "name": "Forged crescent 1",
+      "from": [
+        9.2,
+        18.75,
+        6.95
+      ],
+      "to": [
+        12.8,
+        21.85,
+        9.05
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        }
+      }
+    },
+    {
+      "name": "Silver crescent edge 1",
+      "from": [
+        9.524,
+        19.24,
+        6.64
+      ],
+      "to": [
+        12.476,
+        19.96,
+        7.06
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        }
+      }
+    },
+    {
+      "name": "Void edge rune 1",
+      "from": [
+        10.136,
+        20.01,
+        6.5
+      ],
+      "to": [
+        11.864,
+        20.39,
+        6.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        }
+      },
+      "light_emission": 12
+    },
+    {
+      "name": "Forged crescent 2",
+      "from": [
+        11.8,
+        18.85,
+        6.95
+      ],
+      "to": [
+        15.4,
+        21.95,
+        9.05
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        }
+      }
+    },
+    {
+      "name": "Silver crescent edge 2",
+      "from": [
+        12.124,
+        19.34,
+        6.64
+      ],
+      "to": [
+        15.076,
+        20.06,
+        7.06
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        }
+      }
+    },
+    {
+      "name": "Void edge rune 2",
+      "from": [
+        12.736,
+        20.11,
+        6.5
+      ],
+      "to": [
+        14.464,
+        20.49,
+        6.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        }
+      },
+      "light_emission": 12
+    },
+    {
+      "name": "Forged crescent 3",
+      "from": [
+        14.4,
+        18.05,
+        6.95
+      ],
+      "to": [
+        18,
+        21.15,
+        9.05
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          16.2,
+          19.6,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Silver crescent edge 3",
+      "from": [
+        14.724,
+        18.54,
+        6.64
+      ],
+      "to": [
+        17.676,
+        19.26,
+        7.06
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          16.2,
+          18.900000000000002,
+          6.85
+        ],
+        "axis": "z",
+        "angle": -22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Void edge rune 3",
+      "from": [
+        15.336,
+        19.31,
+        6.5
+      ],
+      "to": [
+        17.064,
+        19.69,
+        6.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          16.2,
+          19.5,
+          6.6
+        ],
+        "axis": "z",
+        "angle": -22.5,
+        "rescale": false
+      },
+      "light_emission": 12
+    },
+    {
+      "name": "Forged crescent 4",
+      "from": [
+        16.7,
+        16.45,
+        6.95
+      ],
+      "to": [
+        20.3,
+        19.55,
+        9.05
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          18.5,
+          18,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Silver crescent edge 4",
+      "from": [
+        17.024,
+        16.94,
+        6.64
+      ],
+      "to": [
+        19.976,
+        17.66,
+        7.06
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          18.5,
+          17.3,
+          6.85
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Void edge rune 4",
+      "from": [
+        17.636,
+        17.71,
+        6.5
+      ],
+      "to": [
+        19.364,
+        18.09,
+        6.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          18.5,
+          17.9,
+          6.6
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
+      },
+      "light_emission": 12
+    },
+    {
+      "name": "Forged crescent 5",
+      "from": [
+        19,
+        13.9,
+        6.95
+      ],
+      "to": [
+        21.4,
+        17.1,
+        9.05
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          20.2,
+          15.5,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Silver crescent edge 5",
+      "from": [
+        19.216,
+        14.44,
+        6.64
+      ],
+      "to": [
+        21.184,
+        15.16,
+        7.06
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          20.2,
+          14.8,
+          6.85
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Void edge rune 5",
+      "from": [
+        19.624,
+        15.21,
+        6.5
+      ],
+      "to": [
+        20.776,
+        15.59,
+        6.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          20.2,
+          15.4,
+          6.6
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
+      },
+      "light_emission": 12
+    },
+    {
+      "name": "Forged crescent 6",
+      "from": [
+        19.8,
+        11.2,
+        6.95
+      ],
+      "to": [
+        22.2,
+        14.4,
+        9.05
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        }
+      }
+    },
+    {
+      "name": "Silver crescent edge 6",
+      "from": [
+        20.016,
+        11.74,
+        6.64
+      ],
+      "to": [
+        21.984,
+        12.46,
+        7.06
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        }
+      }
+    },
+    {
+      "name": "Void edge rune 6",
+      "from": [
+        20.424,
+        12.51,
+        6.5
+      ],
+      "to": [
+        21.576,
+        12.89,
+        6.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        }
+      },
+      "light_emission": 12
+    },
+    {
+      "name": "Forged crescent 7",
+      "from": [
+        19.5,
+        8.6,
+        6.95
+      ],
+      "to": [
+        21.9,
+        11.8,
+        9.05
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            0.35,
+            3.75,
+            7.6
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          20.7,
+          10.2,
+          8
+        ],
+        "axis": "z",
+        "angle": 22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Silver crescent edge 7",
+      "from": [
+        19.716,
+        9.14,
+        6.64
+      ],
+      "to": [
+        21.684,
+        9.86,
+        7.06
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            8.25,
+            0.35,
+            11.75,
+            7.6
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          20.7,
+          9.5,
+          6.85
+        ],
+        "axis": "z",
+        "angle": 22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Void edge rune 7",
+      "from": [
+        20.124,
+        9.91,
+        6.5
+      ],
+      "to": [
+        21.276,
+        10.29,
+        6.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            0.25,
+            8.35,
+            3.75,
+            15.6
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          20.7,
+          10.1,
+          6.6
+        ],
+        "axis": "z",
+        "angle": 22.5,
+        "rescale": false
+      },
+      "light_emission": 12
+    },
+    {
+      "name": "Socket core",
+      "from": [
+        5.8,
+        15.3,
+        5.6
+      ],
+      "to": [
+        8.2,
+        17.7,
+        6.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            8.35,
+            7.75,
+            15.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            8.35,
+            7.75,
+            15.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            8.35,
+            7.75,
+            15.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            8.35,
+            7.75,
+            15.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            8.35,
+            7.75,
+            15.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            4.25,
+            8.35,
+            7.75,
+            15.6
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          7,
+          16.5,
+          5.9
+        ],
+        "axis": "z",
+        "angle": 45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Socket focus",
+      "from": [
+        6.6,
+        16.1,
+        5.375
+      ],
+      "to": [
+        7.4,
+        16.9,
+        5.625
+      ],
+      "faces": {
+        "north": {
+          "texture": "#machined",
+          "uv": [
+            12.25,
+            0.35,
+            15.75,
+            7.6
+          ]
+        },
+        "south": {
+          "texture": "#machined",
+          "uv": [
+            12.25,
+            0.35,
+            15.75,
+            7.6
+          ]
+        },
+        "east": {
+          "texture": "#machined",
+          "uv": [
+            12.25,
+            0.35,
+            15.75,
+            7.6
+          ]
+        },
+        "west": {
+          "texture": "#machined",
+          "uv": [
+            12.25,
+            0.35,
+            15.75,
+            7.6
+          ]
+        },
+        "up": {
+          "texture": "#machined",
+          "uv": [
+            12.25,
+            0.35,
+            15.75,
+            7.6
+          ]
+        },
+        "down": {
+          "texture": "#machined",
+          "uv": [
+            12.25,
+            0.35,
+            15.75,
+            7.6
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          7,
+          16.5,
+          5.5
+        ],
+        "axis": "z",
+        "angle": 45,
+        "rescale": false
+      },
+      "light_emission": 14
+    }
+  ]
+}

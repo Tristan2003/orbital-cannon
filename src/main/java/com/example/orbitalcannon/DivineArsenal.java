@@ -1,0 +1,180 @@
+package com.example.orbitalcannon;
+
+import com.example.orbitalcannon.network.CelestialBoltPayload;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.HitResult;
+import java.util.*;
+
+/** Server-side abilities; no item cooldowns, client cast packets or terrain edits. */
+final class DivineArsenal {
+    enum Kind { BLADE,BOW,SCYTHE,SHIELD }
+    static Item BLADE,BOW,SCYTHE,SHIELD;
+    private static final List<Flight> FLIGHTS=new ArrayList<>();
+    private static final Map<UUID,Ward> WARDS=new HashMap<>();
+    private static final class Flight {
+        final ServerLevel level; final ServerPlayer owner; final Vec3 direction;
+        Vec3 position; double remaining=DivineBalance.BOW_RANGE;
+        Flight(ServerLevel level,ServerPlayer owner,Vec3 direction){this.level=level;this.owner=owner;this.direction=direction;position=owner.getEyePosition();}
+    }
+    private static final class Ward {
+        final ServerLevel level; final ServerPlayer owner; int ticks=DivineBalance.SHIELD_TICKS; double hp=DivineBalance.SHIELD_HP;
+        Ward(ServerLevel level,ServerPlayer owner){this.level=level;this.owner=owner;}
+    }
+    static void register(){
+        BLADE=piece("seraph_blade",Kind.BLADE);BOW=piece("event_horizon_bow",Kind.BOW);
+        SCYTHE=piece("void_scythe",Kind.SCYTHE);SHIELD=piece("aegis_shield",Kind.SHIELD);
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity,source,amount)->{
+            if(!(entity instanceof ServerPlayer player))return true;
+            Ward ward=WARDS.get(player.getUUID());
+            if(ward==null||!valid(ward)||amount<=0)return true;
+            Entity attacker=source.getDirectEntity();
+            if(attacker==null)attacker=source.getEntity();
+            // Environmental damage, self damage and rear attacks are never absorbed.
+            if(attacker==null||attacker==player)return true;
+            Vec3 delta=attacker.position().subtract(player.position());
+            if(delta.lengthSqr()<.0001||player.getLookAngle().dot(delta.normalize())<DivineBalance.SHIELD_DOT)return true;
+            if(amount>ward.hp){endWard(ward);return true;}
+            ward.hp-=amount;
+            Vec3 from=player.getEyePosition().add(player.getLookAngle().scale(.9));
+            bolt(ward.level,from,from.add(delta.normalize().scale(1.2)));
+            Fx.sound(ward.level,player.position(),OrbitalSounds.AEGIS_BLOCK,.65f,1f);
+            if(ward.hp<=0)endWard(ward);
+            return false;
+        });
+    }
+    private static Item piece(String name,Kind kind){
+        var key=ResourceKey.create(Registries.ITEM,Identifier.fromNamespaceAndPath("orbitalcannon",name));
+        return Registry.register(BuiltInRegistries.ITEM,key,new Item(new Item.Properties().setId(key).stacksTo(1).rarity(Rarity.EPIC)){
+            @Override public InteractionResult use(Level level,Player player,InteractionHand hand){
+                if(!(level instanceof ServerLevel server)||!(player instanceof ServerPlayer sp))return InteractionResult.SUCCESS;
+                return cast(server,sp,kind)?InteractionResult.SUCCESS:InteractionResult.FAIL;
+            }
+        });
+    }
+    private static boolean eligible(Entity e){return e instanceof Mob mob&&mob.isAlive()&&!RiftArmor.fullSet(mob);}
+    private static void damage(ServerLevel level,Mob target,int amount){
+        if(!eligible(target))return;
+        var source=level.getServer().createCommandSourceStack().withLevel(level).withPosition(target.position()).withSuppressedOutput();
+        level.getServer().getCommands().performPrefixedCommand(source,"damage "+target.getUUID()+" "+amount+" minecraft:magic");
+    }
+    private static boolean cast(ServerLevel level,ServerPlayer p,Kind kind){
+        Vec3 eye=p.getEyePosition(),dir=p.getLookAngle().normalize();
+        switch(kind){
+            case BLADE -> {
+                Vec3 end=p.pick(DivineBalance.BLADE_RANGE,1f,false).getLocation();
+                Mob target=firstMob(level,eye,end,.25);
+                Vec3 hit=target==null?end:target.getBoundingBox().getCenter();
+                bolt(level,eye.add(dir.scale(.6)),hit);
+                Fx.sound(level,p.position(),OrbitalSounds.BLADE_SLASH,.84f,1f);
+                if(target!=null){target.push(dir.x*.8,.25,dir.z*.8);damage(level,target,DivineBalance.BLADE_DAMAGE);}
+            }
+            case BOW -> {
+                if(FLIGHTS.size()>=DivineBalance.MAX_BOLTS){Fx.sound(level,p.position(),OrbitalSounds.RELIC_REJECT,.55f,1f);return false;}
+                FLIGHTS.add(new Flight(level,p,dir));Fx.sound(level,p.position(),OrbitalSounds.BOW_FIRE,.85f,1f);
+            }
+            case SCYTHE -> {
+                Vec3 origin=p.position(),horizontal=new Vec3(dir.x,0,dir.z);
+                if(horizontal.lengthSqr()<.0001)horizontal=new Vec3(0,0,1);
+                horizontal=horizontal.normalize();
+                AABB bounds=new AABB(origin,origin).inflate(DivineBalance.SCYTHE_RANGE);
+                for(Mob mob:level.getEntitiesOfClass(Mob.class,bounds,DivineArsenal::eligible)){
+                    Vec3 offset=mob.position().subtract(origin),flat=new Vec3(offset.x,0,offset.z);
+                    double distance=offset.length();
+                    if(!DivineBalance.inCone(flat.lengthSqr()<.0001?1:horizontal.dot(flat.normalize()),distance,DivineBalance.SCYTHE_RANGE,DivineBalance.SCYTHE_DOT)||!p.hasLineOfSight(mob))continue;
+                    Vec3 push=flat.normalize();mob.push(push.x*1.5,.42,push.z*1.5);
+                    damage(level,mob,DivineBalance.SCYTHE_DAMAGE);
+                }
+                // A six-segment GPU energy crescent; no vanilla particles.
+                Vec3 prev=null;
+                double heading=Math.atan2(horizontal.z,horizontal.x);
+                for(int i=0;i<=6;i++){
+                    double a=heading+Math.toRadians(-55+i*110./6);
+                    Vec3 point=eye.add(Math.cos(a)*5,-.5,Math.sin(a)*5);
+                    if(prev!=null)bolt(level,prev,point);prev=point;
+                }
+                Fx.sound(level,p.position(),OrbitalSounds.SCYTHE_SWEEP,.95f,1f);
+            }
+            case SHIELD -> {
+                WARDS.put(p.getUUID(),new Ward(level,p));
+                shieldFx(level,p);Fx.sound(level,p.position(),OrbitalSounds.AEGIS_OPEN,.84f,1f);
+            }
+        }
+        return true;
+    }
+    private static Mob firstMob(ServerLevel level,Vec3 from,Vec3 to,double inflate){
+        Mob nearest=null;double best=from.distanceToSqr(to);
+        for(Mob mob:level.getEntitiesOfClass(Mob.class,new AABB(from,to).inflate(inflate+1),DivineArsenal::eligible)){
+            var hit=mob.getBoundingBox().inflate(inflate).clip(from,to);
+            if(hit.isPresent()){double d=from.distanceToSqr(hit.get());if(d<best){best=d;nearest=mob;}}
+        }
+        return nearest;
+    }
+    private static boolean holdingShield(ServerPlayer p){return p.getMainHandItem().is(SHIELD)||p.getOffhandItem().is(SHIELD);}
+    private static boolean valid(Ward w){return w.owner.isAlive()&&w.owner.level()==w.level&&w.level.players().contains(w.owner)&&holdingShield(w.owner)&&w.ticks>0;}
+    private static void endWard(Ward w){WARDS.remove(w.owner.getUUID(),w);Fx.sound(w.level,w.owner.position(),OrbitalSounds.AEGIS_CLOSE,.6f,1f);}
+    private static void shieldFx(ServerLevel level,ServerPlayer p){
+        Vec3 dir=p.getLookAngle().normalize(),center=p.getEyePosition().add(dir.scale(1.15));
+        Vec3 side=new Vec3(-dir.z,0,dir.x).normalize();
+        if(side.lengthSqr()<.0001)side=new Vec3(1,0,0);
+        Vec3 up=side.cross(dir).normalize();
+        Vec3 prev=null;
+        for(int i=0;i<=6;i++){
+            double a=i*Math.PI/3;
+            Vec3 point=center.add(side.scale(Math.cos(a)*.9)).add(up.scale(Math.sin(a)*1.05));
+            if(prev!=null)bolt(level,prev,point);prev=point;
+        }
+    }
+    static void tick(){
+        FLIGHTS.removeIf(f->{
+            if(!f.owner.isAlive()||f.owner.level()!=f.level||!f.level.players().contains(f.owner))return true;
+            Vec3 end=f.position.add(f.direction.scale(Math.min(f.remaining,DivineBalance.BOW_SPEED)));
+            var terrain=f.level.clip(new ClipContext(f.position,end,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,f.owner));
+            boolean blocked=terrain.getType()==HitResult.Type.BLOCK;
+            if(blocked)end=terrain.getLocation();
+            Mob mob=firstMob(f.level,f.position,end,.18);
+            if(mob!=null){
+                Vec3 hit=mob.getBoundingBox().getCenter();bolt(f.level,f.position,hit);
+                mob.push(-f.direction.x*.8,.38,-f.direction.z*.8);
+                damage(f.level,mob,DivineBalance.BOW_DAMAGE);
+                Fx.sound(f.level,hit,OrbitalSounds.BOW_HIT,.78f,1f);return true;
+            }
+            bolt(f.level,f.position,end);f.remaining-=f.position.distanceTo(end);f.position=end;
+            if(blocked){Fx.sound(f.level,end,OrbitalSounds.BOW_HIT,.65f,1f);return true;}
+            return f.remaining<=.001;
+        });
+        var it=WARDS.values().iterator();
+        while(it.hasNext()){
+            Ward w=it.next();
+            if(!valid(w)){it.remove();continue;}
+            if(--w.ticks<=0){Fx.sound(w.level,w.owner.position(),OrbitalSounds.AEGIS_CLOSE,.6f,1f);it.remove();}
+            else if(w.ticks%6==0)shieldFx(w.level,w.owner);
+        }
+    }
+    private static int pack(double x){return (int)Math.round(x*32);}
+    private static void bolt(ServerLevel level,Vec3 from,Vec3 to){
+        var payload=new CelestialBoltPayload(pack(from.x),pack(from.y),pack(from.z),pack(to.x),pack(to.y),pack(to.z));
+        for(ServerPlayer p:level.players())if(p.distanceToSqr(from)<=128.*128.&&ServerPlayNetworking.canSend(p,CelestialBoltPayload.TYPE))
+            ServerPlayNetworking.send(p,payload);
+    }
+    static void clear(){FLIGHTS.clear();WARDS.clear();}
+    private DivineArsenal(){}
+}

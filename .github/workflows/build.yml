@@ -41,6 +41,12 @@ jobs:
         run: python3 tests/validate_immersive_hud.py
       - name: Rift armour asset and immunity regression
         run: python3 tests/validate_rift_armor.py
+      - name: Divine arsenal regression
+        run: |
+          python3 tests/validate_divine_arsenal.py
+          mkdir -p build/divine-test
+          javac -d build/divine-test src/main/java/com/example/orbitalcannon/DivineBalance.java tests/DivineBalanceSmokeTest.java
+          java -cp build/divine-test com.example.orbitalcannon.DivineBalanceSmokeTest
       - name: Celestial arsenal regression
         run: |
           python3 tests/validate_celestial_arsenal.py

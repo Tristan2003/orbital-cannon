@@ -195,7 +195,7 @@ def generateAnimeAudio = tasks.register('generateAnimeAudio') {
         }
         int code = process.waitFor()
         if (code != 0) throw new GradleException("Anime audio generator failed (exit ${code}).\n${output}")
-        if (out.listFiles()?.count { it.name.endsWith('.ogg') } != 27) throw new GradleException('Expected 27 sound assets')
+        if (out.listFiles()?.count { it.name.endsWith('.ogg') } != 34) throw new GradleException('Expected 34 sound assets')
     }
 }
 sourceSets.main.resources.srcDir(animeResources)

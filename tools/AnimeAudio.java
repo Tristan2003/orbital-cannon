@@ -25,7 +25,14 @@ class AnimeAudio {
         new Cue("halo_open",.90,.57,.12),new Cue("halo_pulse",.44,.60,.08),new Cue("halo_deflect",.22,.49,.035),new Cue("halo_close",.78,.48,.13),
         new Cue("choir_charge",1.80,.68,.08),new Cue("choir_release",1.65,.88,.12),
         new Cue("cherub_deploy",.95,.62,.09),new Cue("cherub_bolt",.22,.53,.04),new Cue("cherub_final",1.35,.82,.14),
-        new Cue("rift_lock",.50,.53,.06),new Cue("rift_commit",.82,.64,.08),new Cue("rift_cancel",.34,.45,.04),new Cue("relic_reject",.25,.40,.02)
+        new Cue("rift_lock",.50,.53,.06),new Cue("rift_commit",.82,.64,.08),new Cue("rift_cancel",.34,.45,.04),new Cue("relic_reject",.25,.40,.02),
+        new Cue("blade_slash",0.52,0.76,0.08),
+        new Cue("bow_fire",0.43,0.66,0.07),
+        new Cue("bow_hit",0.75,0.8,0.1),
+        new Cue("scythe_sweep",0.85,0.83,0.12),
+        new Cue("aegis_open",0.65,0.65,0.09),
+        new Cue("aegis_block",0.3,0.69,0.04),
+        new Cue("aegis_close",0.56,0.5,0.08)
     };
     static float[] render(Cue cue){
         int n=(int)Math.round(cue.duration*RATE);
@@ -118,6 +125,34 @@ class AnimeAudio {
                 }
                 case "rift_cancel" -> {double p=chirp(t,920,260,.34);v=(.48*s(p)+.24*s(1.5*p))*decay(t,8);}
                 case "relic_reject" -> v=(.41*s(185*t)+.22*s(227*t)+.11*s(370*t))*decay(t,11);
+                case "blade_slash" -> {
+                    double a=chirp(t,1550,250,.52);
+                    v=(.45*s(a+.48*s(83*t))+.52*grit+.13*air)*decay(t,7)+.24*ring(t,804,5)+.16*ring(t,1206,7)+.32*s(chirp(t,130,48,.52))*decay(t,7);
+                }
+                case "bow_fire" -> {
+                    double a=chirp(t,240,2250,.43);
+                    v=(.45*s(a+.8*s(75*t))+.19*s(a*1.51)+.33*grit)*decay(t,6)+.34*s(chirp(t,104,43,.43))*decay(t,9);
+                }
+                case "bow_hit" -> {
+                    double a=chirp(t,130,36,.75);
+                    v=.62*s(a)*decay(t,4)+.28*s(2*a)*decay(t,6)+.68*lo*decay(t,3)+.48*grit*decay(t,18)+.13*ring(t,940,8);
+                }
+                case "scythe_sweep" -> {
+                    double a=chirp(t,2400,85,.85);
+                    v=(.31*s(a+.9*s(66*t))+.19*s(1.49*a)+.43*grit+.18*air)*decay(t,4)+.46*s(chirp(t,87,33,.85))*decay(t,3.8)+.21*ring(t,325,4);
+                }
+                case "aegis_open" -> {
+                    double a=chirp(t,135,310,.65);
+                    v=(.30*s(a)+.22*s(a*1.5)+.19*s(a*2+.2*s(14*t))+.11*s(a*3)+.24*lo)*smooth(t/.14)+.13*ring(t,1100,7);
+                }
+                case "aegis_block" -> {
+                    double a=chirp(t,420,75,.30);
+                    v=.44*s(a)*decay(t,12)+.32*ring(t,660,10)+.22*ring(t,990,14)+.36*grit*decay(t,22);
+                }
+                case "aegis_close" -> {
+                    double a=chirp(t,340,64,.56);
+                    v=(.36*s(a)+.24*s(1.5*a)+.15*s(2*a)+.25*lo)*decay(t,3.6);
+                }
                 default -> throw new IllegalArgumentException(cue.name);
             }
             double attack=smooth(t/(cue.name.equals("blast")||cue.name.equals("crack")?.003:.012));
