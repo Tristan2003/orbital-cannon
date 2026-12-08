@@ -13,7 +13,7 @@ final class RelicTooltips {
             if(kind<0)return;
             String key="tooltip.orbitalcannon.relic."+kind+".";
             lines.add(Component.translatable(key+"ability").withStyle(ChatFormatting.AQUA));
-            Component damage=switch(kind){
+            var damage=switch(kind){
                 case 0->Component.translatable(key+"damage",CelestialBalance.JUDGEMENT_EDGE_DAMAGE,CelestialBalance.JUDGEMENT_MAX_DAMAGE);
                 case 1->Component.translatable(key+"damage",CelestialBalance.HALO_DAMAGE);
                 case 2->Component.translatable(key+"damage",CelestialBalance.CHOIR_DAMAGE);
