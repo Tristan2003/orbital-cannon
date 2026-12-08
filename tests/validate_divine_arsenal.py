@@ -49,3 +49,15 @@ mixin=Path('src/client/java/com/example/orbitalcannon/mixin/RelicAttackMixin.jav
 assert 'startAttack()Z' in mixin and 'continueAttack(Z)V' in mixin
 assert 'ClientPlayNetworking.send(new RelicAttackPayload(1))' in mixin
 print('PASS melee attack routing, native bow release and sneak-only ward (source checks)')
+
+gpu=Path('src/client/java/com/example/orbitalcannon/client/CelestialGpu.java').read_text()
+assert 'shieldFx(' not in s and 'shieldState(ward,AegisStatePayload.HIT)' in s
+assert 'w.ticks%10==0' in s and 'shieldState(ward,AegisStatePayload.OPEN)' in s
+assert 'shieldState(w,AegisStatePayload.CLOSE)' in s
+assert 'AegisStatePayload.TYPE' in mod
+assert 'player.getEyePosition(partial)' in gpu and 'player.getViewVector(partial)' in gpu
+assert 'player.getViewYRot(partial)' in gpu
+assert 'CelestialMesh.aegis(ward,w.opening(),w.strength(),w.flash())' in gpu
+assert 'frames.isEmpty()&&rays.isEmpty()&&shields.isEmpty()' in gpu
+assert 'wards.clear()' in gpu
+print('PASS entity-anchored Aegis state, interpolated eye pose and persistent mesh (source checks)')

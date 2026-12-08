@@ -2,6 +2,8 @@ package com.example.orbitalcannon.client;
 
 import com.example.orbitalcannon.network.CelestialVisualPayload;
 import com.example.orbitalcannon.network.CelestialBoltPayload;
+import com.example.orbitalcannon.network.AegisStatePayload;
+import com.example.orbitalcannon.OrbitalCannonMod;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.*;
@@ -43,6 +45,10 @@ public final class CelestialGpu {
     private static final List<Bolt> bolts=new ArrayList<>();
     private static List<Frame> frames=List.of();
     private static List<Bolt> rays=List.of();
+    private record WardState(ClientLevel world,int id,int remaining,int strength,long updated,long opened,long hit){}
+    private record WardFrame(Vec3 center,Vec3 right,Vec3 up,Vec3 forward,double opening,double strength,double flash){}
+    private static final Map<Integer,WardState> wards=new LinkedHashMap<>();
+    private static List<WardFrame> shields=List.of();
     private static RenderPipeline glow,dark;
     private static CompiledRenderPipeline glowCompiled,darkCompiled;
     private static StagedVertexBuffer buffer;
@@ -108,6 +114,39 @@ public final class CelestialGpu {
         if(bolts.size()>=64)bolts.remove(0);
         bolts.add(new Bolt(world,from,to,System.nanoTime()));
     }
+    static void receive(AegisStatePayload p,ClientLevel world){
+        if(world==null||glow==null||failed||p.event()<0||p.event()>3||p.remaining()<0||p.remaining()>60||p.strength()<0||p.strength()>1000)return;
+        if(p.event()==AegisStatePayload.CLOSE||p.remaining()==0){wards.remove(p.entityId());return;}
+        long now=System.nanoTime();
+        WardState old=wards.get(p.entityId());
+        boolean fresh=old==null||old.world()!=world||p.event()==AegisStatePayload.OPEN||p.remaining()>old.remaining();
+        if(old==null&&wards.size()>=32)wards.remove(wards.keySet().iterator().next());
+        long opened=fresh?now:old.opened(),hit=p.event()==AegisStatePayload.HIT?now:fresh?0:old.hit();
+        wards.put(p.entityId(),new WardState(world,p.entityId(),p.remaining(),p.strength(),now,opened,hit));
+    }
+    private static void extractShields(ClientLevel level,float partial,long now){
+        wards.values().removeIf(w->w.world()!=level||ticks(now,w.updated())>Math.min(30,w.remaining()+6));
+        var next=new ArrayList<WardFrame>();
+        var mc=Minecraft.getInstance();
+        for(WardState w:wards.values()){
+            var entity=level.getEntity(w.id());
+            if(!(entity instanceof net.minecraft.world.entity.player.Player player)||!player.isAlive()||player.isSpectator())continue;
+            if(player==mc.player&&(!player.isShiftKeyDown()||
+                (OrbitalCannonMod.divineRelicKind(player.getMainHandItem().getItem())!=3&&OrbitalCannonMod.divineRelicKind(player.getOffhandItem().getItem())!=3)))continue;
+            // Pose is evaluated once per extracted render frame from the same
+            // entity interpolation as normal movement. No stale coordinate snapshots.
+            Vec3 forward=player.getViewVector(partial).normalize();
+            double yaw=Math.toRadians(player.getViewYRot(partial));
+            Vec3 right=new Vec3(Math.cos(yaw),0,Math.sin(yaw));
+            Vec3 up=forward.cross(right).normalize();
+            if(up.lengthSqr()<.0001)continue;
+            Vec3 center=player.getEyePosition(partial).add(forward.scale(1.25)).add(up.scale(-.16));
+            double opening=Math.min(1,ticks(now,w.opened())/3.);
+            double flash=w.hit()==0?0:Math.exp(-ticks(now,w.hit())*.6);
+            next.add(new WardFrame(center,right,up,forward,opening,w.strength()/1000.,flash));
+        }
+        shields=List.copyOf(next);
+    }
     private static double ticks(long now,long then){return Math.max(0,(now-then)/50_000_000.);}
     private static void extract(LevelExtractionContext ctx){
         lensView=null;lensProjection=null;
@@ -125,6 +164,7 @@ public final class CelestialGpu {
             if(center!=null)next.add(new Frame(s.kind(),age,center,sides));
         }
         frames=List.copyOf(next);rays=List.copyOf(bolts);
+        extractShields(ctx.level(),partial,now);
     }
     private static Vec3 anchor(Cast s,float partial){
         if(s.anchorId()==0)return s.center();
@@ -135,7 +175,7 @@ public final class CelestialGpu {
         return entity.getPosition(partial);
     }
     private static void prepare(LevelTerrainRenderContext ctx){
-        if(failed||glow==null||dark==null||used||(frames.isEmpty()&&rays.isEmpty()))return;
+        if(failed||glow==null||dark==null||used||(frames.isEmpty()&&rays.isEmpty()&&shields.isEmpty()))return;
         try{
             var device=RenderSystem.tryGetDevice();
             if(device==null||!(device.createCommandEncoder() instanceof FrontendCommandEncoder encoder)||encoder.isInRenderPass())return;
@@ -171,6 +211,15 @@ public final class CelestialGpu {
             for(Frame f:frames)CelestialMesh.mesh(light,f.kind(),f.age(),f.center().x-camera.x,f.center().y-camera.y,f.center().z-camera.z,f.sides());
             for(Bolt b:rays)CelestialMesh.bolt(light,b.from().x-camera.x,b.from().y-camera.y,b.from().z-camera.z,
                     b.to().x-camera.x,b.to().y-camera.y,b.to().z-camera.z,ticks(extractedTime,b.time()));
+            for(WardFrame w:shields){
+                if(w.center().distanceToSqr(camera)>96.*96.)continue;
+                Vec3 origin=w.center().subtract(camera);
+                CelestialMesh.Sink ward=(u,v,d,r,g,b,a)->light.vertex(
+                    origin.x+w.right().x*u+w.up().x*v+w.forward().x*d,
+                    origin.y+w.right().y*u+w.up().y*v+w.forward().y*d,
+                    origin.z+w.right().z*u+w.up().z*v+w.forward().z*d,r,g,b,a);
+                CelestialMesh.aegis(ward,w.opening(),w.strength(),w.flash());
+            }
             for(int i=0;i<4;i++)light.vertex(0,0,-1,0,0,0,0);
             buffer.upload();
         }catch(RuntimeException e){fail(e);}
@@ -219,7 +268,7 @@ public final class CelestialGpu {
         endFrame();
         if(buffer!=null){buffer.close();buffer=null;}
         VOLUME.close();REFRACTION.close();DEPTH.close();SHADER.close();shaderDrawFailed=false;customGlow=false;preparedCamera=null;
-        casts.clear();bolts.clear();frames=List.of();rays=List.of();
+        casts.clear();bolts.clear();wards.clear();frames=List.of();rays=List.of();shields=List.of();
     }
     private static void fail(RuntimeException e){failed=true;glowDraw=null;darkDraw=null;LOG.error("Celestial GPU disabled; secondary weapon gameplay remains active but visuals unavailable",e);}
 }

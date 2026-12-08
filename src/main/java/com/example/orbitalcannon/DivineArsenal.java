@@ -1,6 +1,7 @@
 package com.example.orbitalcannon;
 
 import com.example.orbitalcannon.network.CelestialBoltPayload;
+import com.example.orbitalcannon.network.AegisStatePayload;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Registry;
@@ -63,8 +64,7 @@ final class DivineArsenal {
             if(delta.lengthSqr()<.0001||player.getLookAngle().dot(delta.normalize())<DivineBalance.SHIELD_DOT)return true;
             if(amount>ward.hp){endWard(ward);return true;}
             ward.hp-=amount;
-            Vec3 from=player.getEyePosition().add(player.getLookAngle().scale(.9));
-            bolt(ward.level,from,from.add(delta.normalize().scale(1.2)));
+            shieldState(ward,AegisStatePayload.HIT);
             Fx.sound(ward.level,player.position(),OrbitalSounds.AEGIS_BLOCK,.65f,1f);
             if(ward.hp<=0)endWard(ward);
             return false;
@@ -157,18 +157,21 @@ final class DivineArsenal {
     }
     private static boolean holdingShield(ServerPlayer p){return p.getMainHandItem().is(SHIELD)||p.getOffhandItem().is(SHIELD);}
     private static boolean valid(Ward w){return w.owner.isAlive()&&w.owner.level()==w.level&&w.level.players().contains(w.owner)&&holdingShield(w.owner)&&w.owner.isShiftKeyDown()&&!w.owner.isSpectator()&&w.ticks>0;}
-    private static void endWard(Ward w){WARDS.remove(w.owner.getUUID(),w);Fx.sound(w.level,w.owner.position(),OrbitalSounds.AEGIS_CLOSE,.6f,1f);}
-    private static void shieldFx(ServerLevel level,ServerPlayer p){
-        Vec3 dir=p.getLookAngle().normalize(),center=p.getEyePosition().add(dir.scale(1.15));
-        Vec3 side=new Vec3(-dir.z,0,dir.x).normalize();
-        if(side.lengthSqr()<.0001)side=new Vec3(1,0,0);
-        Vec3 up=side.cross(dir).normalize();
-        Vec3 prev=null;
-        for(int i=0;i<=6;i++){
-            double a=i*Math.PI/3;
-            Vec3 point=center.add(side.scale(Math.cos(a)*.9)).add(up.scale(Math.sin(a)*1.05));
-            if(prev!=null)bolt(level,prev,point);prev=point;
-        }
+    private static void endWard(Ward w){
+        WARDS.remove(w.owner.getUUID(),w);closeWard(w);
+    }
+    private static void closeWard(Ward w){
+        shieldState(w,AegisStatePayload.CLOSE);
+        if(w.owner.isAlive()&&w.owner.level()==w.level&&w.level.players().contains(w.owner))
+            Fx.sound(w.level,w.owner.position(),OrbitalSounds.AEGIS_CLOSE,.6f,1f);
+    }
+    private static void shieldState(Ward w,int event){
+        int remaining=event==AegisStatePayload.CLOSE?0:w.ticks;
+        int strength=(int)Math.round(Math.max(0,Math.min(1,w.hp/DivineBalance.SHIELD_HP))*1000);
+        var payload=new AegisStatePayload(w.owner.getId(),remaining,strength,event);
+        for(ServerPlayer p:w.level.players())
+            if((p==w.owner||p.distanceToSqr(w.owner.position())<=96.*96.)&&ServerPlayNetworking.canSend(p,AegisStatePayload.TYPE))
+                ServerPlayNetworking.send(p,payload);
     }
     static void tick(MinecraftServer server){
         Set<UUID> nowSneaking=new HashSet<>();
@@ -178,8 +181,10 @@ final class DivineArsenal {
             UUID id=p.getUUID();nowSneaking.add(id);
             // Rising eligible sneak edge only. Depletion cannot regenerate while held.
             if(!SNEAK_HELD.contains(id)){
-                WARDS.put(id,new Ward(level,p));
-                shieldFx(level,p);Fx.sound(level,p.position(),OrbitalSounds.AEGIS_OPEN,.84f,1f);
+                Ward ward=new Ward(level,p);
+                WARDS.put(id,ward);
+                shieldState(ward,AegisStatePayload.OPEN);
+                Fx.sound(level,p.position(),OrbitalSounds.AEGIS_OPEN,.84f,1f);
             }
         }
         SNEAK_HELD.clear();SNEAK_HELD.addAll(nowSneaking);
@@ -203,9 +208,9 @@ final class DivineArsenal {
         var it=WARDS.values().iterator();
         while(it.hasNext()){
             Ward w=it.next();
-            if(!valid(w)){if(w.owner.isAlive()&&w.owner.level()==w.level&&w.level.players().contains(w.owner))Fx.sound(w.level,w.owner.position(),OrbitalSounds.AEGIS_CLOSE,.6f,1f);it.remove();continue;}
-            if(--w.ticks<=0){Fx.sound(w.level,w.owner.position(),OrbitalSounds.AEGIS_CLOSE,.6f,1f);it.remove();}
-            else if(w.ticks%6==0)shieldFx(w.level,w.owner);
+            if(!valid(w)){closeWard(w);it.remove();continue;}
+            if(--w.ticks<=0){closeWard(w);it.remove();}
+            else if(w.ticks%10==0)shieldState(w,AegisStatePayload.UPDATE);
         }
     }
     private static int pack(double x){return (int)Math.round(x*32);}

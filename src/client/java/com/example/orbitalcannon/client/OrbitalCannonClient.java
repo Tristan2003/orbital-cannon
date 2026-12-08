@@ -32,6 +32,8 @@ public final class OrbitalCannonClient implements ClientModInitializer {
                 context.client().execute(()->CelestialGpu.receive(payload,context.client().level)));
         ClientPlayNetworking.registerGlobalReceiver(CelestialBoltPayload.TYPE,(payload,context)->
                 context.client().execute(()->CelestialGpu.receive(payload,context.client().level)));
+        ClientPlayNetworking.registerGlobalReceiver(com.example.orbitalcannon.network.AegisStatePayload.TYPE,(payload,context)->
+                context.client().execute(()->CelestialGpu.receive(payload,context.client().level)));
         // Verified against the Fabric render API dump. Keep other mods'
         // wrappers intact and never alter the player's F1 preference.
         for(Identifier id:new Identifier[]{VanillaHudElements.CROSSHAIR,VanillaHudElements.HOTBAR,

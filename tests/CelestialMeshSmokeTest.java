@@ -22,6 +22,15 @@ public final class CelestialMeshSmokeTest {
         int[] count={0};
         CelestialMesh.bolt((x,y,z,r,g,b,a)->{if(!Double.isFinite(x+y+z)||a<0||a>1)throw new AssertionError("bolt");count[0]++;},0,0,0,0,18,0,2);
         if(count[0]==0||count[0]%4!=0)throw new AssertionError("bolt quads");
-        System.out.println("PASS celestial GPU mesh "+frames+" frames; peak "+peak+" vertices");
+        for(double open:new double[]{0,.01,.5,1})for(double hp:new double[]{0,.5,1})for(double hit:new double[]{0,1}){
+            int[] ward={0};
+            CelestialMesh.aegis((x,y,z,r,g,b,a)->{
+                if(!Double.isFinite(x+y+z)||Math.abs(x)>1.2||Math.abs(y)>1.3||Math.abs(z)>.2||
+                    !Float.isFinite(a)||a<0||a>1)throw new AssertionError("invalid ward vertex");
+                ward[0]++;
+            },open,hp,hit);
+            if(open==0?ward[0]!=0:ward[0]!=408)throw new AssertionError("ward geometry budget "+ward[0]);
+        }
+        System.out.println("PASS celestial GPU mesh "+frames+" frames; peak "+peak+" vertices; Aegis 408 bounded vertices");
     }
 }

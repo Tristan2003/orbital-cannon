@@ -101,6 +101,45 @@ final class CelestialMesh {
         beam(s,ax,ay,az,bx,by,bz,.19,CYAN,.32*f);
         orb(s,bx,by,bz,.15+.32*clamp(age/7.),age*.3,12,f);
     }
+    /**
+     * One continuous convex hexagonal ward in local player space.
+     * Positive depth faces away from the player. Only additive quads;
+     * low-opacity center avoids obscuring first-person aim.
+     */
+    static void aegis(Sink s,double opening,double strength,double flash){
+        double f=clamp(opening),hp=clamp(strength),hit=clamp(flash);
+        if(f<=0)return;
+        double scale=.72+.28*f,energy=(.45+.55*hp)*f;
+        for(int i=0;i<18;i++){
+            double a=i/3.,b=(i+1)/3.;
+            // Surface: subdivided annulus and center with soft transparency.
+            wardBand(s,a,b,0,.50,scale,CYAN,.020*energy,.055*energy+.08*hit);
+            wardBand(s,a,b,.50,.94,scale,VIOLET,.055*energy+.08*hit,.09*energy+.12*hit);
+            // Machined luminous frame, plus an outer violet falloff.
+            wardBand(s,a,b,.94,.985,scale,CYAN,.09*energy,.75*energy);
+            wardBand(s,a,b,.985,1.015,scale,WHITE,.78*energy+.2*hit,.78*energy+.2*hit);
+            wardBand(s,a,b,1.015,1.12,scale,VIOLET,.27*energy+.15*hit,0);
+        }
+        for(int i=0;i<6;i++){
+            // Inner containment ring and six edge-to-center seams, no detached bolts.
+            wardBand(s,i,i+1,.48,.50,scale,CYAN,.26*energy,.20*energy);
+            wardPoint(s,i,.50,scale,CYAN,.12*energy);
+            wardPoint(s,i+.035,.50,scale,CYAN,.12*energy);
+            wardPoint(s,i+.018,.94,scale,CYAN,.32*energy);
+            wardPoint(s,i-.018,.94,scale,CYAN,.32*energy);
+        }
+    }
+    private static void wardBand(Sink s,double a,double b,double r,double R,double scale,int color,double inner,double outer){
+        wardPoint(s,a,r,scale,color,inner);wardPoint(s,a,R,scale,color,outer);
+        wardPoint(s,b,R,scale,color,outer);wardPoint(s,b,r,scale,color,inner);
+    }
+    private static void wardPoint(Sink s,double sector,double radius,double scale,int color,double alpha){
+        double i=Math.floor(sector),t=sector-i,a=Math.PI/6+i*TAU/6,b=a+TAU/6;
+        double x=(Math.cos(a)*(1-t)+Math.cos(b)*t)*radius*.98*scale;
+        double y=(Math.sin(a)*(1-t)+Math.sin(b)*t)*radius*1.13*scale;
+        double depth=(.16*(1-radius*radius))*scale;
+        v(s,x,y,depth,color,alpha);
+    }
     private static void orb(Sink s,double x,double y,double z,double r,double a,int n,double f){
         ring(s,x,y,z,r,.035,.16,.4,a,n,WHITE,f);
         ring(s,x,y,z,r*1.32,.035,.18,1.15,-a,n,CYAN,f*.75);
