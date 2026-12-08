@@ -25,7 +25,8 @@ void main(){
     float t=clamp(along,0.,1.);
     float width=1.;
     if(material==0){
-        float grip=.86+.10*cos(48.*PI*t)+.20*pow(abs(sin(8.*PI*t)),10.);
+        // Restrained machined grip, no accordion-like oscillations.
+        float grip=.93+.035*cos(16.*PI*t)+.055*pow(abs(sin(6.*PI*t)),8.);
         float pommel=.45*exp(-pow((t-.075)*18.,2.));
         float neck=.30*exp(-pow((t-.92)*17.,2.));
         width=(grip+pommel+neck)*smoothstep(0.,.025,t)*(1.-smoothstep(.975,1.,t));

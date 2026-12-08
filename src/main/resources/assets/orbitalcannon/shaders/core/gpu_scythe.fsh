@@ -21,11 +21,11 @@ void main(){
     float pulse=.5+.5*sin(phase*2.-t*30.);
     float bands=.5+.5*sin(PI*46.*t);
     float vein=pow(.5+.5*sin(t*38.+phase*2.+2.*sin(t*17.)),14.);
-    float grain=.5+.5*sin(t*793.+sin(t*171.)*2.);
-    grain=mix(grain,.5,smoothstep(.001,.008,fwidth(t)));
+    // Broad, subtle material variation instead of high frequency transverse stripes.
+    float grain=.5+.5*sin(t*13.+.6*sin(t*29.));
     vec3 silver=vec3(.81,.86,.96);
-    vec3 metal=vec3(.055,.062,.083)*(.72+1.35*diffuse)+silver*(.13+.74*spec);
-    metal*=.85+.30*grain;
+    vec3 metal=vec3(.035,.043,.059)*(.80+1.40*diffuse)+silver*(.09+.48*spec);
+    metal*=.97+.06*grain;
     vec3 violet=vec3(.46,.035,1.);
     vec3 cyan=vec3(.035,.80,1.);
     float runeCell=fract(t*13.-phase/(2.*PI));
@@ -35,15 +35,15 @@ void main(){
     glyph=min(glyph,1.)*(1.-smoothstep(.10,.35,aa));
     vec3 rgb=metal;
     if(material==0){
-        rgb+=silver*.12*pow(bands,15.)+violet*.42*glyph*(.45+.55*pulse);
+        rgb+=silver*.08*pow(bands,15.)+violet*.26*glyph*(.45+.55*pulse);
     }else if(material==1){
         // Dark forged center with bright sharp bevel and narrow flowing veins.
         rgb=mix(metal,vec3(.04,.022,.075),.18);
         rgb+=violet*(.045+.24*vein)*(.55+.45*pulse);
-        rgb+=silver*pow(rim,1.5)*.95+cyan*pow(rim,5.)*.27;
+        rgb+=silver*pow(rim,2.4)*.78+cyan*pow(rim,5.)*.24;
         rgb+=violet*.10*glyph;
     }else if(material==2){
-        rgb=metal*.85+cyan*.78*pow(bands,10.)*(.6+.4*pulse)+violet*rim*.28;
+        rgb=metal*.85+cyan*.58*pow(.5+.5*sin(PI*18.*t),12.)*(.6+.4*pulse)+violet*rim*.22;
     }else if(material==3){
         rgb=violet*(.54+.40*pulse)+cyan*rim*.65+silver*spec*.55;
     }else if(material==4){
