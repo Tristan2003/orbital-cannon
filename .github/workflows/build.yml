@@ -99,6 +99,11 @@ jobs:
           path: build/libs/*.jar
       - name: Test direct scythe renderer switching
         run: python3 tests/validate_scythe_switch.py
+      - name: Divine aim pitch regression
+        run: |
+          mkdir -p build/divine-aim-test
+          javac -d build/divine-aim-test src/client/java/com/example/orbitalcannon/client/DivineAimFrame.java tests/DivineAimFrameSmokeTest.java
+          java -cp build/divine-aim-test com.example.orbitalcannon.client.DivineAimFrameSmokeTest
       - name: GPU Revenant scaffold regression
         run: |
           mkdir -p build/gpu-scythe-test

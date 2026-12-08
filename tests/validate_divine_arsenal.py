@@ -86,3 +86,8 @@ assert 'divine.size()>=48' in gpu and 'divine.clear()' in gpu
 assert 'fields.add(new CelestialOptics.Lens' in gpu
 assert 'divineFrames.isEmpty()' in gpu
 print('PASS dedicated divine geometry, interpolated projectile snapshots, impact and bounded optical integration (source checks)')
+
+assert 'visualOrigin.add(aim.scale(16))' in s
+assert 'horizontal.dot(flat.normalize())' in s
+assert 'DivineAimFrame.basis(dir.x,dir.y,dir.z)' in gpu
+print('PASS scythe effect uses full aim direction; original damage cone retained')

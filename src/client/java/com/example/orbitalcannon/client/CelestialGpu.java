@@ -144,9 +144,11 @@ public final class CelestialGpu {
             double elapsed=ticks(now,s.received()),age=ticks(now,s.began());
             Vec3 dir=s.to().subtract(s.from()).normalize();
             if(dir.lengthSqr()<.0001)dir=new Vec3(0,0,1);
-            Vec3 right=new Vec3(dir.z,0,-dir.x).normalize();
-            if(right.lengthSqr()<.0001)right=new Vec3(1,0,0);
-            Vec3 up=dir.cross(right).normalize();
+            // Right/up/forward form a local aim frame; no flattening of pitch.
+            double[] basis=DivineAimFrame.basis(dir.x,dir.y,dir.z);
+            Vec3 right=new Vec3(basis[0],basis[1],basis[2]);
+            Vec3 up=new Vec3(basis[3],basis[4],basis[5]);
+            dir=new Vec3(basis[6],basis[7],basis[8]);
             Vec3 center=s.kind()==2?s.from().lerp(s.to(),Math.min(1,elapsed)):
                 s.kind()==3?s.to():s.from();
             next.add(new DivineFrame(s.kind(),center,right,up,dir,age,sides));

@@ -131,8 +131,15 @@ final class DivineArsenal {
                     Vec3 push=flat.normalize();mob.push(push.x*1.5,.42,push.z*1.5);
                     damage(level,mob,DivineBalance.SCYTHE_DAMAGE);
                 }
-                // One authored crescent, animated locally rather than six detached bolts.
-                visual(level,visualId(),DivineVisualPayload.SCYTHE,eye.add(0,-.5,0),eye.add(0,-.5,0).add(horizontal));
+                // Visual direction is independent of the original horizontal damage cone.
+                // Longer direction segment improves pitch precision in the 1/32-block payload.
+                // Preserve yaw even at the vertical poles where the look vector has no X/Z.
+                double yaw=Math.toRadians(p.getYRot());
+                Vec3 aim=dir;
+                if(Math.hypot(dir.x,dir.z)<.012)
+                    aim=new Vec3(-Math.sin(yaw)*.012,dir.y,Math.cos(yaw)*.012).normalize();
+                Vec3 visualOrigin=eye.add(0,-.5,0);
+                visual(level,visualId(),DivineVisualPayload.SCYTHE,visualOrigin,visualOrigin.add(aim.scale(16)));
                 Fx.sound(level,p.position(),OrbitalSounds.SCYTHE_SWEEP,.95f,1f);
             }
             case SHIELD -> {return false;}
