@@ -48,9 +48,10 @@ jobs:
       - name: Celestial GPU mesh regression
         run: |
           mkdir -p build/celestial-mesh-test
-          javac -d build/celestial-mesh-test src/client/java/com/example/orbitalcannon/client/CelestialMesh.java src/client/java/com/example/orbitalcannon/client/CelestialOptics.java tests/CelestialMeshSmokeTest.java tests/CelestialOpticsSmokeTest.java
+          javac -d build/celestial-mesh-test src/client/java/com/example/orbitalcannon/client/CelestialMesh.java src/client/java/com/example/orbitalcannon/client/CelestialOptics.java src/client/java/com/example/orbitalcannon/client/CelestialVolumes.java tests/CelestialMeshSmokeTest.java tests/CelestialOpticsSmokeTest.java tests/CelestialVolumesSmokeTest.java
           java -cp build/celestial-mesh-test com.example.orbitalcannon.client.CelestialMeshSmokeTest
           java -cp build/celestial-mesh-test com.example.orbitalcannon.client.CelestialOpticsSmokeTest
+          java -cp build/celestial-mesh-test com.example.orbitalcannon.client.CelestialVolumesSmokeTest
       - name: Install headless OpenGL dependencies
         run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libgl1-mesa-dri libegl-mesa0
       - name: Celestial radiance GLSL compile and link
@@ -59,6 +60,10 @@ jobs:
         run: |
           python3 tests/validate_celestial_refraction_gl.py
           python3 tests/validate_celestial_refraction_gl.py --zero-to-one
+      - name: Celestial volumetric shader regression
+        run: |
+          python3 tests/validate_celestial_volume_gl.py
+          python3 tests/validate_celestial_volume_gl.py --zero-to-one
       - name: Main, secondary and collapse refraction shader regressions
         run: |
           python3 tests/validate_scene_resonance_gl.py --lensing-only

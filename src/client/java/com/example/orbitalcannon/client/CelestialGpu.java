@@ -26,6 +26,7 @@ public final class CelestialGpu {
     private static final Matrix4f SHADER_PARAMS=new Matrix4f();
     private static final CelestialShader SHADER=new CelestialShader();
     private static final CelestialRefraction REFRACTION=new CelestialRefraction();
+    private static final CelestialVolumeRenderer VOLUME=new CelestialVolumeRenderer();
     private static Matrix4f lensView;
     private static com.mojang.renderpearl.api.buffers.GpuBufferSlice lensProjection;
     private static boolean shaderDrawFailed,customGlow;
@@ -67,6 +68,10 @@ public final class CelestialGpu {
                     for(Frame f:frames)CelestialOptics.collect(fields,f.kind(),f.age(),
                             f.center().x-preparedCamera.x,f.center().y-preparedCamera.y,f.center().z-preparedCamera.z);
                     REFRACTION.render(ctx.gameRenderer(),lensView,lensProjection,CelestialOptics.bounded(fields,quality));
+                    var volumes=new ArrayList<CelestialVolumes.Field>();
+                    for(Frame f:frames)CelestialVolumes.collect(volumes,f.kind(),f.age(),
+                            f.center().x-preparedCamera.x,f.center().y-preparedCamera.y,f.center().z-preparedCamera.z);
+                    VOLUME.render(ctx.gameRenderer(),lensView,lensProjection,CelestialVolumes.bounded(volumes,quality),quality);
                 }
             }finally{endFrame();}
         });
@@ -192,7 +197,7 @@ public final class CelestialGpu {
     public static void close(){
         endFrame();
         if(buffer!=null){buffer.close();buffer=null;}
-        REFRACTION.close();SHADER.close();shaderDrawFailed=false;customGlow=false;preparedCamera=null;
+        VOLUME.close();REFRACTION.close();SHADER.close();shaderDrawFailed=false;customGlow=false;preparedCamera=null;
         casts.clear();armour.clear();bolts.clear();frames=List.of();rays=List.of();
     }
     private static void fail(RuntimeException e){failed=true;glowDraw=null;darkDraw=null;LOG.error("Celestial GPU disabled; secondary weapon gameplay remains active but visuals unavailable",e);}
