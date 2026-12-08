@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.animation.state.BoneSnapshot;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import org.joml.Quaternionf;
+import org.joml.Matrix4f;
 /** GeckoLib owns model animation and normal item submission. Existing GPU
  * world ability visuals remain independent. */
 final class EdenAppleRenderer extends GeoItemRenderer<EdenAppleItem>{
@@ -56,7 +56,7 @@ final class EdenAppleRenderer extends GeoItemRenderer<EdenAppleItem>{
                 if(root!=null){root.rotate(pose);root.scale(pose);}
                 var driver=snapshot(pass,EdenPolygonMesh.DRIVERS[rig.role()]);
                 if(driver!=null&&rig.role()!=0)
-                    pose.mulPose(new Quaternionf().rotationAxis(driver.getRotY()*rig.turns(),rig.x(),rig.y(),rig.z()));
+                    pose.mulPose(new Matrix4f().rotation(driver.getRotY()*rig.turns(),rig.x(),rig.y(),rig.z()));
                 pose.translate(-.5f,-.94f,-.5f);
                 int color=rig.role()==0?0xFFFFFFFF:tint;
                 var vs=part.vertices();
