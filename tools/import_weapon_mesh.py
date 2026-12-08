@@ -11,7 +11,8 @@ import trimesh
 
 MAX_TRIANGLES=24000
 NS='assets/orbitalcannon/'
-def emit_pack(parts, out, metadata):
+def emit_pack(parts, out, metadata, item='void_scythe'):
+    if item not in ('void_scythe','eden_apple'):raise ValueError('Unsupported item')
     if not 1<=len(parts)<=32: raise ValueError('Expected 1–32 materials')
     total=sum(len(p[0]) for p in parts)
     if not 0<total<=MAX_TRIANGLES*3: raise ValueError('Triangle budget exceeded')
@@ -21,17 +22,18 @@ def emit_pack(parts, out, metadata):
     for i,(vertices,image) in enumerate(parts):
         vertices=np.asarray(vertices,dtype=np.float32)
         if vertices.ndim!=2 or vertices.shape[1]!=8 or len(vertices)%3 or not np.isfinite(vertices).all(): raise ValueError('Invalid vertex stream')
-        path=f'textures/weapon_mesh/scythe_{i}.png'
+        prefix='scythe' if item=='void_scythe' else 'eden'
+        path=f'textures/weapon_mesh/{prefix}_{i}.png'
         raw=path.encode('ascii')
-        data.write(struct.pack('>H',len(raw))+raw+struct.pack('>?i',False,len(vertices)))
+        data.write(struct.pack('>H',len(raw))+raw+struct.pack('>?i',item=='eden_apple',len(vertices)))
         data.write(vertices.astype('>f4').tobytes())
         image=image.convert('RGBA')
         image.thumbnail((2048,2048),Image.Resampling.LANCZOS)
         buf=io.BytesIO();image.save(buf,format='PNG')
         files[NS+path]=buf.getvalue()
-    files[NS+'weapon_mesh/void_scythe.ehm']=data.getvalue()
-    files[NS+'items/void_scythe.json']=json.dumps({'model':{'type':'minecraft:special','base':'orbitalcannon:item/void_scythe','model':{'type':'orbitalcannon:weapon_mesh','mesh':'orbitalcannon:weapon_mesh/void_scythe.ehm'}}},indent=2)
-    files['pack.mcmeta']=json.dumps({'pack':{'description':'Event Horizon | Native Scythe Mesh Prototype','min_format':[97,1],'max_format':[97,1]}})
+    files[NS+f'weapon_mesh/{item}.ehm']=data.getvalue()
+    files[NS+f'items/{item}.json']=json.dumps({'model':{'type':'minecraft:special','base':'orbitalcannon:item/'+item,'model':{'type':'orbitalcannon:weapon_mesh','mesh':'orbitalcannon:weapon_mesh/'+item+'.ehm'}},**({'hand_animation_on_swap':False} if item=='eden_apple' else {})},indent=2)
+    files['pack.mcmeta']=json.dumps({'pack':{'description':'Event Horizon | Native '+item.replace('_',' ').title()+' Preview','min_format':[97,1],'max_format':[97,1]}})
     files['MODEL-SOURCE.json']=json.dumps(metadata,indent=2)
     out.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
@@ -57,7 +59,7 @@ def diagnostic(out):
         tri(a,b,c);tri((a[0],a[1],-.025),(c[0],c[1],-.025),(b[0],b[1],-.025))
     emit_pack([(verts,Image.new('RGBA',(4,4),(147,171,209,255)))],out,{'author':'Event Horizon','source':'original diagnostic geometry','purpose':'renderer smoke test only'})
 
-def import_glb(path,out,author,source,license_name):
+def import_glb(path,out,author,source,license_name,item='void_scythe'):
     if path.stat().st_size>100*1024*1024:raise ValueError('GLB too large')
     raw=path.read_bytes()
     if len(raw)<20 or raw[:4]!=b'glTF' or struct.unpack_from('<I',raw,4)[0]!=2:raise ValueError('Expected GLB 2.0')
@@ -97,16 +99,18 @@ def import_glb(path,out,author,source,license_name):
     if sum(len(v) for v,_ in parts)>MAX_TRIANGLES*3:raise ValueError('Triangle budget exceeded')
     xyz=np.concatenate([v[:,:3] for v,_ in parts]);lo=xyz.min(axis=0);hi=xyz.max(axis=0);span=float(max(hi-lo))
     if not np.isfinite(span) or span<=0:raise ValueError('Empty mesh extent')
+    scale,center=(.86,np.array([.5,.94,.5])) if item=='eden_apple' else (1.9,.5)
     for verts,_ in parts:
-        verts[:,:3]=(verts[:,:3]-(lo+hi)/2)*1.9/span+0.5
-    emit_pack(parts,out,{'author':author,'source':source,'license':license_name,'source_sha256':hashlib.sha256(raw).hexdigest(),'modifications':'Normalized scale and center, flattened static nodes, retained triangle positions/normals and UVs, baked base color factor, resized textures to <=2048. No PBR maps.'})
+        verts[:,:3]=(verts[:,:3]-(lo+hi)/2)*scale/span+center
+    emit_pack(parts,out,{'author':author,'source':source,'license':license_name,'source_sha256':hashlib.sha256(raw).hexdigest(),'modifications':'Normalized scale and center, flattened static nodes, retained triangle positions/normals and UVs, baked base color factor, resized textures to <=2048. No PBR maps.'},item=item)
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('glb',type=Path,nargs='?');p.add_argument('--output',type=Path,default=Path('build/design-packs/native-scythe-prototype.zip'))
+    p.add_argument('--item',choices=('void_scythe','eden_apple'),default='void_scythe')
     p.add_argument('--diagnostic',action='store_true');p.add_argument('--author');p.add_argument('--source');p.add_argument('--license')
     a=p.parse_args()
     if a.diagnostic:diagnostic(a.output)
     else:
         if not all((a.glb,a.author,a.source,a.license)):p.error('GLB import requires source, author and licence')
-        import_glb(a.glb,a.output,a.author,a.source,a.license)
+        import_glb(a.glb,a.output,a.author,a.source,a.license,item=a.item)
 if __name__=='__main__':main()

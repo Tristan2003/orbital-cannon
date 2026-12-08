@@ -11,3 +11,8 @@ run/
 *.iml
 .env
 
+
+# Local editable artwork and backups (explicitly commit final approved exports)
+/asset-studio/blockbench/
+/asset-studio/blender/
+/asset-studio/backups/

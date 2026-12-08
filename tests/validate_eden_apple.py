@@ -38,14 +38,16 @@ assert set(animations)=={'eden.idle','eden.switch','eden.attack','eden.charge'}
 assert all(set(anim['bones'])<=names for anim in animations.values())
 assert json.loads((a/item).read_text())['model']['model']['type']=='geckolib:geckolib'
 data=(a/texture).read_bytes()
-assert data[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',data[16:24])==(64,64)
+assert data[:8]==b'\x89PNG\r\n\x1a\n'
+w,h=struct.unpack('>II',data[16:24])
+assert (w,h)==(geo['description']['texture_width'],geo['description']['texture_height']) and 1<=w<=2048 and 1<=h<=2048
 i=8;compressed=b''
 while i<len(data):
     n=struct.unpack('>I',data[i:i+4])[0];kind=data[i+4:i+8];part=data[i+8:i+8+n]
     assert zlib.crc32(kind+part)==struct.unpack('>I',data[i+8+n:i+12+n])[0]
     if kind==b'IDAT':compressed+=part
     i+=12+n
-assert len(zlib.decompress(compressed))==64*(64*4+1)
+assert zlib.decompress(compressed)  # PNG may be indexed, RGB or RGBA after Blockbench export
 jars=[p for p in Path('build/libs').glob('*.jar') if not p.name.endswith('-sources.jar')]
 with zipfile.ZipFile(max(jars,key=lambda p:p.stat().st_size)) as jar:
     for path in (model,animation,texture,item,'models/item/eden_apple.json'):

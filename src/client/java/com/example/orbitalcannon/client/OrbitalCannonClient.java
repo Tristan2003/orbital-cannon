@@ -25,6 +25,7 @@ public final class OrbitalCannonClient implements ClientModInitializer {
         CelestialGpu.initialize(settings);
         SeraphArmorRenderer.register();
         EdenAppleRenderer.register();
+        WeaponMeshRenderer.register(); // Optional Blender polygon preview packs.
         RelicTooltips.register();
         RelicPreferences.load();
         ClientPlayNetworking.registerGlobalReceiver(com.example.orbitalcannon.network.RelicStatePayload.TYPE,(payload,context)->
