@@ -16,6 +16,23 @@ public final class RelicTimeline {
         // Active rings settle to the deployed pose. Immediate casts deploy over eight ticks.
         return 16+Math.min(7,(int)Math.max(0,a));
     }
+    /** Eight baked inspection poses over 1.6 seconds. */
+    public static int inspection(double ticks){
+        if(ticks<0||ticks>=32)return 0;
+        return 1+Math.min(7,(int)(ticks/4));
+    }
+    /** Four recoil poses, no camera movement. */
+    public static int recoil(double ticks){
+        if(ticks<0||ticks>=6)return 0;
+        return 9+Math.min(3,(int)(ticks/1.5));
+    }
+    /** Reverse deployed geometry after the recoil hold; returns -1 for idle. */
+    public static int retract(int startPose,double ticks){
+        if(ticks<0||ticks>=12)return -1;
+        if(ticks<4)return startPose;
+        int step=(int)(ticks-4);
+        return Math.max(16,startPose-step);
+    }
     public static double progress(int kind,int age,double elapsed){
         int d=charging(kind,age)?charge(kind):duration(kind)-charge(kind);
         if(d<=0)return 1;

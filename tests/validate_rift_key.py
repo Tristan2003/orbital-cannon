@@ -4,6 +4,8 @@ root=Path('src/main/resources')
 a=root/'assets/orbitalcannon'
 def load(p):return json.loads(p.read_text())
 item=load(a/'items/orbital_remote.json')['model']
+assert item['index']==125
+item=item['fallback']
 assert item['type']=='minecraft:composite'
 dispatch=item['models'][1]
 assert dispatch['property']=='minecraft:custom_model_data' and dispatch['index']==127

@@ -25,6 +25,7 @@ public final class OrbitalCannonClient implements ClientModInitializer {
         CelestialGpu.initialize(settings);
         SeraphArmorRenderer.register();
         RelicTooltips.register();
+        RelicPreferences.load();
         ClientPlayNetworking.registerGlobalReceiver(com.example.orbitalcannon.network.RelicStatePayload.TYPE,(payload,context)->
                 context.client().execute(()->RelicPresentation.receive(context.client(),payload)));
         ClientPlayNetworking.registerGlobalReceiver(CelestialVisualPayload.TYPE,(payload,context)->
@@ -42,13 +43,19 @@ public final class OrbitalCannonClient implements ClientModInitializer {
                 if(!GpuProbe.suppressVanillaHud())original.extractRenderState(g,delta);
             });
         }
+        var category=KeyMapping.Category.register(Identifier.fromNamespaceAndPath("orbitalcannon","studio"));
         var studioKey=KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.orbitalcannon.studio",InputConstants.Type.KEYBOARD,InputConstants.KEY_F8,
-                KeyMapping.Category.register(Identifier.fromNamespaceAndPath("orbitalcannon","studio"))));
+                "key.orbitalcannon.studio",InputConstants.Type.KEYBOARD,InputConstants.KEY_F8,category));
+        var inspectKey=KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.orbitalcannon.inspect",InputConstants.Type.KEYBOARD,InputConstants.KEY_I,category));
+        var hudKey=KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.orbitalcannon.relic_hud",InputConstants.Type.KEYBOARD,InputConstants.KEY_F9,category));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             TargetHudState.tick(mc);
             RelicPresentation.tick(mc);
             TargetHudState.updateAim(mc);
+            while(inspectKey.consumeClick())RelicPresentation.inspect(mc);
+            while(hudKey.consumeClick())if(mc.gui.screen()==null&&mc.gui.overlay()==null)RelicPreferences.toggleHud();
             while(studioKey.consumeClick()){
                 if(mc.level!=null && mc.player!=null && mc.gui.screen()==null && mc.gui.overlay()==null)
                     mc.gui.setScreen(new StudioScreen());
@@ -62,6 +69,7 @@ public final class OrbitalCannonClient implements ClientModInitializer {
             Minecraft mc=Minecraft.getInstance();
             if(mc.player==null||mc.level==null||mc.gui.screen()!=null||mc.gui.overlay()!=null
                     ||GpuProbe.holdingRemote(mc)||GpuProbe.realStrike()||GpuProbe.blackoutVisible()||GpuProbe.suppressVanillaHud())return;
+            if(!RelicPreferences.hud()||RelicPresentation.inspecting())return;
             int kind=RelicPresentation.held(mc);
             if(kind<0)return;
             int w=g.guiWidth(),h=g.guiHeight(),cx=w/2,cy=h/2;

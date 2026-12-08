@@ -8,6 +8,9 @@ for name in ('judgement_spear','seraph_halo','choir_cannon','cherub_array'):
     assert recipe['result']['id']=='orbitalcannon:'+name
     assert set(''.join(recipe['pattern']).replace(' ',''))==set(recipe['key'])
     item=json.loads((a/'items'/f'{name}.json').read_text())
+    outer=item['model']
+    assert outer['type']=='minecraft:range_dispatch' and outer['index']==125
+    item['model']=outer['fallback']
     assert item['model']['type']=='minecraft:composite'
     assert item['hand_animation_on_swap'] is False
     chassis,dispatch=item['model']['models']
@@ -133,3 +136,22 @@ assert s.count('eligibleMob(')>=7 and s.count('nearestMob(')==3
 assert 'if(amount<=0||!eligibleMob(target))return;' in s
 assert 'all mobs, including pets' in json.loads((a/'lang/en_us.json').read_text())['tooltip.orbitalcannon.relic.reusable']
 print('PASS all-mob targeting, player exclusion and retained full Rift set protection (source checks)')
+
+# Hand pose dispatch wraps rather than replaces the normal animated model.
+for name in ('judgement_spear','seraph_halo','choir_cannon','cherub_array','orbital_remote'):
+    outer=json.loads((a/'items'/f'{name}.json').read_text())['model']
+    assert outer['index']==125 and outer['fallback']['type']=='minecraft:composite'
+    expected=12 if name in ('judgement_spear','choir_cannon') else 8
+    assert [e['threshold'] for e in outer['entries']]==list(range(1,expected+1))
+    poses=[]
+    for entry in outer['entries']:
+        p=a/'models'/(entry['model']['model'].split(':')[1]+'.json')
+        j=json.loads(p.read_text())
+        assert j['parent']=='orbitalcannon:item/'+name
+        for side in ('firstperson_righthand','firstperson_lefthand'):
+            assert len(j['display'][side]['rotation'])==3 and len(j['display'][side]['translation'])==3
+        poses.append(json.dumps(j,sort_keys=True))
+    assert len(set(poses))==expected
+assert 'index==125' in mix
+assert 'RelicPreferences.toggleHud()' in (client/'OrbitalCannonClient.java').read_text()
+print('PASS hand pose dispatch and persistent HUD toggle')

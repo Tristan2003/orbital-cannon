@@ -46,5 +46,7 @@
   "subtitles.orbitalcannon.rift_lock": "Rift Key acquires target",
   "subtitles.orbitalcannon.rift_commit": "Rift Key commits strike",
   "subtitles.orbitalcannon.rift_cancel": "Rift Key releases target",
-  "subtitles.orbitalcannon.relic_reject": "Relic activation rejected"
+  "subtitles.orbitalcannon.relic_reject": "Relic activation rejected",
+  "key.orbitalcannon.inspect": "Inspect held relic",
+  "key.orbitalcannon.relic_hud": "Toggle secondary relic HUD"
 }

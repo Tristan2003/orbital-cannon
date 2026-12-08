@@ -17,6 +17,12 @@ public abstract class RiftKeyModelMixin {
             at=@At("HEAD"),cancellable=true,require=0)
     private void orbitalcannon$frame(ItemStack stack,ClientLevel level,ItemOwner owner,int seed,CallbackInfoReturnable<Float> cir){
         int index=((CustomModelDataProperty)(Object)this).index();
+        if(index==125){
+            int kind=OrbitalCannonMod.livingRelicKind(stack.getItem());
+            if(kind>=0||OrbitalCannonMod.ORBITAL_REMOTE!=null&&stack.is(OrbitalCannonMod.ORBITAL_REMOTE))
+                cir.setReturnValue((float)com.example.orbitalcannon.client.RelicPresentation.handPose(stack,level,kind));
+            return;
+        }
         if(index==127&&OrbitalCannonMod.ORBITAL_REMOTE!=null&&stack.is(OrbitalCannonMod.ORBITAL_REMOTE)){
             long time=Math.floorMod(System.nanoTime(),1_600_000_000L);
             cir.setReturnValue((float)(time*24L/1_600_000_000L));
