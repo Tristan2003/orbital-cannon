@@ -23,12 +23,18 @@ import java.util.*;
 public final class CelestialGpu {
     private static final org.slf4j.Logger LOG=LoggerFactory.getLogger("OrbitalCannon/CelestialGPU");
     private static final Matrix4f IDENTITY=new Matrix4f();
+    private static final Matrix4f SHADER_PARAMS=new Matrix4f();
+    private static final CelestialShader SHADER=new CelestialShader();
+    private static boolean shaderDrawFailed,customGlow;
+    private static Vec3 preparedCamera;
+    private static int quality;
     private static final Vector4f WHITE=new Vector4f(1,1,1,1);
     private static final Vector3f ZERO=new Vector3f();
     private record Cast(ClientLevel world,int kind,int age,Vec3 center,Vec3 previous,long time){}
     private record Bolt(ClientLevel world,Vec3 from,Vec3 to,long time){}
     private record Frame(int kind,double age,Vec3 center){}
     private static final Map<Integer,Cast> casts=new LinkedHashMap<>();
+    private static final Map<Integer,Cast> armour=new LinkedHashMap<>();
     private static final List<Bolt> bolts=new ArrayList<>();
     private static List<Frame> frames=List.of();
     private static List<Bolt> rays=List.of();
@@ -41,7 +47,8 @@ public final class CelestialGpu {
     private static long extractedTime;
     private CelestialGpu(){}
     static void initialize(RenderSettings settings){
-        if(settings.mode()==RenderSettings.Mode.VANILLA)return;
+        if(settings.mode()==RenderSettings.Mode.VANILLA){LOG.warn("VANILLA mode disables GPU-only celestial weapon visuals");return;}
+        quality=settings.quality().ordinal()+1;
         sides=Math.min(40,settings.quality().sides);
         try{
             glow=register("celestial_glow",new BlendFunction(BlendFactor.SRC_ALPHA,BlendFactor.ONE));
@@ -60,12 +67,13 @@ public final class CelestialGpu {
     }
     private static Vec3 pos(int x,int y,int z){return new Vec3(x/32.,y/32.,z/32.);}
     static void receive(CelestialVisualPayload p,ClientLevel world){
-        if(glow==null||failed||world==null||p.kind()<0||p.kind()>3||p.age()<0||p.age()>240)return;
-        Cast old=casts.get(p.id());
+        if(glow==null||failed||world==null||p.kind()<0||p.kind()>5||p.age()<0||p.age()>240)return;
+        var store=p.kind()>=4?armour:casts;
+        Cast old=store.get(p.id());
         if(old!=null&&old.world()==world&&p.age()<old.age())return;
-        if(old==null&&casts.size()>=16)casts.remove(casts.keySet().iterator().next());
+        if(old==null&&store.size()>=16)store.remove(store.keySet().iterator().next());
         Vec3 center=pos(p.x(),p.y(),p.z());
-        casts.put(p.id(),new Cast(world,p.kind(),p.age(),center,old!=null&&old.world()==world?old.center():center,System.nanoTime()));
+        store.put(p.id(),new Cast(world,p.kind(),p.age(),center,old!=null&&old.world()==world?old.center():center,System.nanoTime()));
     }
     static void receive(CelestialBoltPayload p,ClientLevel world){
         if(glow==null||failed||world==null)return;
@@ -88,6 +96,11 @@ public final class CelestialGpu {
             next.add(new Frame(s.kind(),age,s.kind()==3||s.kind()==0&&s.age()<24?
                     s.previous().lerp(s.center(),Math.min(1,dt/3.)):s.center()));
         }
+        armour.values().removeIf(s->s.world()!=ctx.level()||ticks(now,s.time())>14);
+        for(Cast s:armour.values()){
+            double dt=ticks(now,s.time());
+            next.add(new Frame(s.kind(),dt,s.previous().lerp(s.center(),Math.min(1,dt/3.))));
+        }
         frames=List.copyOf(next);rays=List.copyOf(bolts);
     }
     private static void prepare(LevelTerrainRenderContext ctx){
@@ -98,11 +111,17 @@ public final class CelestialGpu {
             glowCompiled=RenderSystem.getCompiledPipelineNullable(glow);
             darkCompiled=RenderSystem.getCompiledPipelineNullable(dark);
             if(glowCompiled==null||darkCompiled==null||glowCompiled.isClosed()||darkCompiled.isClosed())return;
+            customGlow=false;
+            if(!shaderDrawFailed){
+                var advanced=SHADER.getOrCompile();
+                if(advanced!=null&&!advanced.isClosed()){glowCompiled=advanced;customGlow=true;}
+            }
             if(buffer==null)buffer=new StagedVertexBuffer(()->"Event Horizon celestial arsenal",RenderType.SMALL_BUFFER_SIZE);
             used=true;
             darkDraw=buffer.appendDraw(dark.getVertexFormatBinding(0),PrimitiveTopology.QUADS,RenderSystem.getProjectionType().vertexSorting());
             var dv=buffer.getVertexBuilder(darkDraw);
             Vec3 camera=ctx.levelState().cameraRenderState.pos;
+            preparedCamera=camera;
             CelestialMesh.Sink shadow=(x,y,z,r,g,b,a)->dv.addVertex((float)x,(float)y,(float)z).setColor(r,g,b,a);
             for(Frame f:frames)CelestialMesh.shadow(shadow,f.kind(),f.age(),f.center().x-camera.x,f.center().y-camera.y,f.center().z-camera.z,sides);
             for(int i=0;i<4;i++)shadow.vertex(0,0,-1,0,0,0,0);
@@ -120,12 +139,25 @@ public final class CelestialGpu {
         if(failed||drawn||glowDraw==null||darkDraw==null)return;
         drawn=true;
         try{
-            var transforms=RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(),WHITE,ZERO,IDENTITY);
+            var view=RenderSystem.getModelViewMatrixCopy();
+            var transforms=RenderSystem.getDynamicUniforms().writeTransform(view,WHITE,ZERO,IDENTITY);
             submit(pass,darkCompiled,darkDraw,transforms);
-            submit(pass,glowCompiled,glowDraw,transforms);
-            if(!reported){reported=true;LOG.info("Celestial GPU mesh submitted; particle fallback retained");}
+            try{
+                if(customGlow&&preparedCamera!=null){
+                    float seconds=Math.floorMod(System.nanoTime(),256_000_000_000L)/1_000_000_000f;
+                    SHADER_PARAMS.identity().m00(quality).m30(wrap(preparedCamera.x)).m31(wrap(preparedCamera.y)).m32(wrap(preparedCamera.z)).m33(seconds);
+                    transforms=RenderSystem.getDynamicUniforms().writeTransform(view,WHITE,ZERO,SHADER_PARAMS);
+                }
+                submit(pass,glowCompiled,glowDraw,transforms);
+                if(!reported){reported=true;LOG.info("Celestial GPU mesh submitted; shader={} particle-free",customGlow);}
+            }catch(RuntimeException e){
+                if(!customGlow)throw e;
+                shaderDrawFailed=true;
+                LOG.error("Celestial shader draw failed; stock GPU geometry next frame",e);
+            }
         }catch(RuntimeException e){fail(e);}
     }
+    private static float wrap(double v){return (float)(v-Math.floor(v/256.)*256.);}
     private static void submit(RenderPass pass,CompiledRenderPipeline pipeline,StagedVertexBuffer.Draw draw,
             com.mojang.renderpearl.api.buffers.GpuBufferSlice transforms){
         var info=buffer.getExecuteInfo(draw);
@@ -145,7 +177,8 @@ public final class CelestialGpu {
     public static void close(){
         endFrame();
         if(buffer!=null){buffer.close();buffer=null;}
-        casts.clear();bolts.clear();frames=List.of();rays=List.of();
+        SHADER.close();shaderDrawFailed=false;customGlow=false;preparedCamera=null;
+        casts.clear();armour.clear();bolts.clear();frames=List.of();rays=List.of();
     }
-    private static void fail(RuntimeException e){failed=true;glowDraw=null;darkDraw=null;LOG.error("Celestial GPU disabled; particle fallback remains",e);}
+    private static void fail(RuntimeException e){failed=true;glowDraw=null;darkDraw=null;LOG.error("Celestial GPU disabled; secondary weapon gameplay remains active but visuals unavailable",e);}
 }

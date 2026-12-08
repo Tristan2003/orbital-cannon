@@ -2,8 +2,8 @@ package com.example.orbitalcannon.client;
 public final class CelestialMeshSmokeTest {
     public static void main(String[] args){
         int peak=0,frames=0;
-        for(int n:new int[]{12,24,40,64})for(int kind=0;kind<4;kind++){
-            int life=new int[]{42,120,59,239}[kind];
+        for(int n:new int[]{12,24,40,64})for(int kind=0;kind<6;kind++){
+            int life=new int[]{42,120,59,239,14,14}[kind];
             for(double age=0;age<=life;age+=.5){
                 int[] count={0};
                 CelestialMesh.Sink sink=(x,y,z,r,g,b,a)->{

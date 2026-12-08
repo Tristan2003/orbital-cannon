@@ -52,6 +52,8 @@ jobs:
           java -cp build/celestial-mesh-test com.example.orbitalcannon.client.CelestialMeshSmokeTest
       - name: Install headless OpenGL dependencies
         run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libgl1-mesa-dri libegl-mesa0
+      - name: Celestial radiance GLSL compile and link
+        run: python3 tests/validate_celestial_shader_gl.py
       - name: Main, secondary and collapse refraction shader regressions
         run: |
           python3 tests/validate_scene_resonance_gl.py --lensing-only

@@ -9,8 +9,6 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -108,14 +106,10 @@ final class CelestialArsenal {
     }
     static void tick(MinecraftServer server){
         ACTIVE.removeIf(CelestialArsenal::tickCast);
-        // Restrained angelic aura, only around complete sets.
+        // Armour cosmetics now use the same GPU-only presentation channel.
         for(ServerPlayer p:server.getPlayerList().getPlayers()){
             if(!p.isAlive()||p.isSpectator()||!RiftArmor.fullSet(p)||p.tickCount%12!=0)continue;
-            double angle=p.tickCount*.13;
-            for(int i=0;i<3;i++){
-                double a=angle+i*Math.PI*2/3;
-                light((ServerLevel)p.level(),p.getX()+Math.cos(a)*.8,p.getY()+1.15+.25*Math.sin(a*2),p.getZ()+Math.sin(a)*.8,i==0);
-            }
+            armourVisual((ServerLevel)p.level(),p,4);
         }
     }
     static void clear(){ACTIVE.clear();}
@@ -135,15 +129,7 @@ final class CelestialArsenal {
         if(c.kind==Kind.CHOIR)return tickChoir(c);
         c.deflectionFx=0;
         if(c.kind==Kind.JUDGEMENT){
-            if(c.age%4==0){
-                double t=c.age/(double)c.kind.duration;
-                ring(c.level,c.center,3.0-2.2*t,.16,40,c.age*.18);
-                tiltedRing(c.level,c.center.add(0,3.6-2.1*t,0),1.5-.85*t,.65,28,-c.age*.16);
-                singularity(c.level,c.center.add(0,.8,0),.45+.35*t,c.age*.25);
-            }
             if(c.age==c.kind.duration){
-                orbitalBeam(c.level,c.center);
-                shockwave(c.level,c.center,3.0,c.age);
                 Fx.sound(c.level,c.center,OrbitalSounds.SHAFT_CONTACT,1.2f,1.45f);
                 List<LivingEntity> victims=new ArrayList<>();
                 for(Entity e:c.level.getAllEntities())
@@ -154,14 +140,6 @@ final class CelestialArsenal {
                 return true;
             }
         }else{
-            if(c.age%4==0){
-                double a=c.age*.12;
-                ring(c.level,c.center,9,.15,60,a);
-                ring(c.level,c.center,8.6+.25*Math.sin(a),2.3,48,-a);
-                tiltedRing(c.level,c.center.add(0,4.0,0),7.5,.22,48,a);
-                tiltedRing(c.level,c.center.add(0,4.0,0),3.5,.70,32,-a*1.3);
-                singularity(c.level,c.center.add(0,3.8,0),.9,a);
-            }
             if(c.age%30==0)Fx.sound(c.level,c.center,OrbitalSounds.HEART_PULSE,.55f,1.6f);
             for(Entity e:c.level.getAllEntities()){
                 if(!e.isAlive()||e.isPassenger()||e==c.owner)continue;
@@ -180,7 +158,7 @@ final class CelestialArsenal {
                     e.push((ux*.9-v.x)*.65,(.12-v.y)*.4,(uz*.9-v.z)*.65);
                     // Bound the added deflection visuals independently of projectile count.
                     if(c.age%4==0 && c.deflectionFx++<2)
-                        curvedRay(c.level,e.position(),e.position().add(ux*2,.35,uz*2),6,c.age*.1);
+                        visualBolt(c,e.position(),e.position().add(ux*2,.35,uz*2));
                 }
             }
             if(c.age>=c.kind.duration)return true;
@@ -210,9 +188,6 @@ final class CelestialArsenal {
     private static Vec3 offset(Vec3 center,CelestialPattern.Point p){
         return center.add(p.x(),p.y(),p.z());
     }
-    private static void mote(ServerLevel level,Vec3 p){
-        singularity(level,p,.34,p.x*.3+p.z*.2);
-    }
     private static void damage(Cast c,LivingEntity target,int amount){
         if(!hostile(target))return;
         var source=c.level.getServer().createCommandSourceStack().withLevel(c.level).withPosition(c.center).withSuppressedOutput();
@@ -220,23 +195,11 @@ final class CelestialArsenal {
     }
     private static boolean tickChoir(Cast c){
         if(c.age<CelestialPattern.CHOIR_CHARGE){
-            if(c.age%3==0){
-                for(int i=0;i<CelestialPattern.SENTINELS;i++){
-                    Vec3 node=offset(c.center,CelestialPattern.choirNode(c.age,i));
-                    mote(c.level,node);
-                    curvedRay(c.level,node,c.center.add(0,1.0,0),7,c.age*.12+i);
-                }
-                ring(c.level,c.center,5.5*(1-.7*c.age/(double)CelestialPattern.CHOIR_CHARGE),.14,40,c.age*.13);
-                singularity(c.level,c.center.add(0,1.0,0),.5,c.age*.18);
-            }
             if(c.age%6==0)Fx.sound(c.level,c.center,OrbitalSounds.HEART_PULSE,.72f,.85f+c.age*.025f);
         }else{
             double radius=CelestialPattern.waveRadius(c.age);
             if(c.age==CelestialPattern.CHOIR_CHARGE)
                 Fx.sound(c.level,c.center,OrbitalSounds.DISCHARGE_CRACK,1.1f,1.55f);
-            if(c.age%2==0||c.age==c.kind.duration-1){
-                shockwave(c.level,c.center,radius,c.age);
-            }
             // The advancing shockwave affects each hostile once per cast.
             List<LivingEntity> victims=new ArrayList<>();
             for(Entity e:c.level.getAllEntities()){
@@ -268,19 +231,10 @@ final class CelestialArsenal {
     }
     private static void bolt(Cast c,Vec3 from,LivingEntity target,int amount){
         Vec3 to=target.position().add(0,.8,0);
-        int samples=Math.max(2,Math.min(18,(int)Math.ceil(from.distanceTo(to))));
         visualBolt(c,from,to);
-        curvedRay(c.level,from,to,samples,c.age*.15);
-        singularity(c.level,to,.28,c.age*.13);
         damage(c,target,amount);
     }
     private static boolean tickCherub(Cast c){
-        if(c.age%3==0){
-            for(int i=0;i<CelestialPattern.SENTINELS;i++){
-                Vec3 node=offset(c.center,CelestialPattern.cherubNode(c.age,i));
-                mote(c.level,node);
-            }
-        }
         // Six sentinels fire in succession rather than six packets of damage
         // in the same tick. Visibility is checked from the caster.
         if(c.age>0&&c.age%5==0){
@@ -300,10 +254,7 @@ final class CelestialArsenal {
                 for(int i=0;i<CelestialPattern.SENTINELS;i++){
                     Vec3 from=offset(c.center,CelestialPattern.cherubNode(c.age,i));
                     visualBolt(c,from,to);
-                    curvedRay(c.level,from,to,14,c.age*.12+i);
                 }
-                shockwave(c.level,to,1.5,c.age);
-                singularity(c.level,to,.65,c.age*.12);
                 damage(c,target,18);
                 Fx.sound(c.level,to,OrbitalSounds.SHAFT_CONTACT,.8f,1.6f);
             }
@@ -311,74 +262,13 @@ final class CelestialArsenal {
         return ++c.age>=c.kind.duration;
     }
     static void shield(ServerLevel level,LivingEntity e){
-        Vec3 at=e.position();
-        ring(level,at,1.15,.3,12,e.tickCount*.08);
-        ring(level,at,.95,1.65,12,-e.tickCount*.08);
+        armourVisual(level,e,5);
     }
-    private static void ring(ServerLevel level,Vec3 p,double radius,double y,int count,double phase){
-        for(int i=0;i<count;i++){
-            double a=phase+i*Math.PI*2/count;
-            light(level,p.x+radius*Math.cos(a),p.y+y,p.z+radius*Math.sin(a),i%3==0);
-        }
-    }
-    // Shared singularity palette: white radiance, cyan plasma, violet orbital
-    // traces and dark ink. These are server-synchronized vanilla particles,
-    // not depth-aware shader refraction or opaque event horizons.
-    private static void light(ServerLevel level,double x,double y,double z,boolean plasma){
-        emit(level,plasma?ParticleTypes.SOUL_FIRE_FLAME:ParticleTypes.END_ROD,x,y,z);
-    }
-    private static void emit(ServerLevel level,ParticleOptions particle,double x,double y,double z){
-        Vec3 at=new Vec3(x,y,z);
-        for(ServerPlayer p:level.players())if(p.distanceToSqr(at)<=128.*128.)
-            level.sendParticles(p,particle,true,true,x,y,z,1,0,0,0,0);
-    }
-    private static void tiltedRing(ServerLevel level,Vec3 p,double radius,double tilt,int count,double phase){
-        double ct=Math.cos(tilt),st=Math.sin(tilt),cp=Math.cos(phase),sp=Math.sin(phase);
-        for(int i=0;i<count;i++){
-            double a=i*Math.PI*2/count;
-            double x=radius*Math.cos(a),z=radius*Math.sin(a)*ct;
-            light(level,p.x+x*cp-z*sp,p.y+radius*Math.sin(a)*st,p.z+x*sp+z*cp,i%3!=0);
-        }
-    }
-    private static void singularity(ServerLevel level,Vec3 p,double radius,double phase){
-        emit(level,ParticleTypes.SQUID_INK,p.x,p.y,p.z);
-        tiltedRing(level,p,radius,.35,12,phase);
-        for(int i=0;i<4;i++){
-            double a=phase+i*Math.PI/2;
-            emit(level,ParticleTypes.REVERSE_PORTAL,p.x+Math.cos(a)*radius*1.4,p.y+.15*Math.sin(a*2),p.z+Math.sin(a)*radius*1.4);
-        }
-    }
-    private static void orbitalBeam(ServerLevel level,Vec3 p){
-        // Preserve the original 50-block visual reach; dense axial samples and
-        // two intertwined plasma filaments make a single luminous column.
-        for(int i=0;i<=120;i++){
-            double y=i*50.0/120.0;
-            light(level,p.x,p.y+y,p.z,false);
-            if(i%3==0){
-                double a=i*.24;
-                double r=.44+.22*Math.sin(Math.PI*i/120.);
-                light(level,p.x+r*Math.cos(a),p.y+y,p.z+r*Math.sin(a),true);
-                light(level,p.x-r*Math.cos(a),p.y+y,p.z-r*Math.sin(a),true);
-            }
-            if(i%10==0)emit(level,ParticleTypes.REVERSE_PORTAL,p.x,p.y+y,p.z);
-        }
-        singularity(level,p.add(0,.65,0),.8,0);
-        tiltedRing(level,p.add(0,.4,0),1.7,.3,32,.7);
-    }
-    private static void shockwave(ServerLevel level,Vec3 p,double radius,int age){
-        ring(level,p,radius,.24,64,age*.09);
-        ring(level,p,Math.max(.1,radius-.4),.60,40,-age*.11);
-        tiltedRing(level,p.add(0,.55,0),Math.max(.1,radius*.86),.12,28,age*.07);
-    }
-    private static void curvedRay(ServerLevel level,Vec3 from,Vec3 to,int samples,double phase){
-        double dx=to.x-from.x,dz=to.z-from.z,n=Math.hypot(dx,dz);
-        double sx=n>1e-6?-dz/n:1,sz=n>1e-6?dx/n:0;
-        for(int j=0;j<=samples;j++){
-            double t=j/(double)samples;
-            Vec3 q=from.lerp(to,t);
-            double bow=Math.sin(Math.PI*t)*.65*Math.sin(phase);
-            light(level,q.x+sx*bow,q.y+.25*Math.sin(Math.PI*t),q.z+sz*bow,j%3!=0);
-        }
+    private static void armourVisual(ServerLevel level,LivingEntity e,int kind){
+        Vec3 p=e.position();
+        // Separate negative key space for armour, two independent channels per entity.
+        int key=-2*e.getId()-(kind-4)-1;
+        sendVisual(level,p,new CelestialVisualPayload(key,kind,0,pack(p.x),pack(p.y),pack(p.z)));
     }
     private CelestialArsenal(){}
 }

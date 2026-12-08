@@ -27,6 +27,7 @@ final class CelestialMesh {
                     column(s,x,y+front,z,height-front,width,n,WHITE,fade);
                     column(s,x,y+front,z,height-front,width*2.8,n,CYAN,fade*.20);
                     column(s,x,y+front,z,height-front,width*4.8,n,VIOLET,fade*.09);
+                    column(s,x,y+front,z,height-front,width*7.2,n,CYAN,fade*.025);
                     if(d>=2){
                         ring(s,x,y+.22,z,.5+Math.min(3.2,d*.42),.08,.55,0,a,n,CYAN,fade);
                         ring(s,x,y+.5,z,.4+Math.min(2.8,d*.34),.06,.28,.25,-a,n,WHITE,fade);
@@ -68,6 +69,15 @@ final class CelestialMesh {
                 }
                 ring(s,x,y+2.1,z,2.4,.025,.12,.12,a,n,CYAN,.35);
             }
+            case 4 -> {
+                double f=.32*Math.sin(Math.PI*clamp(age/14.));
+                ring(s,x,y+1.05,z,.87,.025,.12,.42,a,16,CYAN,f);
+            }
+            case 5 -> {
+                double f=clamp(1-age/14.);
+                ring(s,x,y+.30,z,1.15,.045,.20,.12,a,20,WHITE,f);
+                ring(s,x,y+1.65,z,.95,.045,.20,.5,-a,20,CYAN,f);
+            }
             default -> {}
         }
     }
@@ -97,6 +107,9 @@ final class CelestialMesh {
         ring(s,x,y,z,r,.035,.16,.4,a,n,WHITE,f);
         ring(s,x,y,z,r*1.32,.035,.18,1.15,-a,n,CYAN,f*.75);
         ring(s,x,y,z,r*1.7,.035,.20,.18,a*.7,n,VIOLET,f*.35);
+        // Broad luminous annulus with radially fading edges, like an accretion disk.
+        ring(s,x,y,z,r*1.35,r*.12,r*.42,.40,a,n,CYAN,f*.36);
+        ring(s,x,y,z,r*1.65,r*.06,r*.30,.40,a,n,VIOLET,f*.24);
     }
     private static void ring(Sink s,double x,double y,double z,double r,double w,double halo,double tilt,double phase,int n,int col,double f){
         for(int i=0;i<n;i++){
