@@ -151,9 +151,18 @@ final class CelestialMesh {
             double arc=kind==0?Math.toRadians(40):Math.toRadians(55);
             for(int i=0;i<n;i++){
                 double u=i/(double)n,w=(i+1)/(double)n;
-                crescent(s,kind,u,w,radius,arc,.50,CYAN,fade*.16);
-                crescent(s,kind,u,w,radius,arc,.18,kind==0?WHITE:VIOLET,fade*.85);
-                crescent(s,kind,u,w,radius-.28,arc,.10,VIOLET,fade*.44);
+                if(kind==0){
+                    crescent(s,kind,u,w,radius,arc,.50,CYAN,fade*.16);
+                    crescent(s,kind,u,w,radius,arc,.18,WHITE,fade*.85);
+                    crescent(s,kind,u,w,radius-.28,arc,.10,VIOLET,fade*.44);
+                }else{
+                    // Broad feathered wake plus two thin, high-contrast cutting edges.
+                    crescent(s,kind,u,w,radius-.13,arc,.88,VIOLET,fade*.24);
+                    crescent(s,kind,u,w,radius-.30,arc,.38,VIOLET,fade*.55);
+                    crescent(s,kind,u,w,radius,arc,.22,CYAN,fade*.78);
+                    crescent(s,kind,u,w,radius+.02,arc,.075,WHITE,fade*.98);
+                    crescent(s,kind,u,w,radius-.52,arc,.095,VIOLET,fade*.60);
+                }
             }
         }else if(kind==2){
             // A single luminous head with a continuous tapered accretion wake.
@@ -194,7 +203,7 @@ final class CelestialMesh {
     private static void slashPoint(Sink s,int kind,double t,double radius,double arc,double edge,int color,double alpha){
         double a=(2*t-1)*arc,taper=Math.pow(Math.max(0,Math.sin(Math.PI*t)),.65);
         double r=Math.max(.05,radius+edge*taper),x=Math.sin(a)*r,z=Math.cos(a)*r;
-        double y=kind==0?x*.56-.20+edge*.20:Math.sin(Math.PI*t)*.28+edge*.45;
+        double y=kind==0?x*.56-.20+edge*.20:Math.sin(Math.PI*t)*.46+x*.12+edge*.83;
         v(s,x,y,z,color,alpha*taper);
     }
     private static void orb(Sink s,double x,double y,double z,double r,double a,int n,double f){

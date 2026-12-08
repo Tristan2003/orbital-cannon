@@ -8,7 +8,9 @@ final class GpuScytheDesign {
         {5,16,6,0}, {5,16,6,1}, {5,16,6,2}, {5,16,6,3}
     };
     static final double PI=Math.PI;
-    static final float MIN_X=-1.0f,MAX_X=1.55f,MIN_Y=-1.10f,MAX_Y=1.58f,MIN_Z=-.33f,MAX_Z=.33f;
+    // Special item coordinates are unit-space, with grip near (.5,.5,.5).
+    static final float PIVOT_X=.80f,PIVOT_Y=.70f,PIVOT_Z=.50f;
+    static final float MIN_X=-1.10f,MAX_X=1.66f,MIN_Y=-1.10f,MAX_Y=1.72f,MIN_Z=-.33f,MAX_Z=.33f;
     static int vertexCount(){int n=0;for(var p:PIECES)n+=4*p[1]*p[2];return n;}
     record Sample(float x,float y,float z,float dx,float dy,float dz){}
     static Sample sample(int kind,double t,double v,double phase,int index){
@@ -23,7 +25,8 @@ final class GpuScytheDesign {
                 y=.65+.61*Math.sin(PI*t)-.48*t-.20*Math.pow(t,6);
                 double tx=1.30-.60*Math.pow(t,4),ty=.61*PI*Math.cos(PI*t)-.48-1.20*Math.pow(t,5);
                 double len=Math.hypot(tx,ty);
-                dx=-.255*ty/len*c;dy=.255*tx/len*c;dz=.073*s;
+                // Broad blade with a shallow diamond bevel, not a round tube.
+                dx=-.32*ty/len*c;dy=.32*tx/len*c;dz=.038*Math.copySign(1.-Math.abs(c),s);
             }
             case 2 -> { // counter-rotating tilted collars with visible moving lobes
                 double q=t*2*PI+(index%2==0?1:-1)*phase*2*PI;
@@ -41,7 +44,7 @@ final class GpuScytheDesign {
             case 4 -> { // backward counter-hook, separate from forward crescent
                 x=-.31-.42*t;y=.71+.29*Math.sin(PI*t)+.06*t;
                 double tx=-.42,ty=.29*PI*Math.cos(PI*t)+.06,len=Math.hypot(tx,ty);
-                dx=-.10*ty/len*c;dy=.10*tx/len*c;dz=.048*s;
+                dx=-.12*ty/len*c;dy=.12*tx/len*c;dz=.026*Math.copySign(1.-Math.abs(c),s);
             }
             case 5 -> { // four curved cage ribs around the core
                 double q=index*PI*.5+.16*Math.sin(PI*t);

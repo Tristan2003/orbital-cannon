@@ -24,7 +24,7 @@ import java.util.function.Consumer;
  * unless the explicit opt-in resource pack is enabled. */
 final class GpuScytheRenderer implements NoDataSpecialModelRenderer {
     private static final Identifier SHADER=Identifier.fromNamespaceAndPath("orbitalcannon","core/gpu_scythe");
-    private static RenderType type;
+    private static RenderType type,haloType;
     private static final org.slf4j.Logger LOG=LoggerFactory.getLogger("EventHorizon/GpuScythe");
     private static boolean submitted;
     private static final Path ENABLED=Path.of("config","orbitalcannon-gpu-scythe.enabled");
@@ -45,9 +45,18 @@ final class GpuScytheRenderer implements NoDataSpecialModelRenderer {
             .withColorTargetState(new ColorTargetState(new BlendFunction(BlendFactor.ONE,BlendFactor.ZERO)))
             .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL,true)).build());
         type=RenderType.create("event_horizon_gpu_scythe",RenderSetup.builder(pipeline).withForcedSolidModelPhase().createRenderSetup());
+        var glowShader=Identifier.fromNamespaceAndPath("orbitalcannon","core/gpu_scythe_halo");
+        var glowPipeline=RenderPipelines.register(RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
+            .withLocation(Identifier.fromNamespaceAndPath("orbitalcannon","pipeline/gpu_scythe_halo"))
+            .withVertexShader(glowShader).withFragmentShader(glowShader)
+            .withVertexBinding(0,DefaultVertexFormat.POSITION_TEX_COLOR)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS).withCull(false)
+            .withColorTargetState(new ColorTargetState(new BlendFunction(BlendFactor.SRC_ALPHA,BlendFactor.ONE)))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL,false)).build());
+        haloType=RenderType.create("event_horizon_gpu_scythe_halo",RenderSetup.builder(glowPipeline).withForcedSolidModelPhase().createRenderSetup());
     }
     @Override public void getExtents(Consumer<Vector3fc> out){
-        for(int i=0;i<8;i++)out.accept(new Vector3f((i&1)==0?GpuScytheDesign.MIN_X:GpuScytheDesign.MAX_X,(i&2)==0?GpuScytheDesign.MIN_Y:GpuScytheDesign.MAX_Y,(i&4)==0?GpuScytheDesign.MIN_Z:GpuScytheDesign.MAX_Z));
+        for(int i=0;i<8;i++)out.accept(new Vector3f(((i&1)==0?GpuScytheDesign.MIN_X:GpuScytheDesign.MAX_X)+GpuScytheDesign.PIVOT_X,((i&2)==0?GpuScytheDesign.MIN_Y:GpuScytheDesign.MAX_Y)+GpuScytheDesign.PIVOT_Y,((i&4)==0?GpuScytheDesign.MIN_Z:GpuScytheDesign.MAX_Z)+GpuScytheDesign.PIVOT_Z));
     }
     @Override public void submit(PoseStack pose,SubmitNodeCollector collector,int light,int overlay,boolean foil,int outline){
         if(type==null)return;
@@ -55,6 +64,11 @@ final class GpuScytheRenderer implements NoDataSpecialModelRenderer {
         final float phase=(float)((System.nanoTime()/1e9)%8.0/8.0);
         collector.submitCustomGeometry(pose,type,(p,b)->{
             for(int[] part:GpuScytheDesign.PIECES)tube(p,b,part[0],part[1],part[2],phase,part[3]);
+        });
+        // Only the energy rail and reactor have a soft additive shell. No full-screen bloom.
+        if(haloType!=null)collector.submitCustomGeometry(pose,haloType,(p,b)->{
+            tube(p,b,6,32,8,phase,0);
+            tube(p,b,3,12,8,phase,0);
         });
     }
     private static void tube(PoseStack.Pose p,VertexConsumer b,int kind,int rows,int sides,float phase,int collar){
@@ -73,7 +87,7 @@ final class GpuScytheRenderer implements NoDataSpecialModelRenderer {
         Vector3f delta=p.pose().transformDirection(dx,dy,dz,new Vector3f());
         float extent=delta.length();
         if(extent>1e-8f)delta.div(extent);else delta.set(0,1,0);
-        b.addVertex(p,x,y,z).setUv(kind*2+t,extent).setColor(encode(delta.x),encode(delta.y),encode(delta.z),Math.round(phase*255));
+        b.addVertex(p,x+GpuScytheDesign.PIVOT_X,y+GpuScytheDesign.PIVOT_Y,z+GpuScytheDesign.PIVOT_Z).setUv(kind*2+t,extent).setColor(encode(delta.x),encode(delta.y),encode(delta.z),Math.round(phase*255));
     }
     private static int encode(float v){return Math.round(Math.max(0,Math.min(1,v*.5f+.5f))*255);}
     record Unbaked() implements NoDataSpecialModelRenderer.Unbaked{

@@ -108,6 +108,8 @@ jobs:
         run: |
           python3 tests/validate_gpu_scythe_gl.py
           python3 tests/validate_gpu_scythe_gl.py --zero-to-one
+          python3 tests/validate_gpu_scythe_halo_gl.py
+          python3 tests/validate_gpu_scythe_halo_gl.py --zero-to-one
       - name: Package optional GPU scythe
         run: |
           mkdir -p build/design-packs

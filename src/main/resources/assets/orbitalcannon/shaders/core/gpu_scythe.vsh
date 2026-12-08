@@ -32,8 +32,8 @@ void main(){
     }else if(material==1){
         // Broad forged root, narrowing curved blade, nine sharpened teeth.
         float root=mix(1.32,.24,pow(t,.72));
-        float teeth=.88+.12*cos(t*PI*18.);
-        width=(root+.13*pow(t,2.))*teeth*(.97+.03*sin(phase+t*15.));
+        float teeth=.965+.035*cos(t*PI*18.);
+        width=(root+.13*pow(t,2.))*teeth*(.99+.01*sin(phase+t*15.));
         width*=1.-smoothstep(.96,1.,t);
     }else if(material==2){
         width=1.+.19*cos(t*PI*12.+phase*2.);

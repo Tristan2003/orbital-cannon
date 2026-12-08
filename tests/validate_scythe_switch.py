@@ -14,6 +14,7 @@ with tempfile.TemporaryDirectory() as tmp:
     shutil.copyfile(original,target)
     s.ITEM.parent.mkdir(parents=True)
     shutil.copyfile(original,s.ITEM)
+    s.ITEM.write_text(json.dumps(s.GPU_OLD))
     s.select('gpu')
     assert json.loads(s.ITEM.read_text())==s.GPU and s.MARKER.exists()
     for p in ('weapon_mesh/void_scythe.ehm','textures/weapon_mesh/scythe_0.png','weapon_mesh/desolate_scythe_source.json'):
