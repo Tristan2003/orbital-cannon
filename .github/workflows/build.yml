@@ -91,6 +91,12 @@ jobs:
         with:
           name: orbital-cannon-jar
           path: build/libs/*.jar
+      - name: Validate and package sourced arsenal preview
+        run: python3 tools/package_sourced_arsenal.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sourced-arsenal-resource-pack
+          path: build/design-packs/event-horizon-quaternius-arsenal.zip
       - name: Publish verified weapon atlas to development branch
         if: github.ref == 'refs/heads/visuals/singularity-arsenal'
         run: |
