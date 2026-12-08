@@ -1,0 +1,137 @@
+[
+  {
+    "weapon": "seraph_blade",
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://github.com/trebeljahr/quaternius-showcase/blob/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/rpg_items_pack/Sword_big.glb",
+    "source_git_blob": "37609dd2aeaadc969673d0cf11c9f2fd27280bf4",
+    "original_pack": "https://quaternius.com/packs/ultimaterpg.html",
+    "triangles": 830,
+    "cuboids": 33,
+    "grid": [
+      8,
+      48,
+      2
+    ]
+  },
+  {
+    "weapon": "judgement_spear",
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://github.com/trebeljahr/quaternius-showcase/blob/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/medieval_weapons_pack/Spear.glb",
+    "source_git_blob": "32453de78544e74b4461b25482cd86b3252970ae",
+    "original_pack": "https://quaternius.com/packs/medievalweapons.html",
+    "triangles": 1202,
+    "cuboids": 12,
+    "grid": [
+      3,
+      48,
+      2
+    ]
+  },
+  {
+    "weapon": "void_scythe",
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://github.com/trebeljahr/quaternius-showcase/blob/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/medieval_weapons_pack/Scythe.glb",
+    "source_git_blob": "be496056bbaaf22576ef77121bcd1402d8d8baa5",
+    "original_pack": "https://quaternius.com/packs/medievalweapons.html",
+    "triangles": 1310,
+    "cuboids": 78,
+    "grid": [
+      27,
+      48,
+      3
+    ]
+  },
+  {
+    "weapon": "event_horizon_bow",
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://github.com/trebeljahr/quaternius-showcase/blob/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/rpg_items_pack/Bow_Golden.glb",
+    "source_git_blob": "0f9e35da90d09787b17947913a441a5148a9d6a7",
+    "original_pack": "https://quaternius.com/packs/ultimaterpg.html",
+    "triangles": 776,
+    "cuboids": 54,
+    "grid": [
+      3,
+      48,
+      14
+    ]
+  },
+  {
+    "weapon": "aegis_shield",
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://github.com/trebeljahr/quaternius-showcase/blob/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/medieval_weapons_pack/Shield_Heater_2.glb",
+    "source_git_blob": "3a46607aa4d38044cfb453ebc7d26bb01df3a65c",
+    "original_pack": "https://quaternius.com/packs/medievalweapons.html",
+    "triangles": 1272,
+    "cuboids": 410,
+    "grid": [
+      38,
+      48,
+      12
+    ]
+  },
+  {
+    "weapon": "seraph_halo",
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://github.com/trebeljahr/quaternius-showcase/blob/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/rpg_items_pack/Ring4.glb",
+    "source_git_blob": "8d5e8b77b8599de02bd2da65ec06eec9f18239e9",
+    "original_pack": "https://quaternius.com/packs/ultimaterpg.html",
+    "triangles": 384,
+    "cuboids": 184,
+    "grid": [
+      42,
+      48,
+      8
+    ]
+  },
+  {
+    "weapon": "cherub_array",
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://github.com/trebeljahr/quaternius-showcase/blob/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/rpg_items_pack/Crystal4.glb",
+    "source_git_blob": "3abbf4ef2696346c332fdb144c9e37fd5dd3c81e",
+    "original_pack": "https://quaternius.com/packs/ultimaterpg.html",
+    "triangles": 30,
+    "cuboids": 667,
+    "grid": [
+      35,
+      36,
+      35
+    ]
+  },
+  {
+    "weapon": "orbital_remote",
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://github.com/trebeljahr/quaternius-showcase/blob/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/rpg_items_pack/Key3.glb",
+    "source_git_blob": "d1fa8451b1c819bc66f65d2d18bd3e8d3512fec2",
+    "original_pack": "https://quaternius.com/packs/ultimaterpg.html",
+    "triangles": 744,
+    "cuboids": 56,
+    "grid": [
+      21,
+      48,
+      4
+    ]
+  },
+  {
+    "weapon": "choir_cannon",
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "source": "https://github.com/trebeljahr/quaternius-showcase/blob/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/modular_sci_fi_guns_pack/Sniper_3.glb",
+    "source_git_blob": "961b345f93b9b46ae7f4bc2daecbb192318d0fbf",
+    "original_pack": "https://quaternius.com/packs/scifimodularguns.html",
+    "triangles": 4898,
+    "cuboids": 52,
+    "grid": [
+      3,
+      12,
+      48
+    ]
+  }
+]

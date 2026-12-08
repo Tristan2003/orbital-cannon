@@ -1,0 +1,36 @@
+{
+  "hand_animation_on_swap": false,
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:using_item",
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "orbitalcannon:item/event_horizon_bow"
+    },
+    "on_true": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:use_duration",
+      "scale": 0.05,
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "orbitalcannon:item/event_horizon_bow_draw_0"
+      },
+      "entries": [
+        {
+          "threshold": 0.55,
+          "model": {
+            "type": "minecraft:model",
+            "model": "orbitalcannon:item/event_horizon_bow_draw_1"
+          }
+        },
+        {
+          "threshold": 1,
+          "model": {
+            "type": "minecraft:model",
+            "model": "orbitalcannon:item/event_horizon_bow_draw_2"
+          }
+        }
+      ]
+    }
+  }
+}

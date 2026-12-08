@@ -5,7 +5,7 @@
     "property": "minecraft:using_item",
     "on_false": {
       "type": "minecraft:model",
-      "model": "orbitalcannon:item/event_horizon_bow"
+      "model": "orbitalcannon:item/imported/event_horizon_bow"
     },
     "on_true": {
       "type": "minecraft:range_dispatch",
@@ -13,21 +13,21 @@
       "scale": 0.05,
       "fallback": {
         "type": "minecraft:model",
-        "model": "orbitalcannon:item/event_horizon_bow_draw_0"
+        "model": "orbitalcannon:item/imported/event_horizon_bow_draw_0"
       },
       "entries": [
         {
           "threshold": 0.55,
           "model": {
             "type": "minecraft:model",
-            "model": "orbitalcannon:item/event_horizon_bow_draw_1"
+            "model": "orbitalcannon:item/imported/event_horizon_bow_draw_1"
           }
         },
         {
           "threshold": 1,
           "model": {
             "type": "minecraft:model",
-            "model": "orbitalcannon:item/event_horizon_bow_draw_2"
+            "model": "orbitalcannon:item/imported/event_horizon_bow_draw_2"
           }
         }
       ]

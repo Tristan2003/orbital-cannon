@@ -3,7 +3,7 @@ import json,struct,zlib
 root=Path('src/main/resources')
 a=root/'assets/orbitalcannon'
 def load(p):return json.loads(p.read_text())
-item=load(a/'items/orbital_remote.json')['model']
+item=load(Path('design-packs/legacy-arsenal/assets/orbitalcannon/items/orbital_remote.json'))['model']
 assert item['index']==125
 item=item['fallback']
 assert item['type']=='minecraft:composite'

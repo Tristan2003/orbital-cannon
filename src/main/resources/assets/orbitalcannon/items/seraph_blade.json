@@ -1,6 +1,7 @@
 {
+  "hand_animation_on_swap": false,
   "model": {
     "type": "minecraft:model",
-    "model": "orbitalcannon:item/seraph_blade"
+    "model": "orbitalcannon:item/imported/seraph_blade"
   }
 }
