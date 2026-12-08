@@ -23,8 +23,20 @@ with zipfile.ZipFile(jar) as z:
     for n in names:
         item=root/'items'/f'{n}.json'
         former=legacy/'assets/orbitalcannon/items'/f'{n}.json'
-        assert item.read_bytes()==former.read_bytes(),n
         assert z.read('assets/orbitalcannon/items/'+n+'.json')==item.read_bytes()
+        source=root/'weapon_mesh/desolate_scythe_source.json'
+        if n=='void_scythe' and source.exists():
+            model=json.loads(item.read_text())['model']
+            assert model=={'type':'minecraft:special','base':'orbitalcannon:item/void_scythe','model':{'type':'orbitalcannon:weapon_mesh','mesh':'orbitalcannon:weapon_mesh/void_scythe.ehm'}}
+            meta=json.loads(source.read_text())
+            assert meta['triangles']==3940 and meta['default_model'] is True and 'CC-BY-4.0' in meta['license']
+            for path,key in [('weapon_mesh/void_scythe.ehm','mesh_sha256'),('textures/weapon_mesh/scythe_0.png','runtime_texture_sha256')]:
+                data=(root/path).read_bytes()
+                assert hashlib.sha256(data).hexdigest()==meta[key]
+                assert z.read('assets/orbitalcannon/'+path)==data
+            assert z.read('assets/orbitalcannon/weapon_mesh/desolate_scythe_source.json')==source.read_bytes()
+            continue
+        assert item.read_bytes()==former.read_bytes(),n
         refs=list(leaves(json.loads(item.read_text())['model']))
         assert refs and all(not r.startswith('orbitalcannon:item/imported/') for r in refs)
         for ref in refs:
@@ -42,4 +54,4 @@ out.parent.mkdir(parents=True,exist_ok=True)
 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
     for p in sorted(legacy.rglob('*')):
         if p.is_file():z.write(p,p.relative_to(legacy).as_posix())
-print('PASS all nine original weapon model definitions in the actual JAR; ambientCG atlas retained; sourced pack optional')
+print('PASS default weapon routes and JAR contents; verified Desolate Scythe if installed; ambientCG atlas retained')
