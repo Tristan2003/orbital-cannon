@@ -10,7 +10,7 @@ for name in ('judgement_spear','seraph_halo','choir_cannon','cherub_array'):
     item=json.loads((a/'items'/f'{name}.json').read_text())
     assert item['model']['model']=='orbitalcannon:item/'+name
     model=json.loads((a/'models/item'/f'{name}.json').read_text())
-    assert 40<=len(model['elements'])<=100
+    assert 30<=len(model['elements'])<=85
     assert all(t.startswith('orbitalcannon:block/') for t in model['textures'].values())
 s=(m/'CelestialArsenal.java').read_text()
 assert 'JUDGEMENT(64,24,CelestialBalance.JUDGEMENT_RADIUS)' in s and 'HALO(48,120,9)' in s

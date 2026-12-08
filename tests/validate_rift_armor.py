@@ -52,5 +52,8 @@ for line in geo.splitlines():
     dims=[float(v.rstrip('f')) for v in values.group(2).split(',')]
     w,h,d=dims[3:6]
     assert 0<=material<8 and 2*(w+d)<=64 and h+d<=64
-assert geo.count('new Piece(')>=120
+assert 90<=geo.count('new Piece(')<=150
 print('PASS refined armour geometry and isolated material UV cells')
+
+# Broad crown and three stacked shoulder plates per arm are baked geometry.
+assert 'heroic pixel-armour silhouette' in geo

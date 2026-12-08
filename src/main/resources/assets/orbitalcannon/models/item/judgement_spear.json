@@ -8,7 +8,7 @@
   "display": {
     "gui": {
       "rotation": [
-        22,
+        23,
         35,
         -25
       ],
@@ -18,9 +18,9 @@
         0
       ],
       "scale": [
-        0.55,
-        0.55,
-        0.55
+        0.53,
+        0.53,
+        0.53
       ]
     },
     "ground": {
@@ -128,2069 +128,1468 @@
   },
   "elements": [
     {
-      "name": "Titanium shaft",
+      "name": "Obsidian staff",
       "from": [
-        7.175,
-        -5,
+        6.9,
+        -5.5,
+        6.9
+      ],
+      "to": [
+        9.1,
+        15.5,
+        9.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            0.2,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            0.9,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Wrapped handle",
+      "from": [
+        6.675,
+        -3.05,
+        6.675
+      ],
+      "to": [
+        9.325,
+        4.45,
+        9.325
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.25,
+            8.4,
+            11.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.25,
+            8.4,
+            11.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.25,
+            8.4,
+            11.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            8.4,
+            11.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.25,
+            8.2,
+            11.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.25,
+            8.9,
+            11.75,
+            15.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Forged band",
+      "from": [
+        6.5,
+        -5.3,
+        6.5
+      ],
+      "to": [
+        9.5,
+        -4.5,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.25,
+            0.2,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.25,
+            0.9,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Forged band",
+      "from": [
+        6.5,
+        -3.9,
+        6.5
+      ],
+      "to": [
+        9.5,
+        -3.1,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.25,
+            0.2,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.25,
+            0.9,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Forged band",
+      "from": [
+        6.5,
+        4.2,
+        6.5
+      ],
+      "to": [
+        9.5,
+        5,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.25,
+            0.2,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.25,
+            0.9,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Forged band",
+      "from": [
+        6.5,
+        5.7,
+        6.5
+      ],
+      "to": [
+        9.5,
+        6.5,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.25,
+            0.2,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.25,
+            0.9,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Forged band",
+      "from": [
+        6.5,
+        10.3,
+        6.5
+      ],
+      "to": [
+        9.5,
+        11.1,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.25,
+            0.2,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.25,
+            0.9,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Forged band",
+      "from": [
+        6.5,
+        11.6,
+        6.5
+      ],
+      "to": [
+        9.5,
+        12.4,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.25,
+            0.2,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.25,
+            0.9,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Silver pommel",
+      "from": [
+        6.45,
+        -6.05,
+        6.45
+      ],
+      "to": [
+        9.55,
+        -4.95,
+        9.55
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.25,
+            0.2,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.25,
+            0.9,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Emitter socket",
+      "from": [
+        6,
+        11.55,
+        6.1
+      ],
+      "to": [
+        10,
+        14.25,
+        9.9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            0.2,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            0.9,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Stepped blade base",
+      "from": [
+        4.5,
+        12.1,
+        6.65
+      ],
+      "to": [
+        6.7,
+        15.7,
+        9.35
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.25,
+            0.2,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.25,
+            0.9,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          5.6,
+          13.9,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Crown fang",
+      "from": [
+        3.65,
+        14.9,
+        6.6
+      ],
+      "to": [
+        5.75,
+        19.9,
+        9.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            0.2,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            0.9,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          4.7,
+          17.4,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Forged blade edge",
+      "from": [
+        3.975,
+        15.35,
+        6.27
+      ],
+      "to": [
+        4.625,
+        19.85,
+        6.69
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.25,
+            0.2,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.25,
+            0.9,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          4.3,
+          17.6,
+          6.48
+        ],
+        "axis": "z",
+        "angle": -22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Inset rune",
+      "from": [
+        5.05,
+        15.25,
+        6.35
+      ],
+      "to": [
+        5.55,
+        17.15,
+        6.55
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            12.25,
+            0.2,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            12.25,
+            0.9,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          5.3,
+          16.2,
+          6.45
+        ],
+        "axis": "z",
+        "angle": -22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Stepped blade base",
+      "from": [
+        9.3,
+        12.1,
+        6.65
+      ],
+      "to": [
+        11.5,
+        15.7,
+        9.35
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.25,
+            0.2,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.25,
+            0.9,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.4,
+          13.9,
+          8
+        ],
+        "axis": "z",
+        "angle": 22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Crown fang",
+      "from": [
+        10.25,
+        14.9,
+        6.6
+      ],
+      "to": [
+        12.35,
+        19.9,
+        9.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            0.2,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            0.9,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          11.3,
+          17.4,
+          8
+        ],
+        "axis": "z",
+        "angle": 22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Forged blade edge",
+      "from": [
+        11.375,
+        15.35,
+        6.27
+      ],
+      "to": [
+        12.025,
+        19.85,
+        6.69
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.25,
+            0.2,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.25,
+            0.9,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          11.7,
+          17.6,
+          6.48
+        ],
+        "axis": "z",
+        "angle": 22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Inset rune",
+      "from": [
+        10.45,
+        15.25,
+        6.35
+      ],
+      "to": [
+        10.95,
+        17.15,
+        6.55
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            12.25,
+            0.2,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            12.25,
+            0.9,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.7,
+          16.2,
+          6.45
+        ],
+        "axis": "z",
+        "angle": 22.5,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Forged crown 0",
+      "from": [
+        10.79,
+        16.0245,
         7.175
       ],
       "to": [
-        8.825,
-        15,
+        11.61,
+        18.7755,
         8.825
       ],
       "faces": {
         "north": {
           "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "south": {
           "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "east": {
           "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "west": {
           "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "up": {
           "uv": [
-            4.18,
-            0.15,
-            7.82,
-            7.65
+            4.25,
+            0.2,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "down": {
           "uv": [
-            4.18,
-            0.8,
-            7.82,
-            7.65
+            4.25,
+            0.9,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         }
       }
     },
     {
-      "name": "Grip sleeve",
+      "name": "Forged crown 1",
       "from": [
-        6.875,
-        -2.55,
-        6.875
+        8.8873,
+        19.2527,
+        7.175
       ],
       "to": [
-        9.125,
-        4.95,
-        9.125
+        11.6382,
+        20.0727,
+        8.825
       ],
       "faces": {
         "north": {
           "uv": [
-            8.18,
-            8.25,
-            11.82,
-            15.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "south": {
           "uv": [
-            8.18,
-            8.25,
-            11.82,
-            15.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "east": {
           "uv": [
-            8.18,
-            8.45,
-            11.82,
-            15.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "west": {
           "uv": [
-            8.18,
-            8.45,
-            11.82,
-            15.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "up": {
           "uv": [
-            8.18,
-            8.15,
-            11.82,
-            15.65
+            4.25,
+            0.2,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "down": {
           "uv": [
-            8.18,
-            8.8,
-            11.82,
-            15.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Grip rib 0",
-      "from": [
-        6.77,
-        -1.76,
-        6.77
-      ],
-      "to": [
-        9.23,
-        -1.54,
-        9.23
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            0.15,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            0.8,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Grip rib 1",
-      "from": [
-        6.77,
-        -0.86,
-        6.77
-      ],
-      "to": [
-        9.23,
-        -0.64,
-        9.23
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            0.15,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            0.8,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Grip rib 2",
-      "from": [
-        6.77,
-        0.04,
-        6.77
-      ],
-      "to": [
-        9.23,
-        0.26,
-        9.23
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            0.15,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            0.8,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Grip rib 3",
-      "from": [
-        6.77,
-        0.94,
-        6.77
-      ],
-      "to": [
-        9.23,
-        1.16,
-        9.23
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            0.15,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            0.8,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Grip rib 4",
-      "from": [
-        6.77,
-        1.84,
-        6.77
-      ],
-      "to": [
-        9.23,
-        2.06,
-        9.23
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            0.15,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            0.8,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Grip rib 5",
-      "from": [
-        6.77,
-        2.74,
-        6.77
-      ],
-      "to": [
-        9.23,
-        2.96,
-        9.23
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            0.15,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            0.8,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Grip rib 6",
-      "from": [
-        6.77,
-        3.64,
-        6.77
-      ],
-      "to": [
-        9.23,
-        3.86,
-        9.23
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            0.15,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            0.8,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Machined collar -4.8",
-      "from": [
-        6.675,
-        -5.125,
-        6.675
-      ],
-      "to": [
-        9.325,
-        -4.475,
-        9.325
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Machined collar -3.6",
-      "from": [
-        6.675,
-        -3.925,
-        6.675
-      ],
-      "to": [
-        9.325,
-        -3.275,
-        9.325
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Machined collar 5.5",
-      "from": [
-        6.675,
-        5.175,
-        6.675
-      ],
-      "to": [
-        9.325,
-        5.825,
-        9.325
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Machined collar 7.2",
-      "from": [
-        6.675,
-        6.875,
-        6.675
-      ],
-      "to": [
-        9.325,
-        7.525,
-        9.325
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Machined collar 10.7",
-      "from": [
-        6.675,
-        10.375,
-        6.675
-      ],
-      "to": [
-        9.325,
-        11.025,
-        9.325
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Machined collar 12.3",
-      "from": [
-        6.675,
-        11.975,
-        6.675
-      ],
-      "to": [
-        9.325,
-        12.625,
-        9.325
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Emitter throat",
-      "from": [
-        6.425,
-        10.2,
-        6.425
-      ],
-      "to": [
-        9.575,
-        13.4,
-        9.575
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            0.15,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            0.8,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Energy chamber",
-      "from": [
-        6.9,
-        12,
-        6.9
-      ],
-      "to": [
-        9.1,
-        14.6,
-        9.1
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            8.25,
-            3.82,
-            15.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            8.25,
-            3.82,
-            15.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            8.45,
-            3.82,
-            15.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            8.45,
-            3.82,
-            15.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            8.15,
-            3.82,
-            15.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            8.8,
-            3.82,
-            15.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Shaft rail",
-      "from": [
-        6.74,
-        4.05,
-        7.7
-      ],
-      "to": [
-        7.22,
-        11.55,
-        8.3
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Inlaid conduit",
-      "from": [
-        6.76,
-        4.45,
-        7.57
-      ],
-      "to": [
-        7.04,
-        11.15,
-        7.73
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            12.18,
-            0.25,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            12.18,
-            0.25,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            12.18,
-            0.15,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            12.18,
-            0.8,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Emitter fork",
-      "from": [
-        4.575,
-        12.95,
-        6.975
-      ],
-      "to": [
-        5.925,
-        19.75,
-        9.025
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            4.18,
-            0.15,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            4.18,
-            0.8,
-            7.82,
-            7.65
+            4.25,
+            0.9,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         }
       },
       "rotation": {
         "origin": [
-          5.25,
-          16.35,
-          8
-        ],
-        "axis": "z",
-        "angle": -22.5,
-        "rescale": false
-      }
-    },
-    {
-      "name": "Fork bevel",
-      "from": [
-        4.45,
-        14.65,
-        7.14
-      ],
-      "to": [
-        5.05,
-        19.75,
-        8.86
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      },
-      "rotation": {
-        "origin": [
-          4.75,
-          17.2,
-          8
-        ],
-        "axis": "z",
-        "angle": -22.5,
-        "rescale": false
-      }
-    },
-    {
-      "name": "Conduit spine",
-      "from": [
-        5.21,
-        14.1,
-        6.78
-      ],
-      "to": [
-        5.49,
-        17.5,
-        7.02
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            12.18,
-            0.25,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            12.18,
-            0.25,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            12.18,
-            0.15,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            12.18,
-            0.8,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      },
-      "rotation": {
-        "origin": [
-          5.35,
-          15.8,
-          6.9
-        ],
-        "axis": "z",
-        "angle": -22.5,
-        "rescale": false
-      }
-    },
-    {
-      "name": "Shaft rail",
-      "from": [
-        8.78,
-        4.05,
-        7.7
-      ],
-      "to": [
-        9.26,
-        11.55,
-        8.3
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Inlaid conduit",
-      "from": [
-        8.96,
-        4.45,
-        7.57
-      ],
-      "to": [
-        9.24,
-        11.15,
-        7.73
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            12.18,
-            0.25,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            12.18,
-            0.25,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            12.18,
-            0.15,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            12.18,
-            0.8,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Emitter fork",
-      "from": [
-        10.075,
-        12.95,
-        6.975
-      ],
-      "to": [
-        11.425,
-        19.75,
-        9.025
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            4.18,
-            0.15,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            4.18,
-            0.8,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      },
-      "rotation": {
-        "origin": [
-          10.75,
-          16.35,
-          8
-        ],
-        "axis": "z",
-        "angle": 22.5,
-        "rescale": false
-      }
-    },
-    {
-      "name": "Fork bevel",
-      "from": [
-        10.95,
-        14.65,
-        7.14
-      ],
-      "to": [
-        11.55,
-        19.75,
-        8.86
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      },
-      "rotation": {
-        "origin": [
-          11.25,
-          17.2,
-          8
-        ],
-        "axis": "z",
-        "angle": 22.5,
-        "rescale": false
-      }
-    },
-    {
-      "name": "Conduit spine",
-      "from": [
-        10.51,
-        14.1,
-        6.78
-      ],
-      "to": [
-        10.79,
-        17.5,
-        7.02
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            12.18,
-            0.25,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            12.18,
-            0.25,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            12.18,
-            0.15,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            12.18,
-            0.8,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      },
-      "rotation": {
-        "origin": [
-          10.65,
-          15.8,
-          6.9
-        ],
-        "axis": "z",
-        "angle": 22.5,
-        "rescale": false
-      }
-    },
-    {
-      "name": "Focusing crown 0",
-      "from": [
-        10.71,
-        15.6616,
-        7.325
-      ],
-      "to": [
-        11.39,
-        18.3384,
-        8.675
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            4.18,
-            0.15,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            4.18,
-            0.8,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Focusing crown 1",
-      "from": [
-        8.8183,
-        18.8167,
-        7.325
-      ],
-      "to": [
-        11.495,
-        19.4967,
-        8.675
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            4.18,
-            0.15,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            4.18,
-            0.8,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      },
-      "rotation": {
-        "origin": [
-          10.1567,
-          19.1567,
+          10.2627,
+          19.6627,
           8
         ],
         "axis": "z",
@@ -2199,739 +1598,147 @@
       }
     },
     {
-      "name": "Focusing crown 2",
+      "name": "Forged crown 2",
       "from": [
-        6.6616,
-        19.71,
-        7.325
-      ],
-      "to": [
-        9.3384,
-        20.39,
-        8.675
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            4.18,
-            0.15,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            4.18,
-            0.8,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Focusing crown 3",
-      "from": [
-        4.505,
-        18.8167,
-        7.325
-      ],
-      "to": [
-        7.1817,
-        19.4967,
-        8.675
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            4.18,
-            0.15,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            4.18,
-            0.8,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      },
-      "rotation": {
-        "origin": [
-          5.8433,
-          19.1567,
-          8
-        ],
-        "axis": "z",
-        "angle": 45,
-        "rescale": false
-      }
-    },
-    {
-      "name": "Focusing crown 4",
-      "from": [
-        4.61,
-        15.6616,
-        7.325
-      ],
-      "to": [
-        5.29,
-        18.3384,
-        8.675
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            4.18,
-            0.15,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            4.18,
-            0.8,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Focusing crown 5",
-      "from": [
-        4.505,
-        14.5033,
-        7.325
-      ],
-      "to": [
-        7.1817,
-        15.1833,
-        8.675
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            4.18,
-            0.15,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            4.18,
-            0.8,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      },
-      "rotation": {
-        "origin": [
-          5.8433,
-          14.8433,
-          8
-        ],
-        "axis": "z",
-        "angle": -45,
-        "rescale": false
-      }
-    },
-    {
-      "name": "Focusing crown 6",
-      "from": [
-        6.6616,
-        13.61,
-        7.325
-      ],
-      "to": [
-        9.3384,
-        14.29,
-        8.675
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            4.18,
-            0.15,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            4.18,
-            0.8,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Focusing crown 7",
-      "from": [
-        8.8183,
-        14.5033,
-        7.325
-      ],
-      "to": [
-        11.495,
-        15.1833,
-        8.675
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            4.18,
-            0.15,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            4.18,
-            0.8,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      },
-      "rotation": {
-        "origin": [
-          10.1567,
-          14.8433,
-          8
-        ],
-        "axis": "z",
-        "angle": 45,
-        "rescale": false
-      }
-    },
-    {
-      "name": "Titanium crown rim 0",
-      "from": [
-        10.91,
-        15.6616,
-        6.97
-      ],
-      "to": [
-        11.19,
-        18.3384,
-        7.33
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Titanium crown rim 1",
-      "from": [
-        8.8183,
-        19.0167,
-        6.97
-      ],
-      "to": [
-        11.495,
-        19.2967,
-        7.33
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      },
-      "rotation": {
-        "origin": [
-          10.1567,
-          19.1567,
-          7.15
-        ],
-        "axis": "z",
-        "angle": -45,
-        "rescale": false
-      }
-    },
-    {
-      "name": "Titanium crown rim 2",
-      "from": [
-        6.6616,
-        19.91,
-        6.97
-      ],
-      "to": [
-        9.3384,
+        6.6245,
         20.19,
-        7.33
+        7.175
+      ],
+      "to": [
+        9.3755,
+        21.01,
+        8.825
       ],
       "faces": {
         "north": {
           "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "south": {
           "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "east": {
           "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "west": {
           "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "up": {
           "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
+            4.25,
+            0.2,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "down": {
           "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
+            4.25,
+            0.9,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         }
       }
     },
     {
-      "name": "Titanium crown rim 3",
+      "name": "Forged crown 3",
       "from": [
-        4.505,
-        19.0167,
-        6.97
+        4.3618,
+        19.2527,
+        7.175
       ],
       "to": [
-        7.1817,
-        19.2967,
-        7.33
+        7.1127,
+        20.0727,
+        8.825
       ],
       "faces": {
         "north": {
           "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "south": {
           "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "east": {
           "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "west": {
           "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "up": {
           "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
+            4.25,
+            0.2,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "down": {
           "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
+            4.25,
+            0.9,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         }
       },
       "rotation": {
         "origin": [
-          5.8433,
-          19.1567,
-          7.15
+          5.7373,
+          19.6627,
+          8
         ],
         "axis": "z",
         "angle": 45,
@@ -2939,147 +1746,147 @@
       }
     },
     {
-      "name": "Titanium crown rim 4",
+      "name": "Forged crown 4",
       "from": [
-        4.81,
-        15.6616,
-        6.97
+        4.39,
+        16.0245,
+        7.175
       ],
       "to": [
-        5.09,
-        18.3384,
-        7.33
+        5.21,
+        18.7755,
+        8.825
       ],
       "faces": {
         "north": {
           "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "south": {
           "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "east": {
           "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "west": {
           "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "up": {
           "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
+            4.25,
+            0.2,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "down": {
           "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
+            4.25,
+            0.9,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         }
       }
     },
     {
-      "name": "Titanium crown rim 5",
+      "name": "Forged crown 5",
       "from": [
-        4.505,
-        14.7033,
-        6.97
+        4.3618,
+        14.7273,
+        7.175
       ],
       "to": [
-        7.1817,
-        14.9833,
-        7.33
+        7.1127,
+        15.5473,
+        8.825
       ],
       "faces": {
         "north": {
           "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "south": {
           "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "east": {
           "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "west": {
           "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "up": {
           "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
+            4.25,
+            0.2,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "down": {
           "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
+            4.25,
+            0.9,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         }
       },
       "rotation": {
         "origin": [
-          5.8433,
-          14.8433,
-          7.15
+          5.7373,
+          15.1373,
+          8
         ],
         "axis": "z",
         "angle": -45,
@@ -3087,147 +1894,147 @@
       }
     },
     {
-      "name": "Titanium crown rim 6",
+      "name": "Forged crown 6",
       "from": [
-        6.6616,
-        13.81,
-        6.97
+        6.6245,
+        13.79,
+        7.175
       ],
       "to": [
-        9.3384,
-        14.09,
-        7.33
+        9.3755,
+        14.61,
+        8.825
       ],
       "faces": {
         "north": {
           "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "south": {
           "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "east": {
           "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "west": {
           "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "up": {
           "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
+            4.25,
+            0.2,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "down": {
           "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
+            4.25,
+            0.9,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         }
       }
     },
     {
-      "name": "Titanium crown rim 7",
+      "name": "Forged crown 7",
       "from": [
-        8.8183,
-        14.7033,
-        6.97
+        8.8873,
+        14.7273,
+        7.175
       ],
       "to": [
-        11.495,
-        14.9833,
-        7.33
+        11.6382,
+        15.5473,
+        8.825
       ],
       "faces": {
         "north": {
           "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "south": {
           "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "east": {
           "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "west": {
           "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
+            4.25,
+            0.4,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "up": {
           "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
+            4.25,
+            0.2,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "down": {
           "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
+            4.25,
+            0.9,
+            7.75,
+            7.6
           ],
           "texture": "#machined"
         }
       },
       "rotation": {
         "origin": [
-          10.1567,
-          14.8433,
-          7.15
+          10.2627,
+          15.1373,
+          8
         ],
         "axis": "z",
         "angle": 45,
@@ -3235,69 +2042,661 @@
       }
     },
     {
-      "name": "Suspended core",
+      "name": "Crown trim 0",
       "from": [
-        6.9,
-        15.9,
-        6.9
+        11.04,
+        16.0245,
+        6.75
       ],
       "to": [
-        9.1,
-        18.1,
-        9.1
+        11.36,
+        18.7755,
+        7.15
       ],
       "faces": {
         "north": {
           "uv": [
-            4.18,
             8.25,
-            7.82,
-            15.65
+            0.4,
+            11.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "south": {
           "uv": [
-            4.18,
             8.25,
-            7.82,
-            15.65
+            0.4,
+            11.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "east": {
           "uv": [
-            4.18,
-            8.45,
-            7.82,
-            15.65
+            8.25,
+            0.4,
+            11.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "west": {
           "uv": [
-            4.18,
-            8.45,
-            7.82,
-            15.65
+            8.25,
+            0.4,
+            11.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "up": {
           "uv": [
-            4.18,
-            8.15,
-            7.82,
-            15.65
+            8.25,
+            0.2,
+            11.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "down": {
           "uv": [
-            4.18,
-            8.8,
-            7.82,
-            15.65
+            8.25,
+            0.9,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Crown trim 1",
+      "from": [
+        8.8873,
+        19.5027,
+        6.75
+      ],
+      "to": [
+        11.6382,
+        19.8227,
+        7.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.25,
+            0.2,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.25,
+            0.9,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.2627,
+          19.6627,
+          6.95
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Crown trim 2",
+      "from": [
+        6.6245,
+        20.44,
+        6.75
+      ],
+      "to": [
+        9.3755,
+        20.76,
+        7.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.25,
+            0.2,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.25,
+            0.9,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Crown trim 3",
+      "from": [
+        4.3618,
+        19.5027,
+        6.75
+      ],
+      "to": [
+        7.1127,
+        19.8227,
+        7.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.25,
+            0.2,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.25,
+            0.9,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          5.7373,
+          19.6627,
+          6.95
+        ],
+        "axis": "z",
+        "angle": 45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Crown trim 4",
+      "from": [
+        4.64,
+        16.0245,
+        6.75
+      ],
+      "to": [
+        4.96,
+        18.7755,
+        7.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.25,
+            0.2,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.25,
+            0.9,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Crown trim 5",
+      "from": [
+        4.3618,
+        14.9773,
+        6.75
+      ],
+      "to": [
+        7.1127,
+        15.2973,
+        7.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.25,
+            0.2,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.25,
+            0.9,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          5.7373,
+          15.1373,
+          6.95
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Crown trim 6",
+      "from": [
+        6.6245,
+        14.04,
+        6.75
+      ],
+      "to": [
+        9.3755,
+        14.36,
+        7.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.25,
+            0.2,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.25,
+            0.9,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Crown trim 7",
+      "from": [
+        8.8873,
+        14.9773,
+        6.75
+      ],
+      "to": [
+        11.6382,
+        15.2973,
+        7.15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.25,
+            0.2,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.25,
+            0.9,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.2627,
+          15.1373,
+          6.95
+        ],
+        "axis": "z",
+        "angle": 45,
+        "rescale": false
+      }
+    },
+    {
+      "name": "Void crystal",
+      "from": [
+        6.6,
+        16,
+        6.75
+      ],
+      "to": [
+        9.4,
+        18.8,
+        9.25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.25,
+            8.4,
+            7.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.25,
+            8.4,
+            7.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.25,
+            8.4,
+            7.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.25,
+            8.4,
+            7.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.25,
+            8.2,
+            7.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.25,
+            8.9,
+            7.75,
+            15.6
           ],
           "texture": "#machined"
         }
@@ -3305,7 +2704,7 @@
       "rotation": {
         "origin": [
           8,
-          17,
+          17.4,
           8
         ],
         "axis": "z",
@@ -3314,295 +2713,78 @@
       }
     },
     {
-      "name": "Accretion lens 0",
+      "name": "Violet crystal facet",
       "from": [
-        9.545,
-        16.2333,
-        6.79
+        7.1,
+        16.5,
+        6.49
       ],
       "to": [
-        9.795,
-        17.7667,
-        7.11
+        8.9,
+        18.3,
+        6.81
       ],
       "faces": {
         "north": {
           "uv": [
-            12.18,
             0.25,
-            15.82,
-            7.65
+            8.4,
+            3.75,
+            15.6
           ],
           "texture": "#machined"
         },
         "south": {
           "uv": [
-            12.18,
             0.25,
-            15.82,
-            7.65
+            8.4,
+            3.75,
+            15.6
           ],
           "texture": "#machined"
         },
         "east": {
           "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
+            0.25,
+            8.4,
+            3.75,
+            15.6
           ],
           "texture": "#machined"
         },
         "west": {
           "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
+            0.25,
+            8.4,
+            3.75,
+            15.6
           ],
           "texture": "#machined"
         },
         "up": {
           "uv": [
-            12.18,
-            0.15,
-            15.82,
-            7.65
+            0.25,
+            8.2,
+            3.75,
+            15.6
           ],
           "texture": "#machined"
         },
         "down": {
           "uv": [
-            12.18,
-            0.8,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Accretion lens 1",
-      "from": [
-        8.4141,
-        18.0559,
-        6.79
-      ],
-      "to": [
-        9.9476,
-        18.3059,
-        7.11
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            12.18,
             0.25,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            12.18,
-            0.25,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            12.18,
-            0.15,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            12.18,
-            0.8,
-            15.82,
-            7.65
+            8.9,
+            3.75,
+            15.6
           ],
           "texture": "#machined"
         }
       },
       "rotation": {
         "origin": [
-          9.1809,
-          18.1809,
-          6.95
-        ],
-        "axis": "z",
-        "angle": -45,
-        "rescale": false
-      }
-    },
-    {
-      "name": "Accretion lens 2",
-      "from": [
-        7.2333,
-        18.545,
-        6.79
-      ],
-      "to": [
-        8.7667,
-        18.795,
-        7.11
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            12.18,
-            0.25,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            12.18,
-            0.25,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            12.18,
-            0.15,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            12.18,
-            0.8,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Accretion lens 3",
-      "from": [
-        6.0524,
-        18.0559,
-        6.79
-      ],
-      "to": [
-        7.5859,
-        18.3059,
-        7.11
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            12.18,
-            0.25,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            12.18,
-            0.25,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            12.18,
-            0.15,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            12.18,
-            0.8,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      },
-      "rotation": {
-        "origin": [
-          6.8191,
-          18.1809,
-          6.95
+          8,
+          17.4,
+          6.65
         ],
         "axis": "z",
         "angle": 45,
@@ -3610,368 +2792,82 @@
       }
     },
     {
-      "name": "Accretion lens 4",
+      "name": "Cyan focus",
       "from": [
-        6.205,
-        16.2333,
-        6.79
+        7.675,
+        17.075,
+        6.3
       ],
       "to": [
-        6.455,
-        17.7667,
-        7.11
+        8.325,
+        17.725,
+        6.5
       ],
       "faces": {
         "north": {
           "uv": [
-            12.18,
-            0.25,
-            15.82,
-            7.65
+            12.25,
+            0.4,
+            15.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "south": {
           "uv": [
-            12.18,
-            0.25,
-            15.82,
-            7.65
+            12.25,
+            0.4,
+            15.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "east": {
           "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
+            12.25,
+            0.4,
+            15.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "west": {
           "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
+            12.25,
+            0.4,
+            15.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "up": {
           "uv": [
-            12.18,
-            0.15,
-            15.82,
-            7.65
+            12.25,
+            0.2,
+            15.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "down": {
           "uv": [
-            12.18,
-            0.8,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Accretion lens 5",
-      "from": [
-        6.0524,
-        15.6941,
-        6.79
-      ],
-      "to": [
-        7.5859,
-        15.9441,
-        7.11
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            12.18,
-            0.25,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            12.18,
-            0.25,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            12.18,
-            0.15,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            12.18,
-            0.8,
-            15.82,
-            7.65
+            12.25,
+            0.9,
+            15.75,
+            7.6
           ],
           "texture": "#machined"
         }
       },
       "rotation": {
         "origin": [
-          6.8191,
-          15.8191,
-          6.95
-        ],
-        "axis": "z",
-        "angle": -45,
-        "rescale": false
-      }
-    },
-    {
-      "name": "Accretion lens 6",
-      "from": [
-        7.2333,
-        15.205,
-        6.79
-      ],
-      "to": [
-        8.7667,
-        15.455,
-        7.11
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            12.18,
-            0.25,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            12.18,
-            0.25,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            12.18,
-            0.15,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            12.18,
-            0.8,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Accretion lens 7",
-      "from": [
-        8.4141,
-        15.6941,
-        6.79
-      ],
-      "to": [
-        9.9476,
-        15.9441,
-        7.11
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            12.18,
-            0.25,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            12.18,
-            0.25,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            12.18,
-            0.15,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            12.18,
-            0.8,
-            15.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      },
-      "rotation": {
-        "origin": [
-          9.1809,
-          15.8191,
-          6.95
+          8,
+          17.4,
+          6.4
         ],
         "axis": "z",
         "angle": 45,
         "rescale": false
-      }
-    },
-    {
-      "name": "Counterweight",
-      "from": [
-        6.7,
-        -5.85,
-        6.7
-      ],
-      "to": [
-        9.3,
-        -4.55,
-        9.3
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            0.15,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            0.8,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
       }
     }
   ]

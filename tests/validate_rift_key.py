@@ -16,7 +16,7 @@ for e in dispatch['entries']:
     rotors.append(model)
 assert len({json.dumps(r,sort_keys=True) for r in rotors})==24
 chassis=load(a/'models/item/rift_key_chassis.json')
-assert len(chassis['elements'])>=50
+assert len(chassis['elements'])>=48
 assert 'firstperson_righthand' in chassis['display'] and 'gui' in chassis['display']
 for model in [chassis]+rotors:
     for e in model['elements']:

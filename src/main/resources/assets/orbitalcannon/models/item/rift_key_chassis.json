@@ -2308,1518 +2308,1104 @@
       }
     },
     {
-      "name": "Machined side cheek",
+      "name": "Forged mantle",
       "from": [
-        3.575,
-        6.275,
-        4.65
+        3.425,
+        5.75,
+        4.5
       ],
       "to": [
-        4.325,
-        10.025,
-        17.35
+        4.475,
+        10.45,
+        17.5
       ],
       "faces": {
         "north": {
           "uv": [
-            4.18,
             0.25,
-            7.82,
-            7.65
+            0.4,
+            3.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "south": {
           "uv": [
-            4.18,
             0.25,
-            7.82,
-            7.65
+            0.4,
+            3.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "east": {
           "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
+            0.25,
+            0.4,
+            3.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "west": {
           "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
+            0.25,
+            0.4,
+            3.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "up": {
           "uv": [
-            4.18,
-            0.15,
-            7.82,
-            7.65
+            0.25,
+            0.2,
+            3.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "down": {
           "uv": [
-            4.18,
-            0.8,
-            7.82,
-            7.65
+            0.25,
+            0.9,
+            3.75,
+            7.6
           ],
           "texture": "#machined"
         }
       }
     },
     {
-      "name": "Recessed panel",
+      "name": "Iron inset",
       "from": [
-        3.42,
-        7.225,
-        6.25
+        3.15,
+        6.5,
+        5.15
       ],
       "to": [
-        3.6,
-        9.075,
-        15.75
+        3.55,
+        9.7,
+        16.85
       ],
       "faces": {
         "north": {
           "uv": [
-            4.18,
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.25,
+            0.2,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.25,
+            0.9,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Silver mantle edge",
+      "from": [
+        2.955,
+        9.225,
+        5.25
+      ],
+      "to": [
+        3.205,
+        9.875,
+        16.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
             8.25,
-            7.82,
-            15.65
+            0.4,
+            11.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "south": {
           "uv": [
-            4.18,
             8.25,
-            7.82,
-            15.65
+            0.4,
+            11.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "east": {
           "uv": [
-            4.18,
-            8.45,
-            7.82,
-            15.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            4.18,
-            8.45,
-            7.82,
-            15.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            4.18,
-            8.15,
-            7.82,
-            15.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            4.18,
-            8.8,
-            7.82,
-            15.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Trim strip",
-      "from": [
-        3.36,
-        9.33,
-        5.55
-      ],
-      "to": [
-        3.56,
-        9.77,
-        16.45
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Cooling fin 0",
-      "from": [
-        3.13,
-        7.1,
-        13.36
-      ],
-      "to": [
-        3.51,
-        9.2,
-        13.64
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            0.15,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            0.8,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Cooling fin 1",
-      "from": [
-        3.13,
-        7.1,
-        14.16
-      ],
-      "to": [
-        3.51,
-        9.2,
-        14.44
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            0.15,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            0.8,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Cooling fin 2",
-      "from": [
-        3.13,
-        7.1,
-        14.96
-      ],
-      "to": [
-        3.51,
-        9.2,
-        15.24
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            0.15,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            0.8,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Cooling fin 3",
-      "from": [
-        3.13,
-        7.1,
-        15.76
-      ],
-      "to": [
-        3.51,
-        9.2,
-        16.04
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            0.15,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            0.8,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Cooling fin 4",
-      "from": [
-        3.13,
-        7.1,
-        16.56
-      ],
-      "to": [
-        3.51,
-        9.2,
-        16.84
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            0.15,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            0.8,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Cooling fin 5",
-      "from": [
-        3.13,
-        7.1,
-        17.36
-      ],
-      "to": [
-        3.51,
-        9.2,
-        17.64
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            0.15,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            0.8,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Housing brace",
-      "from": [
-        3.6,
-        6.35,
-        18.85
-      ],
-      "to": [
-        4.5,
-        10.05,
-        20.05
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Machined side cheek",
-      "from": [
-        11.675,
-        6.275,
-        4.65
-      ],
-      "to": [
-        12.425,
-        10.025,
-        17.35
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            4.18,
-            0.25,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            4.18,
-            0.45,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            4.18,
-            0.15,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            4.18,
-            0.8,
-            7.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Recessed panel",
-      "from": [
-        12.4,
-        7.225,
-        6.25
-      ],
-      "to": [
-        12.58,
-        9.075,
-        15.75
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            4.18,
             8.25,
-            7.82,
-            15.65
+            0.4,
+            11.75,
+            7.6
           ],
           "texture": "#machined"
         },
-        "south": {
+        "west": {
           "uv": [
-            4.18,
             8.25,
-            7.82,
-            15.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            4.18,
-            8.45,
-            7.82,
-            15.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            4.18,
-            8.45,
-            7.82,
-            15.65
+            0.4,
+            11.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "up": {
           "uv": [
-            4.18,
-            8.15,
-            7.82,
-            15.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            4.18,
-            8.8,
-            7.82,
-            15.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Trim strip",
-      "from": [
-        12.44,
-        9.33,
-        5.55
-      ],
-      "to": [
-        12.64,
-        9.77,
-        16.45
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Cooling fin 0",
-      "from": [
-        12.49,
-        7.1,
-        13.36
-      ],
-      "to": [
-        12.87,
-        9.2,
-        13.64
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            0.15,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            0.8,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Cooling fin 1",
-      "from": [
-        12.49,
-        7.1,
-        14.16
-      ],
-      "to": [
-        12.87,
-        9.2,
-        14.44
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            0.15,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            0.8,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Cooling fin 2",
-      "from": [
-        12.49,
-        7.1,
-        14.96
-      ],
-      "to": [
-        12.87,
-        9.2,
-        15.24
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            0.15,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            0.8,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Cooling fin 3",
-      "from": [
-        12.49,
-        7.1,
-        15.76
-      ],
-      "to": [
-        12.87,
-        9.2,
-        16.04
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            0.15,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            0.8,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Cooling fin 4",
-      "from": [
-        12.49,
-        7.1,
-        16.56
-      ],
-      "to": [
-        12.87,
-        9.2,
-        16.84
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            0.15,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            0.8,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Cooling fin 5",
-      "from": [
-        12.49,
-        7.1,
-        17.36
-      ],
-      "to": [
-        12.87,
-        9.2,
-        17.64
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            0.18,
-            0.25,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            0.18,
-            0.45,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            0.18,
-            0.15,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            0.18,
-            0.8,
-            3.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Housing brace",
-      "from": [
-        11.5,
-        6.35,
-        18.85
-      ],
-      "to": [
-        12.4,
-        10.05,
-        20.05
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            8.18,
-            0.25,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            8.18,
-            0.45,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            8.18,
-            0.15,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        },
-        "down": {
-          "uv": [
-            8.18,
-            0.8,
-            11.82,
-            7.65
-          ],
-          "texture": "#machined"
-        }
-      }
-    },
-    {
-      "name": "Rear status bezel",
-      "from": [
-        6.1,
-        11.655,
-        15.2
-      ],
-      "to": [
-        9.9,
-        12.305,
-        18.4
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            4.18,
             8.25,
-            7.82,
-            15.65
-          ],
-          "texture": "#machined"
-        },
-        "south": {
-          "uv": [
-            4.18,
-            8.25,
-            7.82,
-            15.65
-          ],
-          "texture": "#machined"
-        },
-        "east": {
-          "uv": [
-            4.18,
-            8.45,
-            7.82,
-            15.65
-          ],
-          "texture": "#machined"
-        },
-        "west": {
-          "uv": [
-            4.18,
-            8.45,
-            7.82,
-            15.65
-          ],
-          "texture": "#machined"
-        },
-        "up": {
-          "uv": [
-            4.18,
-            8.15,
-            7.82,
-            15.65
+            0.2,
+            11.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "down": {
           "uv": [
-            4.18,
-            8.8,
-            7.82,
-            15.65
+            8.25,
+            0.9,
+            11.75,
+            7.6
           ],
           "texture": "#machined"
         }
       }
     },
     {
-      "name": "Rear status strip",
+      "name": "Layered armour rib",
       "from": [
-        6.675,
-        12.26,
-        15.85
+        2.79,
+        7.05,
+        12.575
       ],
       "to": [
-        9.325,
-        12.44,
-        17.75
+        3.31,
+        9.55,
+        13.425
       ],
       "faces": {
         "north": {
           "uv": [
-            12.18,
             0.25,
-            15.82,
-            7.65
+            0.4,
+            3.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "south": {
           "uv": [
-            12.18,
             0.25,
-            15.82,
-            7.65
+            0.4,
+            3.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "east": {
           "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
+            0.25,
+            0.4,
+            3.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "west": {
           "uv": [
-            12.18,
-            0.45,
-            15.82,
-            7.65
+            0.25,
+            0.4,
+            3.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "up": {
           "uv": [
-            12.18,
-            0.15,
-            15.82,
-            7.65
+            0.25,
+            0.2,
+            3.75,
+            7.6
           ],
           "texture": "#machined"
         },
         "down": {
           "uv": [
-            12.18,
-            0.8,
-            15.82,
-            7.65
+            0.25,
+            0.9,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Layered armour rib",
+      "from": [
+        2.79,
+        7.05,
+        14.275
+      ],
+      "to": [
+        3.31,
+        9.55,
+        15.125
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            0.2,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            0.9,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Layered armour rib",
+      "from": [
+        2.79,
+        7.05,
+        15.975
+      ],
+      "to": [
+        3.31,
+        9.55,
+        16.825
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            0.2,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            0.9,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Violet seam",
+      "from": [
+        3.02,
+        7.34,
+        5.2
+      ],
+      "to": [
+        3.18,
+        7.86,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            8.4,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            8.4,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            8.4,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            8.4,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            8.2,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            8.9,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Cyan seal",
+      "from": [
+        2.905,
+        7.75,
+        9.55
+      ],
+      "to": [
+        3.055,
+        8.45,
+        10.45
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            12.25,
+            0.2,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            12.25,
+            0.9,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Forged mantle",
+      "from": [
+        11.525,
+        5.75,
+        4.5
+      ],
+      "to": [
+        12.575,
+        10.45,
+        17.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            0.2,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            0.9,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Iron inset",
+      "from": [
+        12.45,
+        6.5,
+        5.15
+      ],
+      "to": [
+        12.85,
+        9.7,
+        16.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.25,
+            0.2,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.25,
+            0.9,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Silver mantle edge",
+      "from": [
+        12.795,
+        9.225,
+        5.25
+      ],
+      "to": [
+        13.045,
+        9.875,
+        16.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.25,
+            0.2,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.25,
+            0.9,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Layered armour rib",
+      "from": [
+        12.69,
+        7.05,
+        12.575
+      ],
+      "to": [
+        13.21,
+        9.55,
+        13.425
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            0.2,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            0.9,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Layered armour rib",
+      "from": [
+        12.69,
+        7.05,
+        14.275
+      ],
+      "to": [
+        13.21,
+        9.55,
+        15.125
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            0.2,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            0.9,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Layered armour rib",
+      "from": [
+        12.69,
+        7.05,
+        15.975
+      ],
+      "to": [
+        13.21,
+        9.55,
+        16.825
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            0.2,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            0.9,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Violet seam",
+      "from": [
+        12.82,
+        7.34,
+        5.2
+      ],
+      "to": [
+        12.98,
+        7.86,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            8.4,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            8.4,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            8.4,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            8.4,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            8.2,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            8.9,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Cyan seal",
+      "from": [
+        12.945,
+        7.75,
+        9.55
+      ],
+      "to": [
+        13.095,
+        8.45,
+        10.45
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            12.25,
+            0.2,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            12.25,
+            0.9,
+            15.75,
+            7.6
           ],
           "texture": "#machined"
         }
