@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "NEN",
+    "SAS",
+    "NON"
+  ],
+  "key": {
+    "N": "minecraft:netherite_ingot",
+    "E": "minecraft:ender_eye",
+    "S": "minecraft:nether_star",
+    "A": "minecraft:amethyst_shard",
+    "O": "minecraft:crying_obsidian"
+  },
+  "result": {
+    "id": "orbitalcannon:eden_apple",
+    "count": 1
+  }
+}

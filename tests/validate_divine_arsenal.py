@@ -1,7 +1,7 @@
 from pathlib import Path
 import json
 a=Path('src/main/resources/assets/orbitalcannon')
-d=Path('src/main/resources/data/orbitalcannon/recipe')
+d=Path('design-packs/retired-recipes')
 m=Path('src/main/java/com/example/orbitalcannon')
 names=('seraph_blade','event_horizon_bow','void_scythe','aegis_shield')
 lang=json.loads((a/'lang/en_us.json').read_text())
@@ -49,7 +49,8 @@ assert 'player.startUsingItem(hand)' in s and 'ItemUseAnimation.BOW' in s
 assert 'boolean releaseUsing(' in s and 'power<.1' in s
 assert 'w.owner.isShiftKeyDown()' in s and '!WARDS.containsKey(p.getUUID())' in s
 assert 'ATTACKS_THIS_TICK.add(p.getUUID())' in mod
-assert 'isAttackRelic(item)' in mod and 'CelestialArsenal.Kind.JUDGEMENT' in mod
+assert 'isAttackRelic(item)' in mod and 'EdenAppleItem.attack(level,p,p.getMainHandItem())' in mod
+assert 'CelestialArsenal.Kind.JUDGEMENT' in (m/'EdenAppleItem.java').read_text()
 assert 'Kind.JUDGEMENT)return InteractionResult.PASS' in (m/'CelestialRelicItem.java').read_text()
 mixin=Path('src/client/java/com/example/orbitalcannon/mixin/RelicAttackMixin.java').read_text()
 assert 'startAttack()Z' in mixin and 'continueAttack(Z)V' in mixin

@@ -9,6 +9,13 @@ final class RelicTooltips {
     private RelicTooltips(){}
     static void register(){
         ItemTooltipCallback.EVENT.register((stack,context,type,lines)->{
+            if(com.example.orbitalcannon.EdenAppleItem.isApple(stack)){
+                var mode=com.example.orbitalcannon.EdenAppleItem.mode(stack);
+                lines.add(Component.literal(mode.label+" — "+mode.description).withStyle(ChatFormatting.AQUA));
+                lines.add(Component.literal(mode.control+" | R: ability wheel").withStyle(ChatFormatting.GRAY));
+                lines.add(Component.literal("Reusable • no item cooldown").withStyle(ChatFormatting.DARK_GRAY));
+                return;
+            }
             int kind=OrbitalCannonMod.livingRelicKind(stack.getItem());
             if(kind<0){
                 int divine=OrbitalCannonMod.divineRelicKind(stack.getItem());

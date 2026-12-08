@@ -52,8 +52,7 @@ final class DivineArsenal {
         Ward(ServerLevel level,ServerPlayer owner){this.level=level;this.owner=owner;}
     }
     static void register(){
-        BLADE=piece("seraph_blade",Kind.BLADE);BOW=piece("event_horizon_bow",Kind.BOW);
-        SCYTHE=piece("void_scythe",Kind.SCYTHE);SHIELD=piece("aegis_shield",Kind.SHIELD);
+        // Only the damage hook remains; Eden Apple owns all item registration.
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity,source,amount)->{
             if(!(entity instanceof ServerPlayer player))return true;
             Ward ward=WARDS.get(player.getUUID());
@@ -97,7 +96,7 @@ final class DivineArsenal {
         if(item==SCYTHE)return cast(level,player,Kind.SCYTHE);
         return false;
     }
-    private static boolean fireBow(ServerLevel level,ServerPlayer p,Vec3 dir,double power){
+    static boolean fireBow(ServerLevel level,ServerPlayer p,Vec3 dir,double power){
         if(FLIGHTS.size()>=DivineBalance.MAX_BOLTS){Fx.sound(level,p.position(),OrbitalSounds.RELIC_REJECT,.55f,1f);return false;}
         FLIGHTS.add(new Flight(level,p,dir,power));Fx.sound(level,p.position(),OrbitalSounds.BOW_FIRE,.65f+(float)power*.2f,1f);
         return true;
@@ -108,7 +107,7 @@ final class DivineArsenal {
         var source=level.getServer().createCommandSourceStack().withLevel(level).withPosition(target.position()).withSuppressedOutput();
         level.getServer().getCommands().performPrefixedCommand(source,"damage "+target.getUUID()+" "+amount+" minecraft:magic");
     }
-    private static boolean cast(ServerLevel level,ServerPlayer p,Kind kind){
+    static boolean cast(ServerLevel level,ServerPlayer p,Kind kind){
         Vec3 eye=p.getEyePosition(),dir=p.getLookAngle().normalize();
         switch(kind){
             case BLADE -> {
@@ -154,7 +153,8 @@ final class DivineArsenal {
         }
         return nearest;
     }
-    private static boolean holdingShield(ServerPlayer p){return p.getMainHandItem().is(SHIELD)||p.getOffhandItem().is(SHIELD);}
+    private static boolean holdingShield(ServerPlayer p){return isWard(p.getMainHandItem())||isWard(p.getOffhandItem());}
+    private static boolean isWard(ItemStack stack){return EdenAppleItem.isApple(stack)&&EdenAppleItem.mode(stack)==EdenMode.AEGIS;}
     private static boolean valid(Ward w){return w.owner.isAlive()&&w.owner.level()==w.level&&w.level.players().contains(w.owner)&&holdingShield(w.owner)&&w.owner.isShiftKeyDown()&&!w.owner.isSpectator();}
     private static void closeWard(Ward w){
         shieldState(w,AegisStatePayload.CLOSE);

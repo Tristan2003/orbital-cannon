@@ -182,6 +182,7 @@ public final class CelestialGpu {
         long opened=fresh?now:old.opened(),hit=p.event()==AegisStatePayload.HIT?now:fresh?0:old.hit();
         wards.put(p.entityId(),new WardState(world,p.entityId(),now,opened,hit));
     }
+    private static boolean edenWard(net.minecraft.world.item.ItemStack stack){return com.example.orbitalcannon.EdenAppleItem.isApple(stack)&&com.example.orbitalcannon.EdenAppleItem.mode(stack)==com.example.orbitalcannon.EdenMode.AEGIS;}
     private static void extractShields(ClientLevel level,float partial,long now){
         // Remote stale-state guard is deliberately separate from the ward lifetime.
         // Keep the local ward across lag while sneak and held-item state remain valid.
@@ -193,7 +194,7 @@ public final class CelestialGpu {
             var entity=level.getEntity(w.id());
             if(!(entity instanceof net.minecraft.world.entity.player.Player player)||!player.isAlive()||player.isSpectator())continue;
             if(!player.isShiftKeyDown()||
-                (OrbitalCannonMod.divineRelicKind(player.getMainHandItem().getItem())!=3&&OrbitalCannonMod.divineRelicKind(player.getOffhandItem().getItem())!=3))continue;
+                (!edenWard(player.getMainHandItem())&&!edenWard(player.getOffhandItem())))continue;
             // Pose is evaluated once per extracted render frame from the same
             // entity interpolation as normal movement. No stale coordinate snapshots.
             Vec3 forward=player.getViewVector(partial).normalize();

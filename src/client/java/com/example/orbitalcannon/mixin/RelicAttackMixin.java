@@ -15,6 +15,7 @@ public abstract class RelicAttackMixin {
     private static boolean orbitalcannon$melee(Minecraft mc){
         return mc.player!=null&&mc.level!=null&&mc.gameMode!=null&&!mc.player.isSpectator()
             &&OrbitalCannonMod.isAttackRelic(mc.player.getMainHandItem().getItem())
+            &&com.example.orbitalcannon.EdenAppleItem.mode(mc.player.getMainHandItem()).melee()
             &&ClientPlayNetworking.canSend(RelicAttackPayload.TYPE);
     }
     @Inject(method="startAttack()Z",at=@At("HEAD"),cancellable=true,require=1)

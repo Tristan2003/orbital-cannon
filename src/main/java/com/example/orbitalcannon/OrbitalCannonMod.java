@@ -22,6 +22,7 @@ import net.minecraft.world.item.Rarity;
 public class OrbitalCannonMod implements ModInitializer {
     public static final String MOD_ID = "orbitalcannon";
     public static Item ORBITAL_REMOTE;
+    public static EdenAppleItem EDEN_APPLE;
 
     /** Visual-only lookup for the baked item animation clock. */
     public static int livingRelicKind(Item item){
@@ -42,15 +43,17 @@ public class OrbitalCannonMod implements ModInitializer {
 
     private static final java.util.Set<java.util.UUID> ATTACKS_THIS_TICK=new java.util.HashSet<>();
     public static boolean isAttackRelic(Item item){
-        return item!=null&&(item==CelestialArsenal.SPEAR||item==DivineArsenal.BLADE||item==DivineArsenal.SCYTHE);
+        return item instanceof EdenAppleItem;
     }
 
     @Override
     public void onInitialize() {
         OrbitalSounds.init();
         RiftArmor.register();
-        CelestialArsenal.register();
+        EDEN_APPLE=EdenAppleItem.register();
         DivineArsenal.register();
+        PayloadTypeRegistry.serverboundPlay().register(com.example.orbitalcannon.network.EdenModePayload.TYPE,com.example.orbitalcannon.network.EdenModePayload.CODEC);
+        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(com.example.orbitalcannon.network.EdenModePayload.TYPE,(payload,context)->EdenAppleItem.select(context.player(),payload.mode()));
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(
                 com.example.orbitalcannon.network.RelicAttackPayload.TYPE,com.example.orbitalcannon.network.RelicAttackPayload.CODEC);
         net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(
@@ -60,8 +63,7 @@ public class OrbitalCannonMod implements ModInitializer {
             Item item=p.getMainHandItem().getItem();
             if(!isAttackRelic(item)||!ATTACKS_THIS_TICK.add(p.getUUID()))return;
             var level=p.level();
-            if(item==CelestialArsenal.SPEAR)CelestialArsenal.cast(level,p,CelestialArsenal.Kind.JUDGEMENT);
-            else DivineArsenal.attack(level,p,item);
+            EdenAppleItem.attack(level,p,p.getMainHandItem());
         });
         PayloadTypeRegistry.clientboundPlay().register(OrbitalBeamPayload.TYPE, OrbitalBeamPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(CelestialVisualPayload.TYPE,CelestialVisualPayload.CODEC);
@@ -85,9 +87,7 @@ public class OrbitalCannonMod implements ModInitializer {
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(entries -> {
             entries.accept(RiftArmor.HELMET);entries.accept(RiftArmor.CHESTPLATE);
             entries.accept(RiftArmor.LEGGINGS);entries.accept(RiftArmor.BOOTS);
-            entries.accept(CelestialArsenal.SPEAR);entries.accept(CelestialArsenal.HALO);
-            entries.accept(CelestialArsenal.CHOIR);entries.accept(CelestialArsenal.CHERUB);
-            entries.accept(DivineArsenal.BLADE);entries.accept(DivineArsenal.BOW);entries.accept(DivineArsenal.SCYTHE);entries.accept(DivineArsenal.SHIELD);
+            entries.accept(EDEN_APPLE);
         });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {OrbitalStrike.tickAll();CelestialArsenal.tick(server);DivineArsenal.tick(server);ATTACKS_THIS_TICK.clear();});

@@ -69,5 +69,7 @@
   "subtitles.orbitalcannon.scythe_sweep": "Void Scythe tears space",
   "subtitles.orbitalcannon.aegis_open": "Aegis ward opens",
   "subtitles.orbitalcannon.aegis_block": "Aegis absorbs impact",
-  "subtitles.orbitalcannon.aegis_close": "Aegis ward dissipates"
+  "subtitles.orbitalcannon.aegis_close": "Aegis ward dissipates",
+  "item.orbitalcannon.eden_apple": "Eden Apple",
+  "key.orbitalcannon.eden_wheel": "Eden Apple Ability Wheel"
 }
