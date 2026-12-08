@@ -18,5 +18,9 @@
   "item.orbitalcannon.judgement_spear": "Judgement Spear",
   "item.orbitalcannon.seraph_halo": "Seraph Halo",
   "item.orbitalcannon.choir_cannon": "Choir Cannon",
-  "item.orbitalcannon.cherub_array": "Cherub Array"
+  "item.orbitalcannon.cherub_array": "Cherub Array",
+  "subtitles.orbitalcannon.relic_spear": "Judgement Spear awakens",
+  "subtitles.orbitalcannon.relic_halo": "Seraph Halo resonates",
+  "subtitles.orbitalcannon.relic_choir": "Choir Cannon charges",
+  "subtitles.orbitalcannon.relic_cherub": "Cherub Array deploys"
 }

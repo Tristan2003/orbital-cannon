@@ -8,7 +8,12 @@ for name in ('judgement_spear','seraph_halo','choir_cannon','cherub_array'):
     assert recipe['result']['id']=='orbitalcannon:'+name
     assert set(''.join(recipe['pattern']).replace(' ',''))==set(recipe['key'])
     item=json.loads((a/'items'/f'{name}.json').read_text())
-    assert item['model']['model']=='orbitalcannon:item/'+name
+    assert item['model']['type']=='minecraft:composite'
+    assert item['hand_animation_on_swap'] is False
+    chassis,dispatch=item['model']['models']
+    assert chassis['model']=='orbitalcannon:item/'+name+'_chassis'
+    assert dispatch['index']==126 and dispatch['property']=='minecraft:custom_model_data'
+    assert [f['threshold'] for f in dispatch['entries']]==list(range(16))
     model=json.loads((a/'models/item'/f'{name}.json').read_text())
     assert 30<=len(model['elements'])<=85
     assert all(t.startswith('orbitalcannon:block/') for t in model['textures'].values())
@@ -80,3 +85,27 @@ for name in ('judgement_spear','seraph_halo','choir_cannon','cherub_array'):
         for face in element['faces'].values():
             assert face['texture']=='#machined' and all(0<=v<=16 for v in face['uv'])
 print('PASS machined relic model bounds, texture atlas and valid rotations')
+
+# Only moving parts are frame-dispatched; static body and displays are inherited.
+for name in ('judgement_spear','seraph_halo','choir_cannon','cherub_array'):
+    base=json.loads((a/'models/item'/f'{name}.json').read_text())
+    chassis=json.loads((a/'models/item'/f'{name}_chassis.json').read_text())
+    assert chassis['parent']=='orbitalcannon:item/'+name
+    frames=[]
+    for i in range(16):
+        f=json.loads((a/'models/item'/f'{name}_living_{i:02d}.json').read_text())
+        assert f['parent']=='orbitalcannon:item/'+name
+        assert len(chassis['elements'])+len(f['elements'])==len(base['elements'])
+        for el in f['elements']:
+            assert all(-16<=v<w<=32 for v,w in zip(el['from'],el['to']))
+            if 'rotation' in el:assert el['rotation']['angle'] in (-45,-22.5,22.5,45)
+            if 'light_emission' in el:assert 0<=el['light_emission']<=15
+        frames.append(json.dumps(f,sort_keys=True))
+    assert len(set(frames))==16
+mix=(client.parent/'mixin/RiftKeyModelMixin.java').read_text()
+assert 'index!=126' in mix and 'index==127' in mix
+assert 'time*16L/period' in mix and 'time*24L/' in mix
+sounds=json.loads((a/'sounds.json').read_text())
+for name in ('spear','halo','choir','cherub'):
+    assert sounds['relic_'+name]['sounds'][0]['attenuation_distance']==16
+print('PASS four living relic animations, static fallback, bounded local activation sounds')

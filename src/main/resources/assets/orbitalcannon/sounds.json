@@ -117,5 +117,49 @@
         "stream": true
       }
     ]
+  },
+  "relic_spear": {
+    "subtitle": "subtitles.orbitalcannon.relic_spear",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/descent",
+        "attenuation_distance": 16,
+        "volume": 0.8,
+        "pitch": 1.35
+      }
+    ]
+  },
+  "relic_halo": {
+    "subtitle": "subtitles.orbitalcannon.relic_halo",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/pulse",
+        "attenuation_distance": 16,
+        "volume": 0.8,
+        "pitch": 1.2
+      }
+    ]
+  },
+  "relic_choir": {
+    "subtitle": "subtitles.orbitalcannon.relic_choir",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/implosion",
+        "attenuation_distance": 16,
+        "volume": 0.7,
+        "pitch": 1.25
+      }
+    ]
+  },
+  "relic_cherub": {
+    "subtitle": "subtitles.orbitalcannon.relic_cherub",
+    "sounds": [
+      {
+        "name": "orbitalcannon:anime/snap",
+        "attenuation_distance": 16,
+        "volume": 0.85,
+        "pitch": 1.5
+      }
+    ]
   }
 }

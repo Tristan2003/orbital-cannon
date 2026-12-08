@@ -23,6 +23,15 @@ public class OrbitalCannonMod implements ModInitializer {
     public static final String MOD_ID = "orbitalcannon";
     public static Item ORBITAL_REMOTE;
 
+    /** Visual-only lookup for the baked item animation clock. */
+    public static int livingRelicKind(Item item){
+        if(item==CelestialArsenal.SPEAR)return 0;
+        if(item==CelestialArsenal.HALO)return 1;
+        if(item==CelestialArsenal.CHOIR)return 2;
+        if(item==CelestialArsenal.CHERUB)return 3;
+        return -1;
+    }
+
     @Override
     public void onInitialize() {
         OrbitalSounds.init();

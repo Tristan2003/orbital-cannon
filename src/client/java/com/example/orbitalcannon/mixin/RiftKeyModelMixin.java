@@ -16,10 +16,17 @@ public abstract class RiftKeyModelMixin {
     @Inject(method="get(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/world/entity/ItemOwner;I)F",
             at=@At("HEAD"),cancellable=true,require=0)
     private void orbitalcannon$frame(ItemStack stack,ClientLevel level,ItemOwner owner,int seed,CallbackInfoReturnable<Float> cir){
-        if(OrbitalCannonMod.ORBITAL_REMOTE==null||!stack.is(OrbitalCannonMod.ORBITAL_REMOTE))return;
-        if(((CustomModelDataProperty)(Object)this).index()!=127)return;
-        // 24 poses over a 1.6-second rotation, including inventory and item frames.
-        long time=Math.floorMod(System.nanoTime(),1_600_000_000L);
-        cir.setReturnValue((float)(time*24L/1_600_000_000L));
+        int index=((CustomModelDataProperty)(Object)this).index();
+        if(index==127&&OrbitalCannonMod.ORBITAL_REMOTE!=null&&stack.is(OrbitalCannonMod.ORBITAL_REMOTE)){
+            long time=Math.floorMod(System.nanoTime(),1_600_000_000L);
+            cir.setReturnValue((float)(time*24L/1_600_000_000L));
+            return;
+        }
+        if(index!=126)return;
+        int kind=OrbitalCannonMod.livingRelicKind(stack.getItem());
+        if(kind<0)return;
+        long period=switch(kind){case 0->2_400_000_000L;case 1->3_200_000_000L;case 2->1_600_000_000L;default->2_000_000_000L;};
+        long time=Math.floorMod(System.nanoTime(),period);
+        cir.setReturnValue((float)(time*16L/period));
     }
 }

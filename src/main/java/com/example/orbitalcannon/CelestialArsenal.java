@@ -75,7 +75,7 @@ final class CelestialArsenal {
         // Cherubs are summoned around the caster, even while looking at sky.
         if(kind==Kind.CHERUB){
             ACTIVE.add(new Cast(level,player,kind,player.position(),null));
-            Fx.sound(level,player.position(),OrbitalSounds.BEEP,.7f,1.7f);
+            Fx.sound(level,player.position(),OrbitalSounds.RELIC_CHERUB,.85f,1f);
             return true;
         }
         var hit=player.pick(kind.range,1f,false);
@@ -98,7 +98,12 @@ final class CelestialArsenal {
         Vec3 center=tracked!=null?tracked.position():end.add(0,.08,0);
         if(!loaded(level,center))return false;
         ACTIVE.add(new Cast(level,player,kind,center,tracked));
-        Fx.sound(level,center,OrbitalSounds.BEEP,.8f,kind==Kind.JUDGEMENT?1.35f:1.05f);
+        Fx.sound(level,player.position(),switch(kind){
+            case JUDGEMENT->OrbitalSounds.RELIC_SPEAR;
+            case HALO->OrbitalSounds.RELIC_HALO;
+            case CHOIR->OrbitalSounds.RELIC_CHOIR;
+            case CHERUB->OrbitalSounds.RELIC_CHERUB;
+        },.85f,1f);
         return true;
     }
     private static boolean loaded(ServerLevel level,Vec3 p){

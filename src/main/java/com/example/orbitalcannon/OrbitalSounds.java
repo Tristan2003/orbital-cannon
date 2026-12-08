@@ -13,6 +13,7 @@ public final class OrbitalSounds {
     public static SoundEvent BLAST;
     public static SoundEvent BEEP;
     public static SoundEvent HUM;
+    public static SoundEvent RELIC_SPEAR, RELIC_HALO, RELIC_CHOIR, RELIC_CHERUB;
     public static SoundEvent GRAVITY_BED, SHAFT_FALL, SHAFT_CONTACT, ORB_SNAP, HEART_PULSE, IMPLOSION_PULL, DISCHARGE_CRACK, DISCHARGE_THUNDER, AFTERMATH;
 
     private static SoundEvent register(String name) {
@@ -28,6 +29,10 @@ public final class OrbitalSounds {
         CHARGE = spatial("charge_whine",512);
         BLAST = spatial("strike_blast",768);
         BEEP = register("lock_beep");
+        RELIC_SPEAR=register("relic_spear");
+        RELIC_HALO=register("relic_halo");
+        RELIC_CHOIR=register("relic_choir");
+        RELIC_CHERUB=register("relic_cherub");
         HUM = spatial("beam_hum",384);
         GRAVITY_BED = spatial("gravity_bed",512);
         SHAFT_FALL = spatial("shaft_fall",384);
