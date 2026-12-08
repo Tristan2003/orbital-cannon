@@ -26,6 +26,8 @@ jobs:
           java -cp build/eden-mode-test com.example.orbitalcannon.EdenModeSmokeTest
           javac -cp build/eden-mode-test -d build/eden-mode-test src/client/java/com/example/orbitalcannon/client/EdenVisualStyle.java src/client/java/com/example/orbitalcannon/client/EdenLensPose.java src/client/java/com/example/orbitalcannon/client/EdenWheelLayout.java tests/EdenVisualSmokeTest.java
           java -cp build/eden-mode-test com.example.orbitalcannon.client.EdenVisualSmokeTest
+          javac -d build/eden-mode-test src/client/java/com/example/orbitalcannon/client/EdenPlasmaDesign.java tests/EdenPlasmaDesignSmokeTest.java
+          java -cp build/eden-mode-test com.example.orbitalcannon.client.EdenPlasmaDesignSmokeTest
       - name: Relic audio resource and duration regression
         run: python3 tests/validate_relic_audio.py
       - name: Strike clock and audio schedule regression
@@ -123,6 +125,8 @@ jobs:
           python3 tests/validate_gpu_scythe_gl.py --zero-to-one
           python3 tests/validate_gpu_scythe_halo_gl.py
           python3 tests/validate_gpu_scythe_halo_gl.py --zero-to-one
+          python3 tests/validate_eden_plasma_gl.py
+          python3 tests/validate_eden_plasma_gl.py --zero-to-one
       - name: Package optional GPU scythe
         run: |
           mkdir -p build/design-packs

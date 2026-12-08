@@ -64,3 +64,11 @@ assert 'if(edenLens==null&&frames.isEmpty()' in gpu
 assert 'DataTickets.PACKED_LIGHT' in (c/'EdenAppleRenderer.java').read_text()
 assert 'EdenWheelLayout.spans' in (c/'EdenWheel.java').read_text()
 print('PASS held lens integration, emissive mode tint and cached wheel geometry')
+
+renderer=(c/'EdenAppleRenderer.java').read_text()
+assert 'EdenPlasmaRenderer.emit(pose.last(),out,tint,phase)' in renderer
+assert 'EdenAnimatedLens.capture(context,root.getTranslateY()/16f,root.getScaleY())' in renderer
+assert 'EdenAnimatedLens.current(mc,mode.ordinal())' in gpu
+assert 'p.radius()*scale' in gpu
+assert 'RelicPreferences.edenPlasma()' in renderer
+print('PASS plasma root attachment and bounded prior-frame lens samples')

@@ -26,6 +26,7 @@ public final class OrbitalCannonClient implements ClientModInitializer {
         SeraphArmorRenderer.register();
         EdenAppleRenderer.register();
         EdenPolygonSpecialRenderer.register();
+        if(settings.mode()!=RenderSettings.Mode.VANILLA)EdenPlasmaRenderer.register();
         WeaponMeshRenderer.register(); // Optional Blender polygon preview packs.
         RelicTooltips.register();
         RelicPreferences.load();

@@ -249,8 +249,11 @@ public final class CelestialGpu {
         var mode=com.example.orbitalcannon.EdenAppleItem.mode(stack);
         boolean using=mc.player.isUsingItem();
         boolean left=mc.player.getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT;
-        var p=EdenLensPose.relative(Math.toRadians(mc.player.getViewYRot(partial)),Math.toRadians(mc.player.getViewXRot(partial)),left,using,.018*Math.sin(extractedTime/1e9*Math.PI));
-        return new CelestialOptics.Lens(p.x(),p.y(),p.z(),p.radius(),EdenVisualStyle.lensStrength(mode,using,mc.player.isShiftKeyDown()));
+        var animated=EdenAnimatedLens.current(mc,mode.ordinal());
+        double bob=animated==null?.018*Math.sin(extractedTime/1e9*Math.PI):animated.bob();
+        double scale=animated==null?1:animated.scale();
+        var p=EdenLensPose.relative(Math.toRadians(mc.player.getViewYRot(partial)),Math.toRadians(mc.player.getViewXRot(partial)),left,using,bob);
+        return new CelestialOptics.Lens(p.x(),p.y(),p.z(),p.radius()*scale,EdenVisualStyle.lensStrength(mode,using,mc.player.isShiftKeyDown()));
     }
     private static void prepare(LevelTerrainRenderContext ctx){
         if(failed||glow==null||dark==null||used)return;

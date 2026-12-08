@@ -42,6 +42,7 @@ final class EdenAppleRenderer extends GeoItemRenderer<EdenAppleItem>{
             super.submitRenderTasks(pass,tasks,renderType);return;
         }
         int overlay=pass.packedOverlay(),tint=pass.renderColor();
+        var context=pass.getOrDefaultGeckolibData(DataTickets.ITEM_RENDER_PERSPECTIVE,net.minecraft.world.item.ItemDisplayContext.NONE);
         for(int i=0;i<polygon.mesh.parts.size();i++){
             var part=polygon.mesh.parts.get(i);var rig=polygon.rigs.get(i);
             var texture=Identifier.fromNamespaceAndPath("orbitalcannon",part.texture());
@@ -51,6 +52,7 @@ final class EdenAppleRenderer extends GeoItemRenderer<EdenAppleItem>{
                 // cache as the baked cuboid model. Consume snapshots only inside renderPosed.
                 var pose=new PoseStack();pose.last().set(p);
                 var root=snapshot(pass,"float");
+                if(rig.role()==0&&root!=null)EdenAnimatedLens.capture(context,root.getTranslateY()/16f,root.getScaleY());
                 if(root!=null)root.translate(pose);
                 pose.translate(.5f,.94f,.5f);
                 if(root!=null){root.rotate(pose);root.scale(pose);}
@@ -66,6 +68,19 @@ final class EdenAppleRenderer extends GeoItemRenderer<EdenAppleItem>{
                     vertex(pose.last(),out,vs.get(v+2),color,overlay);
                     vertex(pose.last(),out,vs.get(v+2),color,overlay);
                 }
+            }));
+        }
+        var plasma=EdenPlasmaRenderer.type();
+        if(plasma!=null&&RelicPreferences.edenPlasma()&&context!=net.minecraft.world.item.ItemDisplayContext.GUI){
+            double phase=Math.floorMod(System.nanoTime(),4_000_000_000L)/4_000_000_000.0*Math.PI*2;
+            tasks.submitCustomGeometry(pass.poseStack(),plasma,(p,out)->pass.renderPosed(()->{
+                var pose=new PoseStack();pose.last().set(p);
+                var root=snapshot(pass,"float");
+                if(root!=null)root.translate(pose);
+                pose.translate(.5f,.94f,.5f);
+                if(root!=null){root.rotate(pose);root.scale(pose);}
+                pose.translate(-.5f,-.94f,-.5f);
+                EdenPlasmaRenderer.emit(pose.last(),out,tint,phase);
             }));
         }
     }
