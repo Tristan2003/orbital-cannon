@@ -61,34 +61,34 @@
       "rotation": [
         0,
         90,
-        12
+        9
       ],
       "translation": [
         1,
-        2,
+        0.6,
         0
       ],
       "scale": [
-        0.8,
-        0.8,
-        0.8
+        0.67,
+        0.67,
+        0.67
       ]
     },
     "firstperson_lefthand": {
       "rotation": [
         0,
         -90,
-        -12
+        -9
       ],
       "translation": [
-        1,
-        2,
+        -1,
+        0.6,
         0
       ],
       "scale": [
-        0.8,
-        0.8,
-        0.8
+        0.67,
+        0.67,
+        0.67
       ]
     },
     "thirdperson_righthand": {
