@@ -18,7 +18,7 @@ for i,name in enumerate(names):
             draw=json.loads((a/'models/item'/f'event_horizon_bow_draw_{stage}.json').read_text())
             assert len(draw['elements'])==41
     elif name=='void_scythe' and item['model'].get('model',{} )=={'type':'orbitalcannon:gpu_scythe'}:
-        assert item['model']=={'type':'minecraft:special','base':'orbitalcannon:item/void_scythe_gpu_display','model':{'type':'orbitalcannon:gpu_scythe'}}
+        assert item['model']['type']=='minecraft:special' and item['model']['base'] in {'orbitalcannon:item/void_scythe_gpu_'+v for v in ('display','outward','forward','backward')}
     elif name=='void_scythe' and (a/'weapon_mesh/desolate_scythe_source.json').exists() and item['model'].get('type')=='minecraft:special':
         assert item['model']=={'type':'minecraft:special','base':'orbitalcannon:item/void_scythe_native_display','model':{'type':'orbitalcannon:weapon_mesh','mesh':'orbitalcannon:weapon_mesh/void_scythe.ehm'}}
         assert (a/'weapon_mesh/void_scythe.ehm').exists()
@@ -90,4 +90,7 @@ print('PASS dedicated divine geometry, interpolated projectile snapshots, impact
 assert 'visualOrigin.add(aim.scale(16))' in s
 assert 'horizontal.dot(flat.normalize())' in s
 assert 'DivineAimFrame.basis(dir.x,dir.y,dir.z)' in gpu
-print('PASS scythe effect uses full aim direction; original damage cone retained')
+assert 'level.getEntity(s.ownerId())' in gpu and 'extractDivine(ctx.level(),partial,now)' in gpu
+assert 'dir=player.getViewVector(partial).normalize()' in gpu
+assert 'divine_visual_v2' in (m/'network/DivineVisualPayload.java').read_text()
+print('PASS scythe effect tracks caster aim each extraction; original damage cone retained')

@@ -11,13 +11,21 @@ MARKER=ROOT/'run/config/orbitalcannon-gpu-scythe.enabled'
 GPU_OLD={'model':{'type':'minecraft:special','base':'orbitalcannon:item/void_scythe','model':{'type':'orbitalcannon:gpu_scythe'}}}
 GPU={'model':{'type':'minecraft:special','base':'orbitalcannon:item/void_scythe_gpu_display','model':{'type':'orbitalcannon:gpu_scythe'}}}
 POLY={'model':{'type':'minecraft:special','base':'orbitalcannon:item/void_scythe_native_display','model':{'type':'orbitalcannon:weapon_mesh','mesh':'orbitalcannon:weapon_mesh/void_scythe.ehm'}}}
-def select(mode):
+def gpu_variant(facing):
+    import copy
+    model=copy.deepcopy(GPU)
+    if facing!='inward':
+        model['model']['base']='orbitalcannon:item/void_scythe_gpu_'+facing
+    return model
+FACINGS=('inward','outward','forward','backward')
+def select(mode,facing='inward'):
     old=json.loads((ROOT/'design-packs/legacy-arsenal/assets/orbitalcannon/items/void_scythe.json').read_text())
     current=json.loads(ITEM.read_text())
-    if current not in (old,GPU_OLD,GPU,POLY):
+    if current not in (old,GPU_OLD,POLY,*(gpu_variant(f) for f in FACINGS)):
         raise SystemExit('Unrecognized custom item definition; no changes made.')
     if mode=='gpu':
-        target=GPU
+        target=gpu_variant(facing)
+        print('GPU scythe facing preset:',facing)
         MARKER.parent.mkdir(parents=True,exist_ok=True)
         MARKER.touch()
     elif mode=='poly':
@@ -34,4 +42,6 @@ def select(mode):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('mode',choices=('gpu','poly','original'))
-    select(p.parse_args().mode)
+    p.add_argument('--facing',choices=FACINGS,default='inward')
+    args=p.parse_args()
+    select(args.mode,args.facing)

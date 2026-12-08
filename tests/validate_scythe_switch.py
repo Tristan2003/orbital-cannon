@@ -23,6 +23,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert json.loads(s.ITEM.read_text())==s.POLY and not s.MARKER.exists()
     s.select('gpu')
     assert json.loads(s.ITEM.read_text())==s.GPU
+    for facing in s.FACINGS:
+        s.select('gpu',facing)
+        assert json.loads(s.ITEM.read_text())==s.gpu_variant(facing)
     s.select('original')
     assert json.loads(s.ITEM.read_text())==json.loads(original.read_text())
     assert (s.A/'weapon_mesh/void_scythe.ehm').read_bytes()==b'test fixture'

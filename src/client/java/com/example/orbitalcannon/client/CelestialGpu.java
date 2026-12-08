@@ -50,7 +50,7 @@ public final class CelestialGpu {
     private record WardFrame(Vec3 center,Vec3 right,Vec3 up,Vec3 forward,double opening,double strength,double flash){}
     private static final Map<Integer,WardState> wards=new LinkedHashMap<>();
     private static List<WardFrame> shields=List.of();
-    private record DivineState(ClientLevel world,int kind,Vec3 from,Vec3 to,long received,long began){}
+    private record DivineState(ClientLevel world,int kind,Vec3 from,Vec3 to,int ownerId,long received,long began){}
     private record DivineFrame(int kind,Vec3 center,Vec3 right,Vec3 up,Vec3 forward,double age,int detail){}
     private static final Map<Integer,DivineState> divine=new LinkedHashMap<>();
     private static List<DivineFrame> divineFrames=List.of();
@@ -134,9 +134,9 @@ public final class CelestialGpu {
         DivineState old=divine.get(p.id());
         if(old==null&&divine.size()>=48)divine.remove(divine.keySet().iterator().next());
         long began=old!=null&&old.world()==world&&old.kind()==p.kind()?old.began():now;
-        divine.put(p.id(),new DivineState(world,p.kind(),from,to,now,began));
+        divine.put(p.id(),new DivineState(world,p.kind(),from,to,p.ownerId(),now,began));
     }
-    private static void extractDivine(ClientLevel level,long now){
+    private static void extractDivine(ClientLevel level,float partial,long now){
         divine.values().removeIf(s->s.world()!=level||ticks(now,s.received())>
             switch(s.kind()){case 0->9;case 1->14;case 2->6;default->11;});
         var next=new ArrayList<DivineFrame>();
@@ -144,13 +144,23 @@ public final class CelestialGpu {
             double elapsed=ticks(now,s.received()),age=ticks(now,s.began());
             Vec3 dir=s.to().subtract(s.from()).normalize();
             if(dir.lengthSqr()<.0001)dir=new Vec3(0,0,1);
+            Vec3 center=s.kind()==2?s.from().lerp(s.to(),Math.min(1,elapsed)):
+                s.kind()==3?s.to():s.from();
+            // Track the exact attacking player every extraction, including vertical aim.
+            // Other attack types keep their original world-space trajectories.
+            if(s.kind()==DivineVisualPayload.SCYTHE&&s.ownerId()!=0&&level.getEntity(s.ownerId()) instanceof net.minecraft.world.entity.player.Player player&&player.isAlive()){
+                dir=player.getViewVector(partial).normalize();
+                double yaw=Math.toRadians(player.getViewYRot(partial));
+                if(Math.hypot(dir.x,dir.z)<.0001)dir=new Vec3(-Math.sin(yaw)*.0001,dir.y,Math.cos(yaw)*.0001).normalize();
+                center=player.getEyePosition(partial);
+            }
             // Right/up/forward form a local aim frame; no flattening of pitch.
             double[] basis=DivineAimFrame.basis(dir.x,dir.y,dir.z);
             Vec3 right=new Vec3(basis[0],basis[1],basis[2]);
             Vec3 up=new Vec3(basis[3],basis[4],basis[5]);
             dir=new Vec3(basis[6],basis[7],basis[8]);
-            Vec3 center=s.kind()==2?s.from().lerp(s.to(),Math.min(1,elapsed)):
-                s.kind()==3?s.to():s.from();
+            if(s.kind()==DivineVisualPayload.SCYTHE&&s.ownerId()!=0&&level.getEntity(s.ownerId()) instanceof net.minecraft.world.entity.player.Player player&&player.isAlive())
+                center=center.add(up.scale(-.5));
             next.add(new DivineFrame(s.kind(),center,right,up,dir,age,sides));
         }
         divineFrames=List.copyOf(next);
@@ -216,7 +226,7 @@ public final class CelestialGpu {
         }
         frames=List.copyOf(next);rays=List.copyOf(bolts);
         extractShields(ctx.level(),partial,now);
-        extractDivine(ctx.level(),now);
+        extractDivine(ctx.level(),partial,now);
     }
     private static Vec3 anchor(Cast s,float partial){
         if(s.anchorId()==0)return s.center();

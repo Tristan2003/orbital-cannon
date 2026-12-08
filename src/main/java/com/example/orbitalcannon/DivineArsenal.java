@@ -139,7 +139,7 @@ final class DivineArsenal {
                 if(Math.hypot(dir.x,dir.z)<.012)
                     aim=new Vec3(-Math.sin(yaw)*.012,dir.y,Math.cos(yaw)*.012).normalize();
                 Vec3 visualOrigin=eye.add(0,-.5,0);
-                visual(level,visualId(),DivineVisualPayload.SCYTHE,visualOrigin,visualOrigin.add(aim.scale(16)));
+                visual(level,visualId(),DivineVisualPayload.SCYTHE,visualOrigin,visualOrigin.add(aim.scale(16)),p.getId());
                 Fx.sound(level,p.position(),OrbitalSounds.SCYTHE_SWEEP,.95f,1f);
             }
             case SHIELD -> {return false;}
@@ -220,7 +220,10 @@ final class DivineArsenal {
     }
     private static int pack(double x){return (int)Math.round(x*32);}
     private static void visual(ServerLevel level,int id,int kind,Vec3 from,Vec3 to){
-        var payload=new DivineVisualPayload((id<<3)|kind,pack(from.x),pack(from.y),pack(from.z),pack(to.x),pack(to.y),pack(to.z));
+        visual(level,id,kind,from,to,0);
+    }
+    private static void visual(ServerLevel level,int id,int kind,Vec3 from,Vec3 to,int ownerId){
+        var payload=new DivineVisualPayload((id<<3)|kind,pack(from.x),pack(from.y),pack(from.z),pack(to.x),pack(to.y),pack(to.z),ownerId);
         for(ServerPlayer p:level.players())if(Math.min(p.distanceToSqr(from),p.distanceToSqr(to))<=128.*128.&&ServerPlayNetworking.canSend(p,DivineVisualPayload.TYPE))
             ServerPlayNetworking.send(p,payload);
     }
