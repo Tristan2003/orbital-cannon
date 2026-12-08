@@ -19,7 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -64,8 +64,8 @@ final class CelestialArsenal {
         return Registry.register(BuiltInRegistries.ITEM,key,new CelestialRelicItem(
             new Item.Properties().setId(key).stacksTo(1).rarity(Rarity.EPIC),kind));
     }
-    private static boolean hostile(Entity e){
-        return e instanceof LivingEntity living&&e instanceof Enemy&&living.isAlive()&&!RiftArmor.fullSet(living);
+    private static boolean eligibleMob(Entity e){
+        return e instanceof Mob mob&&mob.isAlive()&&!RiftArmor.fullSet(mob);
     }
     static boolean cast(ServerLevel level,ServerPlayer player,Kind kind){
         // No per-item or per-caster cooldown; overlapping casts are allowed.
@@ -87,7 +87,7 @@ final class CelestialArsenal {
         if(kind==Kind.JUDGEMENT){
             // Direct entity targeting, clipped to the first blocking terrain hit.
             for(Entity e:level.getAllEntities()){
-                if(!hostile(e)||e.distanceToSqr(eye)>(kind.range+2.)*(kind.range+2.))continue;
+                if(!eligibleMob(e)||e.distanceToSqr(eye)>(kind.range+2.)*(kind.range+2.))continue;
                 var intersection=e.getBoundingBox().inflate(.20).clip(eye,end);
                 if(intersection.isPresent()){
                     double distance=eye.distanceToSqr(intersection.get());
@@ -157,7 +157,7 @@ final class CelestialArsenal {
                 double r=Math.hypot(dx,dz);
                 if(r>9||dy< -3||dy>9)continue;
                 var v=e.getDeltaMovement();
-                if(hostile(e)){
+                if(eligibleMob(e)){
                     // Seek a hovering layer; ordinary collisions and gravity still apply.
                     double vertical=Math.max(-.45,Math.min(.65,(3.8-dy)*.20+.12));
                     e.push(-v.x*.55-dx*.035,(vertical-v.y)*.65,-v.z*.55-dz*.035);
@@ -165,8 +165,8 @@ final class CelestialArsenal {
                     // Six controlled pulses during the six-second prison; no per-tick damage spam.
                     if(c.age%CelestialBalance.HALO_PULSE_INTERVAL==0&&c.age<c.kind.duration)
                         damage(c,(LivingEntity)e,CelestialBalance.HALO_DAMAGE);
-                }else if(e instanceof Projectile projectile&&projectile.getOwner() instanceof LivingEntity owner&&owner instanceof Enemy){
-                    // Only hostile-owned projectiles, not the player's arrows.
+                }else if(e instanceof Projectile projectile&&projectile.getOwner() instanceof Mob owner&&eligibleMob(owner)){
+                    // Deflect projectiles fired by any eligible mob, never player-owned arrows.
                     double ux=r>.05?dx/r:1,uz=r>.05?dz/r:0;
                     e.push((ux*CelestialBalance.HALO_DEFLECTION-v.x)*.80,(.22-v.y)*.5,(uz*CelestialBalance.HALO_DEFLECTION-v.z)*.80);
                     // Bound the added deflection visuals independently of projectile count.
@@ -211,12 +211,12 @@ final class CelestialArsenal {
     }
     private static void judgementBlast(Cast c){
         // A real server-side radial blast, without vanilla explosion particles,
-        // block excavation, fire, or collateral damage to friendly entities.
+        // block excavation or fire. All eligible mobs, including friendly mobs, are affected.
         Fx.sound(c.level,c.center,OrbitalSounds.SPEAR_IMPACT,1.05f,1f);
         List<LivingEntity> victims=new ArrayList<>();
         double radius=CelestialBalance.JUDGEMENT_RADIUS;
         for(Entity e:c.level.getAllEntities())
-            if(hostile(e)&&e.distanceToSqr(c.center)<=radius*radius)victims.add((LivingEntity)e);
+            if(eligibleMob(e)&&e.distanceToSqr(c.center)<=radius*radius)victims.add((LivingEntity)e);
         for(LivingEntity e:victims){
             double dx=e.getX()-c.center.x,dz=e.getZ()-c.center.z,n=Math.hypot(dx,dz);
             double distance=Math.sqrt(e.distanceToSqr(c.center));
@@ -227,7 +227,7 @@ final class CelestialArsenal {
         }
     }
     private static void damage(Cast c,LivingEntity target,int amount){
-        if(amount<=0||!hostile(target))return;
+        if(amount<=0||!eligibleMob(target))return;
         var source=c.level.getServer().createCommandSourceStack().withLevel(c.level).withPosition(c.center).withSuppressedOutput();
         c.level.getServer().getCommands().performPrefixedCommand(source,"damage "+target.getUUID()+" "+amount+" minecraft:magic");
     }
@@ -236,10 +236,10 @@ final class CelestialArsenal {
             double radius=CelestialPattern.waveRadius(c.age);
             if(c.age==CelestialPattern.CHOIR_CHARGE)
                 Fx.sound(c.level,c.center,OrbitalSounds.CHOIR_RELEASE,1.05f,1f);
-            // The advancing shockwave affects each hostile once per cast.
+            // The advancing shockwave affects each eligible mob once per cast.
             List<LivingEntity> victims=new ArrayList<>();
             for(Entity e:c.level.getAllEntities()){
-                if(!hostile(e)||c.struck.contains(e.getUUID()))continue;
+                if(!eligibleMob(e)||c.struck.contains(e.getUUID()))continue;
                 double dx=e.getX()-c.center.x,dz=e.getZ()-c.center.z;
                 if(Math.hypot(dx,dz)<=radius&&Math.abs(e.getY()-c.center.y)<=4.)
                     victims.add((LivingEntity)e);
@@ -254,10 +254,10 @@ final class CelestialArsenal {
         }
         return ++c.age>=c.kind.duration;
     }
-    private static LivingEntity nearestHostile(Cast c,Vec3 origin,double range){
+    private static LivingEntity nearestMob(Cast c,Vec3 origin,double range){
         LivingEntity best=null;double bestDist=range*range;
         for(Entity e:c.level.getAllEntities()){
-            if(!hostile(e))continue;
+            if(!eligibleMob(e))continue;
             double d=e.distanceToSqr(origin);
             if(d<=bestDist&&c.owner.distanceToSqr(e.position())<=range*range&&c.owner.hasLineOfSight(e)){
                 bestDist=d;best=(LivingEntity)e;
@@ -276,14 +276,14 @@ final class CelestialArsenal {
         if(c.age>0&&c.age%5==0){
             int i=(c.age/5-1)%CelestialPattern.SENTINELS;
             Vec3 node=offset(c.center,CelestialPattern.cherubNode(c.age,i));
-            var target=nearestHostile(c,node,CelestialPattern.CHERUB_RANGE);
+            var target=nearestMob(c,node,CelestialPattern.CHERUB_RANGE);
             if(target!=null){
                 bolt(c,node,target,CelestialBalance.CHERUB_BOLT_DAMAGE);
                 Fx.sound(c.level,node,OrbitalSounds.CHERUB_BOLT,.56f,1f);
             }
         }
         if(c.age==c.kind.duration-1){
-            var target=nearestHostile(c,c.center,CelestialPattern.CHERUB_RANGE);
+            var target=nearestMob(c,c.center,CelestialPattern.CHERUB_RANGE);
             if(target!=null){
                 // Converge the six beams visually, but apply finisher damage once.
                 Vec3 to=target.position().add(0,.8,0);

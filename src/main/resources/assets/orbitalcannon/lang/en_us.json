@@ -35,7 +35,7 @@
   "tooltip.orbitalcannon.relic.3.ability": "Sentinels • autonomous defence",
   "tooltip.orbitalcannon.relic.3.damage": "Magic damage: %s HP bolt / %s HP finisher",
   "tooltip.orbitalcannon.relic.3.range": "24-block range • 6 sentinels • 12s",
-  "tooltip.orbitalcannon.relic.reusable": "Reusable • hostile targets • shared cast limit",
+  "tooltip.orbitalcannon.relic.reusable": "Reusable • all mobs, including pets • shared cast limit",
   "subtitles.orbitalcannon.spear_impact": "Judgement strikes",
   "subtitles.orbitalcannon.halo_pulse": "Containment pulses",
   "subtitles.orbitalcannon.halo_deflect": "Halo deflects a projectile",

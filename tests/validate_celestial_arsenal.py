@@ -19,8 +19,8 @@ for name in ('judgement_spear','seraph_halo','choir_cannon','cherub_array'):
     assert all(t.startswith('orbitalcannon:block/') for t in model['textures'].values())
 s=(m/'CelestialArsenal.java').read_text()
 assert 'JUDGEMENT(64,24,CelestialBalance.JUDGEMENT_RADIUS)' in s and 'HALO(48,120,9)' in s
-assert 'MAX_CASTS=8' in s and 'instanceof Enemy' in s
-assert 'projectile.getOwner()' in s and 'RiftArmor.fullSet(living)' in s
+assert 'MAX_CASTS=8' in s and 'instanceof Mob mob' in s and 'instanceof Enemy' not in s
+assert 'projectile.getOwner() instanceof Mob owner&&eligibleMob(owner)' in s and 'RiftArmor.fullSet(mob)' in s
 assert 'setBlock(' not in s and 'OrbitalStrike.start(' not in s and 'sendSystemMessage' not in s
 assert 'CelestialArsenal.clear()' in (m/'OrbitalCannonMod.java').read_text()
 print('PASS celestial recipes, 3D models, timings, target filters and non-excavation (source checks)')
@@ -125,3 +125,11 @@ assert 'feedback(c.owner,c.kind,c.visualId,c.age' in s
 assert 'ServerPlayNetworking.send(player,new RelicStatePayload' in s
 assert 'RelicTooltips.register()' in (client/'OrbitalCannonClient.java').read_text()
 print('PASS active baked poses, owner-only feedback and tooltip registration')
+
+# All four secondary relics use the same mob eligibility predicate.
+assert 'return e instanceof Mob mob&&mob.isAlive()&&!RiftArmor.fullSet(mob);' in s
+assert 'hostile(' not in s and 'nearestHostile(' not in s
+assert s.count('eligibleMob(')>=7 and s.count('nearestMob(')==3
+assert 'if(amount<=0||!eligibleMob(target))return;' in s
+assert 'all mobs, including pets' in json.loads((a/'lang/en_us.json').read_text())['tooltip.orbitalcannon.relic.reusable']
+print('PASS all-mob targeting, player exclusion and retained full Rift set protection (source checks)')
