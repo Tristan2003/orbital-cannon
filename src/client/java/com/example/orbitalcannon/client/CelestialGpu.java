@@ -45,7 +45,7 @@ public final class CelestialGpu {
     private static final List<Bolt> bolts=new ArrayList<>();
     private static List<Frame> frames=List.of();
     private static List<Bolt> rays=List.of();
-    private record WardState(ClientLevel world,int id,int remaining,int strength,long updated,long opened,long hit){}
+    private record WardState(ClientLevel world,int id,long updated,long opened,long hit){}
     private record WardFrame(Vec3 center,Vec3 right,Vec3 up,Vec3 forward,double opening,double strength,double flash){}
     private static final Map<Integer,WardState> wards=new LinkedHashMap<>();
     private static List<WardFrame> shields=List.of();
@@ -115,24 +115,27 @@ public final class CelestialGpu {
         bolts.add(new Bolt(world,from,to,System.nanoTime()));
     }
     static void receive(AegisStatePayload p,ClientLevel world){
-        if(world==null||glow==null||failed||p.event()<0||p.event()>3||p.remaining()<0||p.remaining()>60||p.strength()<0||p.strength()>1000)return;
-        if(p.event()==AegisStatePayload.CLOSE||p.remaining()==0){wards.remove(p.entityId());return;}
+        if(world==null||glow==null||failed||p.event()<0||p.event()>3||p.active()<0||p.active()>1)return;
+        if(p.event()==AegisStatePayload.CLOSE||p.active()==0){wards.remove(p.entityId());return;}
         long now=System.nanoTime();
         WardState old=wards.get(p.entityId());
-        boolean fresh=old==null||old.world()!=world||p.event()==AegisStatePayload.OPEN||p.remaining()>old.remaining();
+        boolean fresh=old==null||old.world()!=world||p.event()==AegisStatePayload.OPEN;
         if(old==null&&wards.size()>=32)wards.remove(wards.keySet().iterator().next());
         long opened=fresh?now:old.opened(),hit=p.event()==AegisStatePayload.HIT?now:fresh?0:old.hit();
-        wards.put(p.entityId(),new WardState(world,p.entityId(),p.remaining(),p.strength(),now,opened,hit));
+        wards.put(p.entityId(),new WardState(world,p.entityId(),now,opened,hit));
     }
     private static void extractShields(ClientLevel level,float partial,long now){
-        wards.values().removeIf(w->w.world()!=level||ticks(now,w.updated())>Math.min(30,w.remaining()+6));
+        // Remote stale-state guard is deliberately separate from the ward lifetime.
+        // Keep the local ward across lag while sneak and held-item state remain valid.
+        var local=Minecraft.getInstance().player;
+        wards.values().removeIf(w->w.world()!=level||(local==null||w.id()!=local.getId())&&ticks(now,w.updated())>60);
         var next=new ArrayList<WardFrame>();
         var mc=Minecraft.getInstance();
         for(WardState w:wards.values()){
             var entity=level.getEntity(w.id());
             if(!(entity instanceof net.minecraft.world.entity.player.Player player)||!player.isAlive()||player.isSpectator())continue;
-            if(player==mc.player&&(!player.isShiftKeyDown()||
-                (OrbitalCannonMod.divineRelicKind(player.getMainHandItem().getItem())!=3&&OrbitalCannonMod.divineRelicKind(player.getOffhandItem().getItem())!=3)))continue;
+            if(!player.isShiftKeyDown()||
+                (OrbitalCannonMod.divineRelicKind(player.getMainHandItem().getItem())!=3&&OrbitalCannonMod.divineRelicKind(player.getOffhandItem().getItem())!=3))continue;
             // Pose is evaluated once per extracted render frame from the same
             // entity interpolation as normal movement. No stale coordinate snapshots.
             Vec3 forward=player.getViewVector(partial).normalize();
@@ -143,7 +146,7 @@ public final class CelestialGpu {
             Vec3 center=player.getEyePosition(partial).add(forward.scale(1.25)).add(up.scale(-.16));
             double opening=Math.min(1,ticks(now,w.opened())/3.);
             double flash=w.hit()==0?0:Math.exp(-ticks(now,w.hit())*.6);
-            next.add(new WardFrame(center,right,up,forward,opening,w.strength()/1000.,flash));
+            next.add(new WardFrame(center,right,up,forward,opening,1.,flash));
         }
         shields=List.copyOf(next);
     }

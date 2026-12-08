@@ -33,7 +33,7 @@ assert 'e instanceof Mob mob&&mob.isAlive()&&!RiftArmor.fullSet(mob)' in s
 assert 'ServerLivingEntityEvents.ALLOW_DAMAGE' in s
 assert 'FLIGHTS.size()>=DivineBalance.MAX_BOLTS' in s
 assert 'ClipContext.Block.COLLIDER' in s and 'p.hasLineOfSight(mob)' in s
-assert 'if(amount>ward.hp)' in s and 'ward.hp-=amount' in s
+assert 'ward.hp' not in s and 'w.ticks' not in s and 'SHIELD_HP' not in s
 assert 'addCooldown(' not in s and 'sendParticles(' not in s and 'setBlock(' not in s
 mod=(m/'OrbitalCannonMod.java').read_text()
 assert all(x in mod for x in ('DivineArsenal.register()','DivineArsenal.tick(server)','DivineArsenal.clear()'))
@@ -41,7 +41,7 @@ print('PASS divine models, recipes, all-mob combat, bounded projectiles and dire
 
 assert 'player.startUsingItem(hand)' in s and 'ItemUseAnimation.BOW' in s
 assert 'boolean releaseUsing(' in s and 'power<.1' in s
-assert 'w.owner.isShiftKeyDown()' in s and '!SNEAK_HELD.contains(id)' in s
+assert 'w.owner.isShiftKeyDown()' in s and '!WARDS.containsKey(p.getUUID())' in s
 assert 'ATTACKS_THIS_TICK.add(p.getUUID())' in mod
 assert 'isAttackRelic(item)' in mod and 'CelestialArsenal.Kind.JUDGEMENT' in mod
 assert 'Kind.JUDGEMENT)return InteractionResult.PASS' in (m/'CelestialRelicItem.java').read_text()
@@ -52,7 +52,7 @@ print('PASS melee attack routing, native bow release and sneak-only ward (source
 
 gpu=Path('src/client/java/com/example/orbitalcannon/client/CelestialGpu.java').read_text()
 assert 'shieldFx(' not in s and 'shieldState(ward,AegisStatePayload.HIT)' in s
-assert 'w.ticks%10==0' in s and 'shieldState(ward,AegisStatePayload.OPEN)' in s
+assert '++w.heartbeat>=DivineBalance.SHIELD_HEARTBEAT_TICKS' in s and 'shieldState(ward,AegisStatePayload.OPEN)' in s
 assert 'shieldState(w,AegisStatePayload.CLOSE)' in s
 assert 'AegisStatePayload.TYPE' in mod
 assert 'player.getEyePosition(partial)' in gpu and 'player.getViewVector(partial)' in gpu
@@ -61,3 +61,9 @@ assert 'CelestialMesh.aegis(ward,w.opening(),w.strength(),w.flash())' in gpu
 assert 'frames.isEmpty()&&rays.isEmpty()&&shields.isEmpty()' in gpu
 assert 'wards.clear()' in gpu
 print('PASS entity-anchored Aegis state, interpolated eye pose and persistent mesh (source checks)')
+
+assert 'p.remaining()' not in gpu and 'w.remaining()' not in gpu
+assert 'w.id()!=local.getId()' in gpu
+assert 'Unlimited frontal absorption' in lang['tooltip.orbitalcannon.divine.3.stats']
+assert 'aegis_state_v2' in (m/'network/AegisStatePayload.java').read_text()
+print('PASS indefinite sneak-held ward, no depletion or timer, active state protocol')

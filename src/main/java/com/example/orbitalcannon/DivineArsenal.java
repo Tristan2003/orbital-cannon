@@ -35,7 +35,6 @@ final class DivineArsenal {
     static Item BLADE,BOW,SCYTHE,SHIELD;
     private static final List<Flight> FLIGHTS=new ArrayList<>();
     private static final Map<UUID,Ward> WARDS=new HashMap<>();
-    private static final Set<UUID> SNEAK_HELD=new HashSet<>();
     private static final class Flight {
         final ServerLevel level; final ServerPlayer owner; final Vec3 direction;
         Vec3 position; double remaining; final double speed; final int damage;
@@ -46,7 +45,7 @@ final class DivineArsenal {
         }
     }
     private static final class Ward {
-        final ServerLevel level; final ServerPlayer owner; int ticks=DivineBalance.SHIELD_TICKS; double hp=DivineBalance.SHIELD_HP;
+        final ServerLevel level; final ServerPlayer owner; int heartbeat;
         Ward(ServerLevel level,ServerPlayer owner){this.level=level;this.owner=owner;}
     }
     static void register(){
@@ -62,11 +61,8 @@ final class DivineArsenal {
             if(attacker==null||attacker==player)return true;
             Vec3 delta=attacker.position().subtract(player.position());
             if(delta.lengthSqr()<.0001||player.getLookAngle().dot(delta.normalize())<DivineBalance.SHIELD_DOT)return true;
-            if(amount>ward.hp){endWard(ward);return true;}
-            ward.hp-=amount;
             shieldState(ward,AegisStatePayload.HIT);
             Fx.sound(ward.level,player.position(),OrbitalSounds.AEGIS_BLOCK,.65f,1f);
-            if(ward.hp<=0)endWard(ward);
             return false;
         });
     }
@@ -156,38 +152,36 @@ final class DivineArsenal {
         return nearest;
     }
     private static boolean holdingShield(ServerPlayer p){return p.getMainHandItem().is(SHIELD)||p.getOffhandItem().is(SHIELD);}
-    private static boolean valid(Ward w){return w.owner.isAlive()&&w.owner.level()==w.level&&w.level.players().contains(w.owner)&&holdingShield(w.owner)&&w.owner.isShiftKeyDown()&&!w.owner.isSpectator()&&w.ticks>0;}
-    private static void endWard(Ward w){
-        WARDS.remove(w.owner.getUUID(),w);closeWard(w);
-    }
+    private static boolean valid(Ward w){return w.owner.isAlive()&&w.owner.level()==w.level&&w.level.players().contains(w.owner)&&holdingShield(w.owner)&&w.owner.isShiftKeyDown()&&!w.owner.isSpectator();}
     private static void closeWard(Ward w){
         shieldState(w,AegisStatePayload.CLOSE);
         if(w.owner.isAlive()&&w.owner.level()==w.level&&w.level.players().contains(w.owner))
             Fx.sound(w.level,w.owner.position(),OrbitalSounds.AEGIS_CLOSE,.6f,1f);
     }
     private static void shieldState(Ward w,int event){
-        int remaining=event==AegisStatePayload.CLOSE?0:w.ticks;
-        int strength=(int)Math.round(Math.max(0,Math.min(1,w.hp/DivineBalance.SHIELD_HP))*1000);
-        var payload=new AegisStatePayload(w.owner.getId(),remaining,strength,event);
+        int active=event==AegisStatePayload.CLOSE?0:1;
+        var payload=new AegisStatePayload(w.owner.getId(),active,event);
         for(ServerPlayer p:w.level.players())
             if((p==w.owner||p.distanceToSqr(w.owner.position())<=96.*96.)&&ServerPlayNetworking.canSend(p,AegisStatePayload.TYPE))
                 ServerPlayNetworking.send(p,payload);
     }
     static void tick(MinecraftServer server){
-        Set<UUID> nowSneaking=new HashSet<>();
+        // Drop invalid wards first, including an old world/player instance.
+        // No duration or capacity counter; holding sneak is the entire lifetime.
+        var expired=WARDS.values().iterator();
+        while(expired.hasNext()){
+            Ward w=expired.next();
+            if(!valid(w)){closeWard(w);expired.remove();}
+        }
         for(ServerPlayer p:server.getPlayerList().getPlayers()){
             if(!p.isAlive()||p.isSpectator()||!p.isShiftKeyDown()||!holdingShield(p))continue;
-            ServerLevel level=p.level();
-            UUID id=p.getUUID();nowSneaking.add(id);
-            // Rising eligible sneak edge only. Depletion cannot regenerate while held.
-            if(!SNEAK_HELD.contains(id)){
-                Ward ward=new Ward(level,p);
-                WARDS.put(id,ward);
+            if(!WARDS.containsKey(p.getUUID())){
+                Ward ward=new Ward(p.level(),p);
+                WARDS.put(p.getUUID(),ward);
                 shieldState(ward,AegisStatePayload.OPEN);
-                Fx.sound(level,p.position(),OrbitalSounds.AEGIS_OPEN,.84f,1f);
+                Fx.sound(ward.level,p.position(),OrbitalSounds.AEGIS_OPEN,.84f,1f);
             }
         }
-        SNEAK_HELD.clear();SNEAK_HELD.addAll(nowSneaking);
         FLIGHTS.removeIf(f->{
             if(!f.owner.isAlive()||f.owner.level()!=f.level||!f.level.players().contains(f.owner))return true;
             Vec3 end=f.position.add(f.direction.scale(Math.min(f.remaining,f.speed)));
@@ -209,8 +203,10 @@ final class DivineArsenal {
         while(it.hasNext()){
             Ward w=it.next();
             if(!valid(w)){closeWard(w);it.remove();continue;}
-            if(--w.ticks<=0){closeWard(w);it.remove();}
-            else if(w.ticks%10==0)shieldState(w,AegisStatePayload.UPDATE);
+            if(++w.heartbeat>=DivineBalance.SHIELD_HEARTBEAT_TICKS){
+                w.heartbeat=0;
+                shieldState(w,AegisStatePayload.UPDATE);
+            }
         }
     }
     private static int pack(double x){return (int)Math.round(x*32);}
@@ -219,6 +215,6 @@ final class DivineArsenal {
         for(ServerPlayer p:level.players())if(p.distanceToSqr(from)<=128.*128.&&ServerPlayNetworking.canSend(p,CelestialBoltPayload.TYPE))
             ServerPlayNetworking.send(p,payload);
     }
-    static void clear(){FLIGHTS.clear();WARDS.clear();SNEAK_HELD.clear();}
+    static void clear(){FLIGHTS.clear();WARDS.clear();}
     private DivineArsenal(){}
 }
