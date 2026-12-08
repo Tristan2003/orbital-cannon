@@ -25,7 +25,14 @@ with zipfile.ZipFile(jar) as z:
         former=legacy/'assets/orbitalcannon/items'/f'{n}.json'
         assert z.read('assets/orbitalcannon/items/'+n+'.json')==item.read_bytes()
         source=root/'weapon_mesh/desolate_scythe_source.json'
-        if n=='void_scythe' and source.exists():
+        selection=json.loads(item.read_text())['model']
+        if n=='void_scythe' and selection.get('model')=={'type':'orbitalcannon:gpu_scythe'}:
+            assert selection=={'type':'minecraft:special','base':'orbitalcannon:item/void_scythe','model':{'type':'orbitalcannon:gpu_scythe'}}
+            for ext in ('vsh','fsh'):
+                p='shaders/core/gpu_scythe.'+ext
+                assert z.read('assets/orbitalcannon/'+p)==(root/p).read_bytes()
+            continue
+        if n=='void_scythe' and source.exists() and selection.get('type')=='minecraft:special':
             model=json.loads(item.read_text())['model']
             assert model=={'type':'minecraft:special','base':'orbitalcannon:item/void_scythe_native_display','model':{'type':'orbitalcannon:weapon_mesh','mesh':'orbitalcannon:weapon_mesh/void_scythe.ehm'}}
             display=root/'models/item/void_scythe_native_display.json'

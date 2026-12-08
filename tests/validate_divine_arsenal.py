@@ -17,7 +17,9 @@ for i,name in enumerate(names):
         for stage in range(3):
             draw=json.loads((a/'models/item'/f'event_horizon_bow_draw_{stage}.json').read_text())
             assert len(draw['elements'])==41
-    elif name=='void_scythe' and (a/'weapon_mesh/desolate_scythe_source.json').exists():
+    elif name=='void_scythe' and item['model'].get('model',{} )=={'type':'orbitalcannon:gpu_scythe'}:
+        assert item['model']=={'type':'minecraft:special','base':'orbitalcannon:item/void_scythe','model':{'type':'orbitalcannon:gpu_scythe'}}
+    elif name=='void_scythe' and (a/'weapon_mesh/desolate_scythe_source.json').exists() and item['model'].get('type')=='minecraft:special':
         assert item['model']=={'type':'minecraft:special','base':'orbitalcannon:item/void_scythe_native_display','model':{'type':'orbitalcannon:weapon_mesh','mesh':'orbitalcannon:weapon_mesh/void_scythe.ehm'}}
         assert (a/'weapon_mesh/void_scythe.ehm').exists()
         assert (a/'textures/weapon_mesh/scythe_0.png').exists()

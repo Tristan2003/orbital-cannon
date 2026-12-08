@@ -97,6 +97,8 @@ jobs:
         with:
           name: orbital-cannon-jar
           path: build/libs/*.jar
+      - name: Test direct scythe renderer switching
+        run: python3 tests/validate_scythe_switch.py
       - name: GPU scythe shader compile and link
         run: |
           python3 tests/validate_gpu_scythe_gl.py

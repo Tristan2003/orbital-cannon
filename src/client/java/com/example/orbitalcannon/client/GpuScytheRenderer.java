@@ -16,6 +16,8 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.charset.StandardCharsets;
+import org.slf4j.LoggerFactory;
 import java.util.function.Consumer;
 
 /** Experimental shader-expanded solid weapon. The original item remains unaffected
@@ -23,10 +25,17 @@ import java.util.function.Consumer;
 final class GpuScytheRenderer implements NoDataSpecialModelRenderer {
     private static final Identifier SHADER=Identifier.fromNamespaceAndPath("orbitalcannon","core/gpu_scythe");
     private static RenderType type;
+    private static final org.slf4j.Logger LOG=LoggerFactory.getLogger("EventHorizon/GpuScythe");
+    private static boolean submitted;
     private static final Path ENABLED=Path.of("config","orbitalcannon-gpu-scythe.enabled");
     static void register(){
         SpecialModelRenderers.ID_MAPPER.put(Identifier.fromNamespaceAndPath("orbitalcannon","gpu_scythe"),Unbaked.CODEC);
-        if(!Files.isRegularFile(ENABLED))return;
+        boolean bundled=false;
+        try(var stream=GpuScytheRenderer.class.getResourceAsStream("/assets/orbitalcannon/items/void_scythe.json")){
+            if(stream!=null)bundled=new String(stream.readAllBytes(),StandardCharsets.UTF_8).contains("\"orbitalcannon:gpu_scythe\"");
+        }catch(java.io.IOException e){LOG.warn("Unable to read bundled scythe selection",e);}
+        if(!bundled&&!Files.isRegularFile(ENABLED)){LOG.info("GPU scythe disabled (no marker or bundled GPU item)");return;}
+        LOG.info("GPU scythe pipeline registration (bundled={}, marker={})",bundled,Files.isRegularFile(ENABLED));
         var pipeline=RenderPipelines.register(RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
             .withLocation(Identifier.fromNamespaceAndPath("orbitalcannon","pipeline/gpu_scythe"))
             .withVertexShader(SHADER).withFragmentShader(SHADER)
@@ -42,6 +51,7 @@ final class GpuScytheRenderer implements NoDataSpecialModelRenderer {
     }
     @Override public void submit(PoseStack pose,SubmitNodeCollector collector,int light,int overlay,boolean foil,int outline){
         if(type==null)return;
+        if(!submitted){submitted=true;LOG.info("GPU scythe geometry submitted");}
         final float phase=(float)((System.nanoTime()/1e9)%8.0/8.0);
         collector.submitCustomGeometry(pose,type,(p,b)->{
             // Long shaft, crescent blade, three revolving metal collars and gem.
@@ -89,7 +99,7 @@ final class GpuScytheRenderer implements NoDataSpecialModelRenderer {
     record Unbaked() implements NoDataSpecialModelRenderer.Unbaked{
         static final MapCodec<Unbaked> CODEC=MapCodec.unit(new Unbaked());
         @Override public MapCodec<Unbaked> type(){return CODEC;}
-        @Override public GpuScytheRenderer bake(SpecialModelRenderer.BakingContext context){return typeAvailable()?new GpuScytheRenderer():null;}
+        @Override public GpuScytheRenderer bake(SpecialModelRenderer.BakingContext context){LOG.info("GPU scythe model bake (pipeline ready={})",typeAvailable());return typeAvailable()?new GpuScytheRenderer():null;}
         private static boolean typeAvailable(){return GpuScytheRenderer.type!=null;}
     }
 }
