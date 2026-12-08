@@ -82,7 +82,7 @@ public final class OrbitalCannonClient implements ClientModInitializer {
                 case 0->charge?(kind==0?"EXECUTION CHARGING":"GRAVITY COMPRESSION"):
                         switch(kind){case 0->"IMPACT";case 1->"CONTAINMENT ACTIVE";case 2->"SHOCKWAVE";default->"SENTINELS ACTIVE";};
                 case 1->"DISCHARGE COMPLETE";case 2->"CAST INTERRUPTED";case 3->"ARSENAL BUSY";
-                case 4->"NO TARGET";case 5->"TARGET UNLOADED";default->"RMB  ACTIVATE";
+                case 4->"NO TARGET";case 5->"TARGET UNLOADED";default->kind==0?"LMB  ACTIVATE":"RMB  ACTIVATE";
             };
             int y=Math.min(cy+30,h-74),half=Math.min(58,w/2-8);
             g.text(mc.font,name,cx-mc.font.width(name)/2,y,ink,true);

@@ -40,12 +40,29 @@ public class OrbitalCannonMod implements ModInitializer {
         return -1;
     }
 
+    private static final java.util.Set<java.util.UUID> ATTACKS_THIS_TICK=new java.util.HashSet<>();
+    public static boolean isAttackRelic(Item item){
+        return item!=null&&(item==CelestialArsenal.SPEAR||item==DivineArsenal.BLADE||item==DivineArsenal.SCYTHE);
+    }
+
     @Override
     public void onInitialize() {
         OrbitalSounds.init();
         RiftArmor.register();
         CelestialArsenal.register();
         DivineArsenal.register();
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(
+                com.example.orbitalcannon.network.RelicAttackPayload.TYPE,com.example.orbitalcannon.network.RelicAttackPayload.CODEC);
+        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(
+                com.example.orbitalcannon.network.RelicAttackPayload.TYPE,(payload,context)->{
+            var p=context.player();
+            if(payload.intent()!=1||!p.isAlive()||p.isSpectator()||p.isUsingItem())return;
+            Item item=p.getMainHandItem().getItem();
+            if(!isAttackRelic(item)||!ATTACKS_THIS_TICK.add(p.getUUID()))return;
+            var level=p.level();
+            if(item==CelestialArsenal.SPEAR)CelestialArsenal.cast(level,p,CelestialArsenal.Kind.JUDGEMENT);
+            else DivineArsenal.attack(level,p,item);
+        });
         PayloadTypeRegistry.clientboundPlay().register(OrbitalBeamPayload.TYPE, OrbitalBeamPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(CelestialVisualPayload.TYPE,CelestialVisualPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(CelestialBoltPayload.TYPE,CelestialBoltPayload.CODEC);
@@ -71,13 +88,14 @@ public class OrbitalCannonMod implements ModInitializer {
             entries.accept(DivineArsenal.BLADE);entries.accept(DivineArsenal.BOW);entries.accept(DivineArsenal.SCYTHE);entries.accept(DivineArsenal.SHIELD);
         });
 
-        ServerTickEvents.END_SERVER_TICK.register(server -> {OrbitalStrike.tickAll();CelestialArsenal.tick(server);DivineArsenal.tick();});
+        ServerTickEvents.END_SERVER_TICK.register(server -> {OrbitalStrike.tickAll();CelestialArsenal.tick(server);DivineArsenal.tick(server);ATTACKS_THIS_TICK.clear();});
         // effect entities are saved with the world, so sweep them on start and stop
         ServerLifecycleEvents.SERVER_STARTED.register(Disp::killEverything);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             OrbitalStrike.clear();
             CelestialArsenal.clear();
             DivineArsenal.clear();
+            ATTACKS_THIS_TICK.clear();
             Disp.killEverything(server);
         });
     }

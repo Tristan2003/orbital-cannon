@@ -10,7 +10,15 @@ for i,name in enumerate(names):
     assert recipe['result']['id']=='orbitalcannon:'+name
     assert set(''.join(recipe['pattern']).replace(' ',''))==set(recipe['key'])
     item=json.loads((a/'items'/(name+'.json')).read_text())
-    assert item['model']['model']=='orbitalcannon:item/'+name
+    if name=='event_horizon_bow':
+        assert item['model']['property']=='minecraft:using_item'
+        assert item['model']['on_false']['model']=='orbitalcannon:item/'+name
+        assert item['model']['on_true']['property']=='minecraft:use_duration'
+        for stage in range(3):
+            draw=json.loads((a/'models/item'/f'event_horizon_bow_draw_{stage}.json').read_text())
+            assert len(draw['elements'])==41
+    else:
+        assert item['model']['model']=='orbitalcannon:item/'+name
     mesh=json.loads((a/'models/item'/(name+'.json')).read_text())
     assert 30<=len(mesh['elements'])<=60
     for part in mesh['elements']:
@@ -28,5 +36,16 @@ assert 'ClipContext.Block.COLLIDER' in s and 'p.hasLineOfSight(mob)' in s
 assert 'if(amount>ward.hp)' in s and 'ward.hp-=amount' in s
 assert 'addCooldown(' not in s and 'sendParticles(' not in s and 'setBlock(' not in s
 mod=(m/'OrbitalCannonMod.java').read_text()
-assert all(x in mod for x in ('DivineArsenal.register()','DivineArsenal.tick()','DivineArsenal.clear()'))
+assert all(x in mod for x in ('DivineArsenal.register()','DivineArsenal.tick(server)','DivineArsenal.clear()'))
 print('PASS divine models, recipes, all-mob combat, bounded projectiles and directional wards (source checks)')
+
+assert 'player.startUsingItem(hand)' in s and 'ItemUseAnimation.BOW' in s
+assert 'boolean releaseUsing(' in s and 'power<.1' in s
+assert 'w.owner.isShiftKeyDown()' in s and '!SNEAK_HELD.contains(id)' in s
+assert 'ATTACKS_THIS_TICK.add(p.getUUID())' in mod
+assert 'isAttackRelic(item)' in mod and 'CelestialArsenal.Kind.JUDGEMENT' in mod
+assert 'Kind.JUDGEMENT)return InteractionResult.PASS' in (m/'CelestialRelicItem.java').read_text()
+mixin=Path('src/client/java/com/example/orbitalcannon/mixin/RelicAttackMixin.java').read_text()
+assert 'startAttack()Z' in mixin and 'continueAttack(Z)V' in mixin
+assert 'ClientPlayNetworking.send(new RelicAttackPayload(1))' in mixin
+print('PASS melee attack routing, native bow release and sneak-only ward (source checks)')

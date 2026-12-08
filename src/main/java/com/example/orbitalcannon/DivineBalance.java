@@ -6,6 +6,7 @@ public final class DivineBalance {
     public static final int SHIELD_TICKS=60,SHIELD_HP=40,MAX_BOLTS=24;
     public static final double SHIELD_DOT=.5;
     private DivineBalance(){}
+    public static double bowPower(int ticks){double t=Math.max(0,Math.min(20,ticks))/20.;return (t*t+2*t)/3.;}
     public static boolean inCone(double dot,double distance,double range,double minimumDot){
         return Double.isFinite(dot)&&Double.isFinite(distance)&&distance>=0&&distance<=range&&dot>=minimumDot;
     }
