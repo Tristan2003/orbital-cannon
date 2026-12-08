@@ -5,64 +5,248 @@
     "property": "minecraft:custom_model_data",
     "index": 125,
     "fallback": {
-      "type": "minecraft:model",
-      "model": "orbitalcannon:item/imported/orbital_remote"
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:model",
+          "model": "orbitalcannon:item/rift_key_chassis"
+        },
+        {
+          "type": "minecraft:range_dispatch",
+          "property": "minecraft:custom_model_data",
+          "index": 127,
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "orbitalcannon:item/rift_key_rotor_00"
+          },
+          "entries": [
+            {
+              "threshold": 0,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_00"
+              }
+            },
+            {
+              "threshold": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_01"
+              }
+            },
+            {
+              "threshold": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_02"
+              }
+            },
+            {
+              "threshold": 3,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_03"
+              }
+            },
+            {
+              "threshold": 4,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_04"
+              }
+            },
+            {
+              "threshold": 5,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_05"
+              }
+            },
+            {
+              "threshold": 6,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_06"
+              }
+            },
+            {
+              "threshold": 7,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_07"
+              }
+            },
+            {
+              "threshold": 8,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_08"
+              }
+            },
+            {
+              "threshold": 9,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_09"
+              }
+            },
+            {
+              "threshold": 10,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_10"
+              }
+            },
+            {
+              "threshold": 11,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_11"
+              }
+            },
+            {
+              "threshold": 12,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_12"
+              }
+            },
+            {
+              "threshold": 13,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_13"
+              }
+            },
+            {
+              "threshold": 14,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_14"
+              }
+            },
+            {
+              "threshold": 15,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_15"
+              }
+            },
+            {
+              "threshold": 16,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_16"
+              }
+            },
+            {
+              "threshold": 17,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_17"
+              }
+            },
+            {
+              "threshold": 18,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_18"
+              }
+            },
+            {
+              "threshold": 19,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_19"
+              }
+            },
+            {
+              "threshold": 20,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_20"
+              }
+            },
+            {
+              "threshold": 21,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_21"
+              }
+            },
+            {
+              "threshold": 22,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_22"
+              }
+            },
+            {
+              "threshold": 23,
+              "model": {
+                "type": "minecraft:model",
+                "model": "orbitalcannon:item/rift_key_rotor_23"
+              }
+            }
+          ]
+        }
+      ]
     },
     "entries": [
       {
         "threshold": 1,
         "model": {
           "type": "minecraft:model",
-          "model": "orbitalcannon:item/imported/orbital_remote_inspect_0"
+          "model": "orbitalcannon:item/orbital_remote_inspect_00"
         }
       },
       {
         "threshold": 2,
         "model": {
           "type": "minecraft:model",
-          "model": "orbitalcannon:item/imported/orbital_remote_inspect_1"
+          "model": "orbitalcannon:item/orbital_remote_inspect_01"
         }
       },
       {
         "threshold": 3,
         "model": {
           "type": "minecraft:model",
-          "model": "orbitalcannon:item/imported/orbital_remote_inspect_2"
+          "model": "orbitalcannon:item/orbital_remote_inspect_02"
         }
       },
       {
         "threshold": 4,
         "model": {
           "type": "minecraft:model",
-          "model": "orbitalcannon:item/imported/orbital_remote_inspect_3"
+          "model": "orbitalcannon:item/orbital_remote_inspect_03"
         }
       },
       {
         "threshold": 5,
         "model": {
           "type": "minecraft:model",
-          "model": "orbitalcannon:item/imported/orbital_remote_inspect_4"
+          "model": "orbitalcannon:item/orbital_remote_inspect_04"
         }
       },
       {
         "threshold": 6,
         "model": {
           "type": "minecraft:model",
-          "model": "orbitalcannon:item/imported/orbital_remote_inspect_5"
+          "model": "orbitalcannon:item/orbital_remote_inspect_05"
         }
       },
       {
         "threshold": 7,
         "model": {
           "type": "minecraft:model",
-          "model": "orbitalcannon:item/imported/orbital_remote_inspect_6"
+          "model": "orbitalcannon:item/orbital_remote_inspect_06"
         }
       },
       {
         "threshold": 8,
         "model": {
           "type": "minecraft:model",
-          "model": "orbitalcannon:item/imported/orbital_remote_inspect_7"
+          "model": "orbitalcannon:item/orbital_remote_inspect_07"
         }
       }
     ]

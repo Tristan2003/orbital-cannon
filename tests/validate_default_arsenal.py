@@ -1,55 +1,45 @@
-"""Ensure every actual mod item resolves to a sourced model, not the legacy geometry."""
+"""Verify original animated models are the defaults in the actual built mod."""
 from pathlib import Path
-import json, zipfile
+import json, zipfile, hashlib
 root=Path('src/main/resources/assets/orbitalcannon')
 preview=Path('design-packs/quaternius-arsenal/assets/orbitalcannon')
 legacy=Path('design-packs/legacy-arsenal')
-manifest=json.loads((root/'MODEL-SOURCES.json').read_text())
-names={r['weapon'] for r in manifest}
-assert len(names)==9
+names={'seraph_blade','judgement_spear','void_scythe','event_horizon_bow','aegis_shield','seraph_halo','cherub_array','orbital_remote','choir_cannon'}
 def leaves(model):
-    if model['type']=='minecraft:model':
+    kind=model['type']
+    if kind=='minecraft:model':
         yield model['model']
-    elif model['type']=='minecraft:range_dispatch':
+    elif kind=='minecraft:range_dispatch':
         yield from leaves(model['fallback'])
         for entry in model['entries']: yield from leaves(entry['model'])
-    elif model['type']=='minecraft:condition':
+    elif kind=='minecraft:condition':
         yield from leaves(model['on_true'])
         yield from leaves(model['on_false'])
-    else: raise AssertionError(model)
+    elif kind=='minecraft:composite':
+        for child in model['models']: yield from leaves(child)
+    else: raise AssertionError(kind)
 jar=max(Path('build/libs').glob('*.jar'),key=lambda p:p.stat().st_size)
 with zipfile.ZipFile(jar) as z:
-    for row in manifest:
-        n=row['weapon']
+    for n in names:
         item=root/'items'/f'{n}.json'
-        current=json.loads(item.read_text())
         former=legacy/'assets/orbitalcannon/items'/f'{n}.json'
-        assert current!=json.loads(former.read_text()),n
+        assert item.read_bytes()==former.read_bytes(),n
         assert z.read('assets/orbitalcannon/items/'+n+'.json')==item.read_bytes()
-        refs=list(leaves(current['model']))
-        assert 'orbitalcannon:item/imported/'+n in refs
+        refs=list(leaves(json.loads(item.read_text())['model']))
+        assert refs and all(not r.startswith('orbitalcannon:item/imported/') for r in refs)
         for ref in refs:
-            assert ref.startswith('orbitalcannon:item/imported/'),ref
             p=Path('models')/(ref.split(':',1)[1]+'.json')
             assert (root/p).exists(),p
             assert z.read('assets/orbitalcannon/'+p.as_posix())==(root/p).read_bytes()
-            m=json.loads((root/p).read_text())
-            if 'parent' in m:
-                assert m['parent']=='orbitalcannon:item/imported/'+n
-            else:
-                for e in m['elements']:
-                    assert all(-16<=x<y<=32 for x,y in zip(e['from'],e['to']))
-        mesh=root/'models/item/imported'/f'{n}.json'
-        assert mesh.read_bytes()==(preview/'models/item/imported'/f'{n}.json').read_bytes()
-        assert len(json.loads(mesh.read_text())['elements'])==row['cuboids']
-        if n=='event_horizon_bow':
-            assert len(refs)==4 and current['model']['property']=='minecraft:using_item'
-        if n in ('judgement_spear','seraph_halo','cherub_array','choir_cannon','orbital_remote'):
-            assert current['model']['index']==125 and len(refs) in (9,13)
-    assert z.read('assets/orbitalcannon/MODEL-SOURCES.json')==(root/'MODEL-SOURCES.json').read_bytes()
+        assert json.loads((preview/'items'/f'{n}.json').read_text())['model']['model']=='orbitalcannon:item/imported/'+n
+    # Keep the verified material atlas, not the old procedural texture.
+    atlas=root/'textures/block/machined_relic.png'
+    record=json.loads((root/'weapon_materials.json').read_text())
+    assert record['atlas_sha256']==hashlib.sha256(atlas.read_bytes()).hexdigest()
+    assert z.read('assets/orbitalcannon/textures/block/machined_relic.png')==atlas.read_bytes()
 out=Path('build/design-packs/event-horizon-legacy-arsenal.zip')
 out.parent.mkdir(parents=True,exist_ok=True)
 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
     for p in sorted(legacy.rglob('*')):
         if p.is_file():z.write(p,p.relative_to(legacy).as_posix())
-print('PASS all nine sourced model routes in actual JAR; bow draw and five inspection routes; legacy pack packaged')
+print('PASS all nine original weapon model definitions in the actual JAR; ambientCG atlas retained; sourced pack optional')

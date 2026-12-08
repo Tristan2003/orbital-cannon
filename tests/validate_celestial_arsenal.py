@@ -7,7 +7,7 @@ for name in ('judgement_spear','seraph_halo','choir_cannon','cherub_array'):
     recipe=json.loads((d/'recipe'/f'{name}.json').read_text())
     assert recipe['result']['id']=='orbitalcannon:'+name
     assert set(''.join(recipe['pattern']).replace(' ',''))==set(recipe['key'])
-    item=json.loads((Path('design-packs/legacy-arsenal/assets/orbitalcannon/items')/f'{name}.json').read_text())
+    item=json.loads((a/'items'/f'{name}.json').read_text())
     outer=item['model']
     assert outer['type']=='minecraft:range_dispatch' and outer['index']==125
     item['model']=outer['fallback']
@@ -148,7 +148,7 @@ print('PASS all-mob targeting, player exclusion and retained full Rift set prote
 
 # Hand pose dispatch wraps rather than replaces the normal animated model.
 for name in ('judgement_spear','seraph_halo','choir_cannon','cherub_array','orbital_remote'):
-    outer=json.loads((Path('design-packs/legacy-arsenal/assets/orbitalcannon/items')/f'{name}.json').read_text())['model']
+    outer=json.loads((a/'items'/f'{name}.json').read_text())['model']
     assert outer['index']==125 and outer['fallback']['type']=='minecraft:composite'
     expected=12 if name in ('judgement_spear','choir_cannon') else 8
     assert [e['threshold'] for e in outer['entries']]==list(range(1,expected+1))

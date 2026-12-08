@@ -9,7 +9,7 @@ for i,name in enumerate(names):
     recipe=json.loads((d/(name+'.json')).read_text())
     assert recipe['result']['id']=='orbitalcannon:'+name
     assert set(''.join(recipe['pattern']).replace(' ',''))==set(recipe['key'])
-    item=json.loads((Path('design-packs/legacy-arsenal/assets/orbitalcannon/items')/f'{name}.json').read_text())
+    item=json.loads((a/'items'/f'{name}.json').read_text())
     if name=='event_horizon_bow':
         assert item['model']['property']=='minecraft:using_item'
         assert item['model']['on_false']['model']=='orbitalcannon:item/'+name
