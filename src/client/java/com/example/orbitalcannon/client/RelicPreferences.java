@@ -7,7 +7,7 @@ import org.slf4j.LoggerFactory;
 /** Independent client preference; never edits the locked combat preset. */
 final class RelicPreferences {
     private static final Path FILE=FabricLoader.getInstance().getConfigDir().resolve("orbitalcannon-relic.properties");
-    private static boolean hud=true,recoil=true;
+    private static boolean hud=true,recoil=true,edenLensing=true;
     private RelicPreferences(){}
     static void load(){
         Properties p=new Properties();
@@ -15,14 +15,19 @@ final class RelicPreferences {
             if(Files.exists(FILE))try(var in=Files.newInputStream(FILE)){p.load(in);}
             hud=Boolean.parseBoolean(p.getProperty("hud","true"));
             recoil=Boolean.parseBoolean(p.getProperty("recoil","true"));
+            edenLensing=Boolean.parseBoolean(p.getProperty("edenLensing","true"));
         }catch(Exception e){LoggerFactory.getLogger("OrbitalCannon").warn("Unable to load relic preferences",e);}
     }
     static boolean hud(){return hud;}
     static boolean recoil(){return recoil;}
+    static boolean edenLensing(){return edenLensing;}
+    static void toggleEdenLensing(){edenLensing=!edenLensing;save();}
     static void toggleHud(){
-        hud=!hud;
+        hud=!hud;save();
+    }
+    private static void save(){
         Properties p=new Properties();
-        p.setProperty("hud",Boolean.toString(hud));p.setProperty("recoil",Boolean.toString(recoil));
+        p.setProperty("hud",Boolean.toString(hud));p.setProperty("recoil",Boolean.toString(recoil));p.setProperty("edenLensing",Boolean.toString(edenLensing));
         try{
             Files.createDirectories(FILE.getParent());
             try(var out=Files.newOutputStream(FILE)){p.store(out,"Event Horizon client presentation");}

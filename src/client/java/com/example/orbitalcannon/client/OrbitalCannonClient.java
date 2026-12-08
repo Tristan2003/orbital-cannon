@@ -57,7 +57,10 @@ public final class OrbitalCannonClient implements ClientModInitializer {
                 "key.orbitalcannon.relic_hud",InputConstants.Type.KEYBOARD,InputConstants.KEY_F9,category));
         var edenKey=KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.orbitalcannon.eden_wheel",InputConstants.Type.KEYBOARD,InputConstants.KEY_R,category));
+        var lensKey=KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.orbitalcannon.eden_lensing",InputConstants.Type.KEYBOARD,InputConstants.KEY_F10,category));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            while(lensKey.consumeClick())if(mc.gui.screen()==null&&mc.gui.overlay()==null)RelicPreferences.toggleEdenLensing();
             while(edenKey.consumeClick()){
                 if(mc.level!=null&&mc.player!=null&&mc.gui.screen()==null&&mc.gui.overlay()==null
                         &&!mc.player.isUsingItem()&&com.example.orbitalcannon.EdenAppleItem.isApple(mc.player.getMainHandItem())
@@ -87,7 +90,7 @@ public final class OrbitalCannonClient implements ClientModInitializer {
             String title="EDEN APPLE / "+mode.label.toUpperCase(Locale.ROOT);
             String hint=mode.control+"  •  R  WHEEL";
             int x=g.guiWidth()/2,y=g.guiHeight()/2+30;
-            g.text(mc.font,title,x-mc.font.width(title)/2,y,0xFFE3C6FF,true);
+            g.text(mc.font,title,x-mc.font.width(title)/2,y,EdenVisualStyle.color(mode),true);
             g.text(mc.font,hint,x-mc.font.width(hint)/2,y+11,0xFFB8DFFF,true);
         });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("orbitalcannon","relic_hud"),(g,delta)->{

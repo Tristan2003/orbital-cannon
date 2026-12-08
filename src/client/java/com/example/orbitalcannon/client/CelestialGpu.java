@@ -36,6 +36,7 @@ public final class CelestialGpu {
     private static com.mojang.renderpearl.api.buffers.GpuBufferSlice lensProjection;
     private static boolean shaderDrawFailed,customGlow;
     private static Vec3 preparedCamera;
+    private static CelestialOptics.Lens edenLens;
     private static int quality;
     private static final Vector4f WHITE=new Vector4f(1,1,1,1);
     private static final Vector3f ZERO=new Vector3f();
@@ -85,6 +86,7 @@ public final class CelestialGpu {
                         double t=f.kind()==2?1:Math.max(0,1-f.age()/11.);
                         fields.add(new CelestialOptics.Lens(p.x,p.y,p.z,f.kind()==2?.34:.25+f.age()*.075,.65*t));
                     }
+                    if(edenLens!=null)fields.add(edenLens);
                     var lenses=CelestialOptics.bounded(fields,quality);
                     var volumes=new ArrayList<CelestialVolumes.Field>();
                     for(Frame f:frames)CelestialVolumes.collect(volumes,f.kind(),f.age(),
@@ -211,7 +213,7 @@ public final class CelestialGpu {
     }
     private static double ticks(long now,long then){return Math.max(0,(now-then)/50_000_000.);}
     private static void extract(LevelExtractionContext ctx){
-        lensView=null;lensProjection=null;
+        lensView=null;lensProjection=null;edenLens=null;
         long now=System.nanoTime();extractedTime=now;
         casts.values().removeIf(s->s.world()!=ctx.level()||ticks(now,s.time())>(s.kind()==0&&s.age()>=24?19:10));
         bolts.removeIf(b->b.world()!=ctx.level()||ticks(now,b.time())>7);
@@ -237,8 +239,23 @@ public final class CelestialGpu {
         if(entity==null||!entity.isAlive())return null;
         return entity.getPosition(partial);
     }
+    private static CelestialOptics.Lens heldEdenLens(){
+        var mc=Minecraft.getInstance();
+        if(!RelicPreferences.edenLensing()||mc.player==null||mc.level==null||!mc.player.isAlive()||mc.player.isSpectator()
+                ||!mc.options.getCameraType().isFirstPerson()||GpuProbe.realStrike()||GpuProbe.blackoutVisible())return null;
+        var stack=mc.player.getMainHandItem();
+        if(!com.example.orbitalcannon.EdenAppleItem.isApple(stack))return null;
+        float partial=mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        var mode=com.example.orbitalcannon.EdenAppleItem.mode(stack);
+        boolean using=mc.player.isUsingItem();
+        boolean left=mc.player.getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT;
+        var p=EdenLensPose.relative(Math.toRadians(mc.player.getViewYRot(partial)),Math.toRadians(mc.player.getViewXRot(partial)),left,using,.018*Math.sin(extractedTime/1e9*Math.PI));
+        return new CelestialOptics.Lens(p.x(),p.y(),p.z(),p.radius(),EdenVisualStyle.lensStrength(mode,using,mc.player.isShiftKeyDown()));
+    }
     private static void prepare(LevelTerrainRenderContext ctx){
-        if(failed||glow==null||dark==null||used||(frames.isEmpty()&&rays.isEmpty()&&shields.isEmpty()&&divineFrames.isEmpty()))return;
+        if(failed||glow==null||dark==null||used)return;
+        edenLens=heldEdenLens();
+        if(edenLens==null&&frames.isEmpty()&&rays.isEmpty()&&shields.isEmpty()&&divineFrames.isEmpty())return;
         try{
             var device=RenderSystem.tryGetDevice();
             if(device==null||!(device.createCommandEncoder() instanceof FrontendCommandEncoder encoder)||encoder.isInRenderPass())return;
@@ -327,7 +344,7 @@ public final class CelestialGpu {
         pass.drawIndexed(info.indexCount(),1,info.firstIndex(),info.baseVertex(),0);
     }
     private static void endFrame(){
-        glowDraw=null;darkDraw=null;drawn=false;lensView=null;lensProjection=null;
+        glowDraw=null;darkDraw=null;drawn=false;lensView=null;lensProjection=null;edenLens=null;
         if(used&&buffer!=null)try{buffer.endFrame();}catch(RuntimeException e){fail(e);}
         used=false;
     }

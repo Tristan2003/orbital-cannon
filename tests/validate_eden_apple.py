@@ -54,3 +54,11 @@ with zipfile.ZipFile(max(jars,key=lambda p:p.stat().st_size)) as jar:
     assert 'data/orbitalcannon/recipe/eden_apple.json' in jar.namelist()
     assert 'geckolib' in json.loads(jar.read('fabric.mod.json'))['depends']
 print('PASS unified Eden item, retired recipes, eight original ability routes, synchronized modes, GeckoLib assets and packaged JAR')
+
+gpu=(c/'CelestialGpu.java').read_text()
+assert 'if(edenLens!=null)fields.add(edenLens)' in gpu and 'edenLens=heldEdenLens()' in gpu
+assert 'RelicPreferences.edenLensing()' in gpu and 'getCameraType().isFirstPerson()' in gpu
+assert 'if(edenLens==null&&frames.isEmpty()' in gpu
+assert 'DataTickets.PACKED_LIGHT' in (c/'EdenAppleRenderer.java').read_text()
+assert 'EdenWheelLayout.spans' in (c/'EdenWheel.java').read_text()
+print('PASS held lens integration, emissive mode tint and cached wheel geometry')

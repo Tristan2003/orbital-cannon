@@ -24,6 +24,8 @@ jobs:
           mkdir -p build/eden-mode-test
           javac -d build/eden-mode-test src/main/java/com/example/orbitalcannon/EdenMode.java tests/EdenModeSmokeTest.java
           java -cp build/eden-mode-test com.example.orbitalcannon.EdenModeSmokeTest
+          javac -cp build/eden-mode-test -d build/eden-mode-test src/client/java/com/example/orbitalcannon/client/EdenVisualStyle.java src/client/java/com/example/orbitalcannon/client/EdenLensPose.java src/client/java/com/example/orbitalcannon/client/EdenWheelLayout.java tests/EdenVisualSmokeTest.java
+          java -cp build/eden-mode-test com.example.orbitalcannon.client.EdenVisualSmokeTest
       - name: Relic audio resource and duration regression
         run: python3 tests/validate_relic_audio.py
       - name: Strike clock and audio schedule regression
