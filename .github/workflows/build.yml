@@ -97,6 +97,19 @@ jobs:
         with:
           name: orbital-cannon-jar
           path: build/libs/*.jar
+      - name: Native item mesh parser regression
+        run: |
+          mkdir -p build/weapon-mesh-test
+          javac -d build/weapon-mesh-test src/client/java/com/example/orbitalcannon/client/WeaponTriangleMesh.java tests/WeaponTriangleMeshSmokeTest.java
+          java -cp build/weapon-mesh-test com.example.orbitalcannon.client.WeaponTriangleMeshSmokeTest
+      - name: Package native scythe diagnostic
+        run: |
+          python3 -m pip install numpy Pillow trimesh
+          python3 tools/import_weapon_mesh.py --diagnostic
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-scythe-diagnostic-pack
+          path: build/design-packs/native-scythe-prototype.zip
       - name: Validate and package sourced arsenal preview
         run: python3 tools/package_sourced_arsenal.py
       - uses: actions/upload-artifact@v4

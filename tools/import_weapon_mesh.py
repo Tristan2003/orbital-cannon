@@ -1,0 +1,112 @@
+"""Convert a triangulated, static GLB into an optional Event Horizon EHM1 item pack.
+Supports indexed/nonindexed triangles, multiple opaque materials, embedded base-color
+images, node transforms and normal/UV attributes. Unsupported features fail explicitly.
+Requires numpy, Pillow, trimesh. Does not use the network or fetch models.
+"""
+import argparse, io, json, struct, zipfile, hashlib
+from pathlib import Path
+import numpy as np
+from PIL import Image
+import trimesh
+
+MAX_TRIANGLES=24000
+NS='assets/orbitalcannon/'
+def emit_pack(parts, out, metadata):
+    if not 1<=len(parts)<=32: raise ValueError('Expected 1–32 materials')
+    total=sum(len(p[0]) for p in parts)
+    if not 0<total<=MAX_TRIANGLES*3: raise ValueError('Triangle budget exceeded')
+    data=io.BytesIO()
+    data.write(b'EHM1'+struct.pack('>i',len(parts)))
+    files={}
+    for i,(vertices,image) in enumerate(parts):
+        vertices=np.asarray(vertices,dtype=np.float32)
+        if vertices.ndim!=2 or vertices.shape[1]!=8 or len(vertices)%3 or not np.isfinite(vertices).all(): raise ValueError('Invalid vertex stream')
+        path=f'textures/weapon_mesh/scythe_{i}.png'
+        raw=path.encode('ascii')
+        data.write(struct.pack('>H',len(raw))+raw+struct.pack('>?i',False,len(vertices)))
+        data.write(vertices.astype('>f4').tobytes())
+        image=image.convert('RGBA')
+        image.thumbnail((2048,2048),Image.Resampling.LANCZOS)
+        buf=io.BytesIO();image.save(buf,format='PNG')
+        files[NS+path]=buf.getvalue()
+    files[NS+'weapon_mesh/void_scythe.ehm']=data.getvalue()
+    files[NS+'items/void_scythe.json']=json.dumps({'model':{'type':'minecraft:special','base':'orbitalcannon:item/void_scythe','model':{'type':'orbitalcannon:weapon_mesh','mesh':'orbitalcannon:weapon_mesh/void_scythe.ehm'}}},indent=2)
+    files['pack.mcmeta']=json.dumps({'pack':{'description':'Event Horizon | Native Scythe Mesh Prototype','min_format':[97,1],'max_format':[97,1]}})
+    files['MODEL-SOURCE.json']=json.dumps(metadata,indent=2)
+    out.parent.mkdir(parents=True,exist_ok=True)
+    with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
+        for name,content in files.items():z.writestr(name,content)
+    print(f'Wrote {out}: {total//3} triangles, {len(parts)} materials')
+
+def diagnostic(out):
+    # Original faceted crescent test: distinct slanted triangle geometry and normals.
+    # Not final art or a third-party asset.
+    verts=[]
+    def tri(a,b,c):
+        n=np.cross(np.subtract(b,a),np.subtract(c,a));n=n/np.linalg.norm(n)
+        for p,uv in zip((a,b,c),((0,0),(1,0),(.5,1))):verts.append([*p,*n,*uv])
+    # A long shaft with diamond cross-section, and a broad tapering crescent.
+    cross=[(-.045,0),(0,.045),(.045,0),(0,-.045)]
+    for i in range(4):
+        x,z=cross[i];X,Z=cross[(i+1)%4];a=(x,-.95,z);b=(X,-.95,Z);c=(X,.7,Z);d=(x,.7,z)
+        tri(a,b,c);tri(a,c,d)
+    points=[(-.12,.72),(.12,.98),(.48,.94),(.87,.65),(1.05,.28),(.73,.52),(.43,.65),(.12,.64)]
+    for i in range(1, len(points)-1):
+        # Concave silhouette triangulated from the inner root on a diagnostic fan.
+        a,b,c=[(*p,.025) for p in (points[0],points[i],points[i+1])]
+        tri(a,b,c);tri((a[0],a[1],-.025),(c[0],c[1],-.025),(b[0],b[1],-.025))
+    emit_pack([(verts,Image.new('RGBA',(4,4),(147,171,209,255)))],out,{'author':'Event Horizon','source':'original diagnostic geometry','purpose':'renderer smoke test only'})
+
+def import_glb(path,out,author,source,license_name):
+    if path.stat().st_size>100*1024*1024:raise ValueError('GLB too large')
+    raw=path.read_bytes()
+    if len(raw)<20 or raw[:4]!=b'glTF' or struct.unpack_from('<I',raw,4)[0]!=2:raise ValueError('Expected GLB 2.0')
+    n,typ=struct.unpack_from('<II',raw,12)
+    if typ!=0x4e4f534a:raise ValueError('Missing GLB JSON chunk')
+    doc=json.loads(raw[20:20+n])
+    if doc.get('animations') or doc.get('skins') or doc.get('extensionsRequired'):raise ValueError('Animated/skinned/required-extension models not supported')
+    if any('uri' in b for b in doc.get('buffers',[])) or any('uri' in i for i in doc.get('images',[])):raise ValueError('Only self-contained GLB accepted')
+    if any(m.get('alphaMode','OPAQUE')!='OPAQUE' for m in doc.get('materials',[])):raise ValueError('Only opaque materials supported')
+    if any(p.get('mode',4)!=4 or p.get('targets') for m in doc.get('meshes',[]) for p in m.get('primitives',[])):raise ValueError('Only static triangle primitives supported')
+    scene=trimesh.load(io.BytesIO(raw),file_type='glb',force='scene',process=False)
+    parts=[]
+    for node in scene.graph.nodes_geometry:
+        transform,name=scene.graph[node];mesh=scene.geometry[name].copy();mesh.apply_transform(transform)
+        if len(mesh.faces)==0:continue
+        if not hasattr(mesh.visual,'uv') or mesh.visual.uv is None:
+            uv=np.zeros((len(mesh.vertices),2))
+        else:uv=np.asarray(mesh.visual.uv)
+        mat=getattr(mesh.visual,'material',None)
+        img=getattr(mat,'baseColorTexture',None)
+        if img is None:img=getattr(mat,'image',None)
+        factor=getattr(mat,'baseColorFactor',None)
+        if factor is None:factor=getattr(mat,'diffuse',[255,255,255,255])
+        factor=np.asarray(factor,dtype=float)
+        if factor.size!=4:factor=np.array([255,255,255,255])
+        if factor.max()<=1:factor*=255
+        if img is None:img=Image.new('RGBA',(4,4),tuple(np.clip(factor,0,255).astype(int)))
+        else:
+            pixels=np.asarray(img.convert('RGBA'),dtype=np.float32)*np.clip(factor/255,0,1)
+            img=Image.fromarray(np.clip(pixels,0,255).astype(np.uint8),'RGBA')
+        normals=np.asarray(mesh.vertex_normals)
+        idx=mesh.faces.reshape(-1)
+        # Trimesh UV convention is bottom-origin; PNG upload uses top-origin.
+        verts=np.concatenate([mesh.vertices[idx],normals[idx],np.column_stack([uv[idx,0],1-uv[idx,1]])],axis=1)
+        parts.append((verts,img))
+    if not parts:raise ValueError('No triangles')
+    if sum(len(v) for v,_ in parts)>MAX_TRIANGLES*3:raise ValueError('Triangle budget exceeded')
+    xyz=np.concatenate([v[:,:3] for v,_ in parts]);lo=xyz.min(axis=0);hi=xyz.max(axis=0);span=float(max(hi-lo))
+    if not np.isfinite(span) or span<=0:raise ValueError('Empty mesh extent')
+    for verts,_ in parts:
+        verts[:,:3]=(verts[:,:3]-(lo+hi)/2)*1.9/span+0.5
+    emit_pack(parts,out,{'author':author,'source':source,'license':license_name,'source_sha256':hashlib.sha256(raw).hexdigest(),'modifications':'Normalized scale and center, flattened static nodes, retained triangle positions/normals and UVs, baked base color factor, resized textures to <=2048. No PBR maps.'})
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('glb',type=Path,nargs='?');p.add_argument('--output',type=Path,default=Path('build/design-packs/native-scythe-prototype.zip'))
+    p.add_argument('--diagnostic',action='store_true');p.add_argument('--author');p.add_argument('--source');p.add_argument('--license')
+    a=p.parse_args()
+    if a.diagnostic:diagnostic(a.output)
+    else:
+        if not all((a.glb,a.author,a.source,a.license)):p.error('GLB import requires source, author and licence')
+        import_glb(a.glb,a.output,a.author,a.source,a.license)
+if __name__=='__main__':main()
