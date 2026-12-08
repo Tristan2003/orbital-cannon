@@ -99,6 +99,11 @@ jobs:
           path: build/libs/*.jar
       - name: Test direct scythe renderer switching
         run: python3 tests/validate_scythe_switch.py
+      - name: GPU Revenant scaffold regression
+        run: |
+          mkdir -p build/gpu-scythe-test
+          javac -d build/gpu-scythe-test src/client/java/com/example/orbitalcannon/client/GpuScytheDesign.java tests/GpuScytheDesignSmokeTest.java
+          java -cp build/gpu-scythe-test com.example.orbitalcannon.client.GpuScytheDesignSmokeTest
       - name: GPU scythe shader compile and link
         run: |
           python3 tests/validate_gpu_scythe_gl.py

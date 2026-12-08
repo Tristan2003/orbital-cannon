@@ -47,18 +47,14 @@ final class GpuScytheRenderer implements NoDataSpecialModelRenderer {
         type=RenderType.create("event_horizon_gpu_scythe",RenderSetup.builder(pipeline).withForcedSolidModelPhase().createRenderSetup());
     }
     @Override public void getExtents(Consumer<Vector3fc> out){
-        for(int i=0;i<8;i++)out.accept(new Vector3f((i&1)==0?-.55f:1.08f,(i&2)==0?-.98f:1.14f,(i&4)==0?-.22f:.22f));
+        for(int i=0;i<8;i++)out.accept(new Vector3f((i&1)==0?GpuScytheDesign.MIN_X:GpuScytheDesign.MAX_X,(i&2)==0?GpuScytheDesign.MIN_Y:GpuScytheDesign.MAX_Y,(i&4)==0?GpuScytheDesign.MIN_Z:GpuScytheDesign.MAX_Z));
     }
     @Override public void submit(PoseStack pose,SubmitNodeCollector collector,int light,int overlay,boolean foil,int outline){
         if(type==null)return;
-        if(!submitted){submitted=true;LOG.info("GPU scythe geometry submitted");}
+        if(!submitted){submitted=true;LOG.info("GPU scythe Revenant geometry submitted ({} vertices)",GpuScytheDesign.vertexCount());}
         final float phase=(float)((System.nanoTime()/1e9)%8.0/8.0);
         collector.submitCustomGeometry(pose,type,(p,b)->{
-            // Long shaft, crescent blade, three revolving metal collars and gem.
-            tube(p,b,0,24,8,phase,0);
-            tube(p,b,1,48,12,phase,0);
-            for(int i=0;i<3;i++)tube(p,b,2,24,8,phase,i);
-            tube(p,b,3,12,8,phase,0);
+            for(int[] part:GpuScytheDesign.PIECES)tube(p,b,part[0],part[1],part[2],phase,part[3]);
         });
     }
     private static void tube(PoseStack.Pose p,VertexConsumer b,int kind,int rows,int sides,float phase,int collar){
@@ -70,24 +66,8 @@ final class GpuScytheRenderer implements NoDataSpecialModelRenderer {
         }
     }
     private static void emit(PoseStack.Pose p,VertexConsumer b,int kind,float t,float v,float phase,int collar){
-        double a=v*Math.PI*2;
-        float x,y,z=0,dx,dy,dz;
-        switch(kind){
-            case 0 -> {x=-.28f;y=-.91f+1.59f*t;dx=.055f*(float)Math.cos(a);dy=0;dz=.055f*(float)Math.sin(a);}
-            case 1 -> {
-                x=-.28f+1.15f*t;y=.64f+.42f*(float)Math.sin(Math.PI*t)-.38f*t;
-                double tangentY=.42*Math.PI*Math.cos(Math.PI*t)-.38;
-                double len=Math.hypot(1.15,tangentY);
-                dx=(float)(-.20*tangentY/len*Math.cos(a));dy=(float)(.20*1.15/len*Math.cos(a));dz=.065f*(float)Math.sin(a);
-            }
-            case 2 -> {
-                double angle=t*Math.PI*2+(collar%2==0?1:-1)*phase*Math.PI*2;
-                float yy=collar==0?-.73f:collar==1?.08f:.64f;
-                x=-.28f+.105f*(float)Math.cos(angle);y=yy;z=.105f*(float)Math.sin(angle);
-                dx=.025f*(float)(Math.cos(angle)*Math.cos(a));dy=.025f*(float)Math.sin(a);dz=.025f*(float)(Math.sin(angle)*Math.cos(a));
-            }
-            default -> {x=-.28f;y=.57f+.22f*t;dx=.14f*(float)Math.cos(a);dy=0;dz=.14f*(float)Math.sin(a);}
-        }
+        var sample=GpuScytheDesign.sample(kind,t,v,phase,collar);
+        float x=sample.x(),y=sample.y(),z=sample.z(),dx=sample.dx(),dy=sample.dy(),dz=sample.dz();
         // Position is only the transformed centerline; direction and extent are encoded
         // separately. Shader computes the actual final radius / shape, not the CPU.
         Vector3f delta=p.pose().transformDirection(dx,dy,dz,new Vector3f());

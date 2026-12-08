@@ -25,18 +25,27 @@ void main(){
     float t=clamp(along,0.,1.);
     float width=1.;
     if(material==0){
-        // Machined grip, banded shaft, and tapered end cap.
-        width=(.83+.10*cos(54.*PI*t)+.18*pow(abs(sin(8.*PI*t)),10.))*smoothstep(0.,.015,t)*(1.-smoothstep(.985,1.,t));
+        float grip=.86+.10*cos(48.*PI*t)+.20*pow(abs(sin(8.*PI*t)),10.);
+        float pommel=.45*exp(-pow((t-.075)*18.,2.));
+        float neck=.30*exp(-pow((t-.92)*17.,2.));
+        width=(grip+pommel+neck)*smoothstep(0.,.025,t)*(1.-smoothstep(.975,1.,t));
     }else if(material==1){
-        // Actual GPU blade silhouette: curved, serrated and tapered volume.
-        float taper=pow(max(0.,1.-t),.58);
-        float scallop=.89+.11*cos(t*PI*12.);
-        width=(.08+1.05*taper)*scallop*(.96+.04*sin(phase+t*12.));
-        width*=(1.-smoothstep(.985,1.,t));
+        // Broad forged root, narrowing curved blade, nine sharpened teeth.
+        float root=mix(1.32,.24,pow(t,.72));
+        float teeth=.88+.12*cos(t*PI*18.);
+        width=(root+.13*pow(t,2.))*teeth*(.97+.03*sin(phase+t*15.));
+        width*=1.-smoothstep(.96,1.,t);
     }else if(material==2){
-        width=.9+.15*cos(t*PI*12.+phase);
+        width=1.+.19*cos(t*PI*12.+phase*2.);
+    }else if(material==3){
+        // Angular crystal, not a smooth orb.
+        width=max(0.,1.-abs(2.*t-1.))*(1.02+.09*sin(phase*2.));
+    }else if(material==4){
+        width=(.93-.70*t)*(1.-smoothstep(.91,1.,t))*(.93+.07*cos(8.*PI*t));
+    }else if(material==5){
+        width=.84+.10*cos(6.*PI*t+phase);
     }else{
-        width=sin(PI*t)*(.95+.08*sin(phase));
+        width=(.65+.25*sin(PI*t))*(.89+.11*sin(phase*2.+t*14.))*smoothstep(0.,.08,t)*(1.-smoothstep(.94,1.,t));
     }
     vec3 expanded=Position+d*UV0.y*width;
     vec4 view=ModelViewMat*vec4(expanded,1.);

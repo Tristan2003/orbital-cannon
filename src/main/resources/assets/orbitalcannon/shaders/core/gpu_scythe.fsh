@@ -21,22 +21,37 @@ void main(){
     float pulse=.5+.5*sin(phase*2.-t*30.);
     float bands=.5+.5*sin(PI*46.*t);
     float vein=pow(.5+.5*sin(t*62.+phase*3.+3.*sin(t*23.)),10.);
-    vec3 metal=vec3(.025,.031,.051)*(.6+1.7*diffuse)+vec3(.60,.69,.85)*spec*.8;
-    vec3 violet=vec3(.42,.035,1.);
-    vec3 cyan=vec3(.04,.8,1.);
+    float grain=.5+.5*sin(t*793.+sin(t*171.)*2.);
+    grain=mix(grain,.5,smoothstep(.001,.008,fwidth(t)));
+    vec3 silver=vec3(.81,.86,.96);
+    vec3 metal=vec3(.022,.026,.039)*(.65+1.9*diffuse)+silver*spec*.85;
+    metal*=.85+.30*grain;
+    vec3 violet=vec3(.46,.035,1.);
+    vec3 cyan=vec3(.035,.80,1.);
+    float runeCell=fract(t*13.-phase/(2.*PI));
+    float aa=max(fwidth(t*13.),.002);
+    float glyph=(1.-smoothstep(.035,.035+aa,abs(runeCell-.22)))
+               +(1.-smoothstep(.025,.025+aa,abs(runeCell-.68)));
+    glyph=min(glyph,1.)*(1.-smoothstep(.10,.35,aa));
     vec3 rgb=metal;
     if(material==0){
-        rgb+=vec3(.1,.12,.17)*pow(bands,12.)+violet*.24*pow(bands,26.)*(.35+pulse*.65);
+        rgb+=silver*.12*pow(bands,15.)+violet*.42*glyph*(.45+.55*pulse);
     }else if(material==1){
-        float energy=.35+.65*pulse;
-        rgb=mix(metal,vec3(.11,.035,.19),.42);
-        rgb+=violet*(.18+.55*vein)*energy+cyan*rim*.62;
-        rgb+=vec3(.9,.85,1.)*pow(vein,4.)*.42;
-        rgb+=vec3(.27,.33,.45)*rim*.2;
+        // Dark forged center with bright sharp bevel and narrow flowing veins.
+        rgb=mix(metal,vec3(.075,.024,.125),.30);
+        rgb+=violet*(.10+.55*vein)*(.45+.55*pulse);
+        rgb+=silver*pow(rim,2.)*.80+cyan*pow(rim,5.)*.55;
+        rgb+=violet*.20*glyph;
     }else if(material==2){
-        rgb+=cyan*.75*pow(bands,10.)*(.5+.5*pulse)+violet*rim*.4;
+        rgb=metal*.85+cyan*.78*pow(bands,10.)*(.6+.4*pulse)+violet*rim*.28;
+    }else if(material==3){
+        rgb=violet*(.54+.40*pulse)+cyan*rim*.65+silver*spec*.55;
+    }else if(material==4){
+        rgb=metal+silver*rim*.54+violet*(.08+.27*vein);
+    }else if(material==5){
+        rgb=metal+silver*rim*.35+cyan*.22*glyph;
     }else{
-        rgb=violet*(.55+.4*pulse)+cyan*rim*.65+vec3(.8,.85,1.)*spec;
+        rgb=violet*(.35+.50*pulse)+cyan*rim*.78+silver*pow(vein,2.)*.30;
     }
     fragColor=vec4(clamp(rgb*tint.rgb,0.,1.),1.);
 }
