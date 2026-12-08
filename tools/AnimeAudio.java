@@ -90,8 +90,8 @@ class AnimeAudio {
                     v=(.36*s(a)+.20*s(2*a+.6*s(17*t))+.16*s(b+.8*s(27*t))+.11*s(1.5*b)+.10*s(2.005*b)+.36*lo+.16*grit)*(.18+.82*smooth(u))*flutter*(1-smooth((u-.92)/.08));
                 }
                 case "choir_release" -> {
-                    double p=chirp(t,112,36,1.65),q=chirp(t,520,85,1.65);
-                    v=.66*s(p)*decay(t,2.3)+.25*s(2*p)*decay(t,3.7)+.32*s(q+.6*s(45*t))*decay(t,5)+.85*lo*decay(t,1.7)+.43*grit*decay(t,11)+.09*ring(t,1410,8);
+                    double p=chirp(t,112,36,1.65),releasePhase=chirp(t,520,85,1.65);
+                    v=.66*s(p)*decay(t,2.3)+.25*s(2*p)*decay(t,3.7)+.32*s(releasePhase+.6*s(45*t))*decay(t,5)+.85*lo*decay(t,1.7)+.43*grit*decay(t,11)+.09*ring(t,1410,8);
                 }
                 case "cherub_deploy" -> {
                     v=.18*s(chirp(t,80,210,.95))*decay(t,1.2)+.15*s(chirp(t,220,540,.95))*decay(t,1.7);
