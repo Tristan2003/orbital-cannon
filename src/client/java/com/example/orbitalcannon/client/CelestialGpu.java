@@ -25,6 +25,9 @@ public final class CelestialGpu {
     private static final Matrix4f IDENTITY=new Matrix4f();
     private static final Matrix4f SHADER_PARAMS=new Matrix4f();
     private static final CelestialShader SHADER=new CelestialShader();
+    private static final CelestialRefraction REFRACTION=new CelestialRefraction();
+    private static Matrix4f lensView;
+    private static com.mojang.renderpearl.api.buffers.GpuBufferSlice lensProjection;
     private static boolean shaderDrawFailed,customGlow;
     private static Vec3 preparedCamera;
     private static int quality;
@@ -56,7 +59,17 @@ public final class CelestialGpu {
         }catch(RuntimeException e){fail(e);}
         LevelExtractionEvents.END_EXTRACTION.register(CelestialGpu::extract);
         LevelRenderEvents.BEFORE_RENDER_PASS.register(CelestialGpu::prepare);
-        LevelRenderEvents.END_MAIN.register(ctx->endFrame());
+        LevelRenderEvents.END_MAIN.register(ctx->{
+            try{
+                // Refraction is a world pass, before hand/HUD; never compete with flagship eclipse.
+                if(!failed&&lensView!=null&&lensProjection!=null&&preparedCamera!=null&&!GpuProbe.realStrike()){
+                    var fields=new ArrayList<CelestialOptics.Lens>();
+                    for(Frame f:frames)CelestialOptics.collect(fields,f.kind(),f.age(),
+                            f.center().x-preparedCamera.x,f.center().y-preparedCamera.y,f.center().z-preparedCamera.z);
+                    REFRACTION.render(ctx.gameRenderer(),lensView,lensProjection,CelestialOptics.bounded(fields,quality));
+                }
+            }finally{endFrame();}
+        });
     }
     private static RenderPipeline register(String name,BlendFunction blend){
         return RenderPipelines.register(RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
@@ -84,6 +97,7 @@ public final class CelestialGpu {
     }
     private static double ticks(long now,long then){return Math.max(0,(now-then)/50_000_000.);}
     private static void extract(LevelExtractionContext ctx){
+        lensView=null;lensProjection=null;
         long now=System.nanoTime();extractedTime=now;
         casts.values().removeIf(s->s.world()!=ctx.level()||ticks(now,s.time())>(s.kind()==0&&s.age()>=24?19:10));
         bolts.removeIf(b->b.world()!=ctx.level()||ticks(now,b.time())>7);
@@ -140,6 +154,7 @@ public final class CelestialGpu {
         drawn=true;
         try{
             var view=RenderSystem.getModelViewMatrixCopy();
+            lensView=view;lensProjection=RenderSystem.getProjectionMatrixBuffer();
             var transforms=RenderSystem.getDynamicUniforms().writeTransform(view,WHITE,ZERO,IDENTITY);
             submit(pass,darkCompiled,darkDraw,transforms);
             try{
@@ -170,14 +185,14 @@ public final class CelestialGpu {
         pass.drawIndexed(info.indexCount(),1,info.firstIndex(),info.baseVertex(),0);
     }
     private static void endFrame(){
-        glowDraw=null;darkDraw=null;drawn=false;
+        glowDraw=null;darkDraw=null;drawn=false;lensView=null;lensProjection=null;
         if(used&&buffer!=null)try{buffer.endFrame();}catch(RuntimeException e){fail(e);}
         used=false;
     }
     public static void close(){
         endFrame();
         if(buffer!=null){buffer.close();buffer=null;}
-        SHADER.close();shaderDrawFailed=false;customGlow=false;preparedCamera=null;
+        REFRACTION.close();SHADER.close();shaderDrawFailed=false;customGlow=false;preparedCamera=null;
         casts.clear();armour.clear();bolts.clear();frames=List.of();rays=List.of();
     }
     private static void fail(RuntimeException e){failed=true;glowDraw=null;darkDraw=null;LOG.error("Celestial GPU disabled; secondary weapon gameplay remains active but visuals unavailable",e);}
