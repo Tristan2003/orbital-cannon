@@ -1,5 +1,7 @@
 package com.example.orbitalcannon.client;
 
+import com.example.orbitalcannon.CelestialBalance;
+
 /** Pure deterministic quad geometry. GPU rasterizes alpha silhouettes and additive radiance. */
 final class CelestialMesh {
     @FunctionalInterface interface Sink {void vertex(double x,double y,double z,float r,float g,float b,float a);}
@@ -29,8 +31,13 @@ final class CelestialMesh {
                     column(s,x,y+front,z,height-front,width*4.8,n,VIOLET,fade*.09);
                     column(s,x,y+front,z,height-front,width*7.2,n,CYAN,fade*.025);
                     if(d>=2){
-                        ring(s,x,y+.22,z,.5+Math.min(3.2,d*.42),.08,.55,0,a,n,CYAN,fade);
-                        ring(s,x,y+.5,z,.4+Math.min(2.8,d*.34),.06,.28,.25,-a,n,WHITE,fade);
+                        double blast=CelestialBalance.blastRadius(d);
+                        double flash=Math.exp(-(d-2)*.42);
+                        ring(s,x,y+.22,z,blast,.12,.85,0,a,n,CYAN,fade);
+                        ring(s,x,y+.5,z,blast*.84,.09,.55,.25,-a,n,WHITE,fade);
+                        ring(s,x,y+.12,z,blast*.65,.06,.45,0,-a*1.6,n,VIOLET,fade*.7);
+                        // Short local flash without global exposure or vanilla particles.
+                        sphere(s,x,y+.45,z,.45+1.4*flash,Math.min(n,20),WHITE,flash*.32);
                         orb(s,x,y+.55,z,.7*fade+.08,a,n,fade);
                     }
                     for(int j=0;j<2;j++)helix(s,x,y+front,z,height-front,width*2.2,a+j*Math.PI,fade,n);

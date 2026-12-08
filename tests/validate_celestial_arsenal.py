@@ -13,7 +13,7 @@ for name in ('judgement_spear','seraph_halo','choir_cannon','cherub_array'):
     assert len(model['elements'])>=12
     assert all(t.startswith('orbitalcannon:block/') for t in model['textures'].values())
 s=(m/'CelestialArsenal.java').read_text()
-assert 'JUDGEMENT(64,24,3)' in s and 'HALO(48,120,9)' in s
+assert 'JUDGEMENT(64,24,CelestialBalance.JUDGEMENT_RADIUS)' in s and 'HALO(48,120,9)' in s
 assert 'MAX_CASTS=8' in s and 'instanceof Enemy' in s
 assert 'projectile.getOwner()' in s and 'RiftArmor.fullSet(living)' in s
 assert 'setBlock(' not in s and 'OrbitalStrike.start(' not in s and 'sendSystemMessage' not in s
@@ -45,3 +45,11 @@ assert (client/'CelestialDepthSnapshot.java').read_text().count('copyTextureToTe
 assert (client/'CelestialRefraction.java').read_text().count('copyTextureToTexture(')==1
 assert 'copyTextureToTexture(' not in (client/'CelestialVolumeRenderer.java').read_text()
 print('PASS entity anchoring, impact detachment and shared depth copy source checks')
+
+assert 'judgementBlast(c)' in s and 'CelestialBalance.blastDamage(distance)' in s
+assert 'CelestialBalance.CHOIR_PUSH' in s and 'CelestialBalance.CHOIR_DAMAGE' in s
+assert 'CelestialBalance.HALO_PULSE_INTERVAL' in s and 'CelestialBalance.HALO_DAMAGE' in s
+assert 'CelestialBalance.CHERUB_BOLT_DAMAGE' in s and 'CelestialBalance.CHERUB_FINAL_DAMAGE' in s
+assert 'CelestialBalance.blastRadius(d)' in (client/'CelestialMesh.java').read_text()
+assert 'CelestialBalance.blastRadius(d)' in (client/'CelestialVolumes.java').read_text()
+print('PASS combat balance, radial blast and synchronized GPU impact radius')

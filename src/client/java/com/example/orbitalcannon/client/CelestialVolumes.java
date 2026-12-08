@@ -1,5 +1,7 @@
 package com.example.orbitalcannon.client;
 
+import com.example.orbitalcannon.CelestialBalance;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -23,7 +25,7 @@ final class CelestialVolumes {
                 else{
                     double d=age-24,f=sat(1-d/18.),front=50*(1-sat(d/2.));
                     add(out,BEAM,x,y+(50+front)*.5,z,(50-front)*.5,f);
-                    if(d>=2)add(out,SHELL,x,y+.20,z,.5+Math.min(3.2,d*.42),f*.75);
+                    if(d>=2)add(out,SHELL,x,y+.20,z,CelestialBalance.blastRadius(d),f);
                 }
             }
             case 1 -> {

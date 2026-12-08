@@ -1,5 +1,7 @@
 package com.example.orbitalcannon.client;
 
+import com.example.orbitalcannon.CelestialBalance;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -24,7 +26,7 @@ final class CelestialOptics {
                     double d=age-24,f=sat(1-d/18.),front=50*(1-sat(d/2.));
                     // Finite beam field: successive compact optical regions along the active shaft.
                     for(double h=2;h<50;h+=5)if(h>=front)add(out,x,y+h,z,1.08,.48*f);
-                    if(d>=2)add(out,x,y+.55,z,.7*f+.24,.9*f);
+                    if(d>=2)add(out,x,y+.55,z,Math.max(.7*f+.24,CelestialBalance.blastRadius(d)*.30),.9*f);
                 }
             }
             case 1 -> {

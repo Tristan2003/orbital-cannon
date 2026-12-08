@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
 /** Smaller, non-terrain-destructive celestial abilities. All gameplay runs on server. */
 final class CelestialArsenal {
     enum Kind {
-        JUDGEMENT(64,24,3), HALO(48,120,9),
+        JUDGEMENT(64,24,CelestialBalance.JUDGEMENT_RADIUS), HALO(48,120,9),
         CHOIR(72,CelestialPattern.CHOIR_CHARGE+CelestialPattern.CHOIR_WAVE,18),
         CHERUB(0,CelestialPattern.CHERUB_LIFE,24);
         final int range,duration,radius;
@@ -68,7 +68,7 @@ final class CelestialArsenal {
     }
     static boolean cast(ServerLevel level,ServerPlayer player,Kind kind){
         // No per-item or per-caster cooldown; overlapping casts are allowed.
-        // Keep the existing global workload cap to bound particle/entity scans.
+        // Keep the existing global workload cap to bound concurrent entity scans.
         if(ACTIVE.size()>=MAX_CASTS){
             Fx.sound(level,player.position(),OrbitalSounds.BEEP,.35f,.55f);return false;
         }
@@ -130,13 +130,7 @@ final class CelestialArsenal {
         c.deflectionFx=0;
         if(c.kind==Kind.JUDGEMENT){
             if(c.age==c.kind.duration){
-                Fx.sound(c.level,c.center,OrbitalSounds.SHAFT_CONTACT,1.2f,1.45f);
-                List<LivingEntity> victims=new ArrayList<>();
-                for(Entity e:c.level.getAllEntities())
-                    if(hostile(e)&&e.distanceToSqr(c.center)<=9.)victims.add((LivingEntity)e);
-                var source=c.level.getServer().createCommandSourceStack().withLevel(c.level).withPosition(c.center).withSuppressedOutput();
-                for(LivingEntity e:victims)if(e.isAlive())
-                    c.level.getServer().getCommands().performPrefixedCommand(source,"damage "+e.getUUID()+" 24 minecraft:magic");
+                judgementBlast(c);
                 return true;
             }
         }else{
@@ -152,10 +146,13 @@ final class CelestialArsenal {
                     double vertical=Math.max(-.45,Math.min(.65,(3.8-dy)*.20+.12));
                     e.push(-v.x*.55-dx*.035,(vertical-v.y)*.65,-v.z*.55-dz*.035);
                     ((LivingEntity)e).resetFallDistance();
+                    // Six controlled pulses during the six-second prison; no per-tick damage spam.
+                    if(c.age%CelestialBalance.HALO_PULSE_INTERVAL==0&&c.age<c.kind.duration)
+                        damage(c,(LivingEntity)e,CelestialBalance.HALO_DAMAGE);
                 }else if(e instanceof Projectile projectile&&projectile.getOwner() instanceof LivingEntity owner&&owner instanceof Enemy){
                     // Only hostile-owned projectiles, not the player's arrows.
                     double ux=r>.05?dx/r:1,uz=r>.05?dz/r:0;
-                    e.push((ux*.9-v.x)*.65,(.12-v.y)*.4,(uz*.9-v.z)*.65);
+                    e.push((ux*CelestialBalance.HALO_DEFLECTION-v.x)*.80,(.22-v.y)*.5,(uz*CelestialBalance.HALO_DEFLECTION-v.z)*.80);
                     // Bound the added deflection visuals independently of projectile count.
                     if(c.age%4==0 && c.deflectionFx++<2)
                         visualBolt(c,e.position(),e.position().add(ux*2,.35,uz*2));
@@ -193,8 +190,27 @@ final class CelestialArsenal {
     private static Vec3 offset(Vec3 center,CelestialPattern.Point p){
         return center.add(p.x(),p.y(),p.z());
     }
+    private static void judgementBlast(Cast c){
+        // A real server-side radial blast, without vanilla explosion particles,
+        // block excavation, fire, or collateral damage to friendly entities.
+        Fx.sound(c.level,c.center,OrbitalSounds.SHAFT_CONTACT,1.5f,1.15f);
+        Fx.sound(c.level,c.center,OrbitalSounds.DISCHARGE_CRACK,1.6f,.75f);
+        Fx.sound(c.level,c.center,OrbitalSounds.DISCHARGE_THUNDER,1.4f,.90f);
+        List<LivingEntity> victims=new ArrayList<>();
+        double radius=CelestialBalance.JUDGEMENT_RADIUS;
+        for(Entity e:c.level.getAllEntities())
+            if(hostile(e)&&e.distanceToSqr(c.center)<=radius*radius)victims.add((LivingEntity)e);
+        for(LivingEntity e:victims){
+            double dx=e.getX()-c.center.x,dz=e.getZ()-c.center.z,n=Math.hypot(dx,dz);
+            double distance=Math.sqrt(e.distanceToSqr(c.center));
+            double force=CelestialBalance.blastPush(distance),lift=CelestialBalance.blastLift(distance);
+            if(n>.001)e.push(dx/n*force,lift,dz/n*force);
+            else e.push(0,lift,0);
+            damage(c,e,CelestialBalance.blastDamage(distance));
+        }
+    }
     private static void damage(Cast c,LivingEntity target,int amount){
-        if(!hostile(target))return;
+        if(amount<=0||!hostile(target))return;
         var source=c.level.getServer().createCommandSourceStack().withLevel(c.level).withPosition(c.center).withSuppressedOutput();
         c.level.getServer().getCommands().performPrefixedCommand(source,"damage "+target.getUUID()+" "+amount+" minecraft:magic");
     }
@@ -216,9 +232,9 @@ final class CelestialArsenal {
             for(LivingEntity e:victims){
                 c.struck.add(e.getUUID());
                 double dx=e.getX()-c.center.x,dz=e.getZ()-c.center.z,n=Math.hypot(dx,dz);
-                if(n>.001)e.push(dx/n*1.15,.42,dz/n*1.15);
-                else e.push(0,.42,0);
-                damage(c,e,18);
+                if(n>.001)e.push(dx/n*CelestialBalance.CHOIR_PUSH,CelestialBalance.CHOIR_LIFT,dz/n*CelestialBalance.CHOIR_PUSH);
+                else e.push(0,CelestialBalance.CHOIR_LIFT,0);
+                damage(c,e,CelestialBalance.CHOIR_DAMAGE);
             }
         }
         return ++c.age>=c.kind.duration;
@@ -247,7 +263,7 @@ final class CelestialArsenal {
             Vec3 node=offset(c.center,CelestialPattern.cherubNode(c.age,i));
             var target=nearestHostile(c,node,CelestialPattern.CHERUB_RANGE);
             if(target!=null){
-                bolt(c,node,target,6);
+                bolt(c,node,target,CelestialBalance.CHERUB_BOLT_DAMAGE);
                 Fx.sound(c.level,node,OrbitalSounds.BEEP,.35f,1.8f);
             }
         }
@@ -260,7 +276,7 @@ final class CelestialArsenal {
                     Vec3 from=offset(c.center,CelestialPattern.cherubNode(c.age,i));
                     visualBolt(c,from,to);
                 }
-                damage(c,target,18);
+                damage(c,target,CelestialBalance.CHERUB_FINAL_DAMAGE);
                 Fx.sound(c.level,to,OrbitalSounds.SHAFT_CONTACT,.8f,1.6f);
             }
         }
