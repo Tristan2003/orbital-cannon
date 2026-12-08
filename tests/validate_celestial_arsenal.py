@@ -13,7 +13,7 @@ for name in ('judgement_spear','seraph_halo','choir_cannon','cherub_array'):
     chassis,dispatch=item['model']['models']
     assert chassis['model']=='orbitalcannon:item/'+name+'_chassis'
     assert dispatch['index']==126 and dispatch['property']=='minecraft:custom_model_data'
-    assert [f['threshold'] for f in dispatch['entries']]==list(range(16))
+    assert [f['threshold'] for f in dispatch['entries']]==list(range(24))
     model=json.loads((a/'models/item'/f'{name}.json').read_text())
     assert 30<=len(model['elements'])<=85
     assert all(t.startswith('orbitalcannon:block/') for t in model['textures'].values())
@@ -109,3 +109,19 @@ sounds=json.loads((a/'sounds.json').read_text())
 for name in ('spear','halo','choir','cherub'):
     assert sounds['relic_'+name]['sounds'][0]['attenuation_distance']==16
 print('PASS four living relic animations, static fallback, bounded local activation sounds')
+
+for name in ('judgement_spear','seraph_halo','choir_cannon','cherub_array'):
+    active=[]
+    for i in range(8):
+        f=json.loads((a/'models/item'/f'{name}_active_{i:02d}.json').read_text())
+        idle=json.loads((a/'models/item'/f'{name}_living_00.json').read_text())
+        assert f['parent']==idle['parent'] and len(f['elements'])==len(idle['elements'])
+        for el in f['elements']:
+            assert all(-16<=v<w<=32 for v,w in zip(el['from'],el['to']))
+        active.append(json.dumps(f,sort_keys=True))
+    assert len(set(active))==8
+assert 'RelicPresentation.frame(stack,level,kind)' in mix
+assert 'feedback(c.owner,c.kind,c.visualId,c.age' in s
+assert 'ServerPlayNetworking.send(player,new RelicStatePayload' in s
+assert 'RelicTooltips.register()' in (client/'OrbitalCannonClient.java').read_text()
+print('PASS active baked poses, owner-only feedback and tooltip registration')

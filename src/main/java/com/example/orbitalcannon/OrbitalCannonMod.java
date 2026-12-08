@@ -41,6 +41,7 @@ public class OrbitalCannonMod implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(CelestialVisualPayload.TYPE,CelestialVisualPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(CelestialBoltPayload.TYPE,CelestialBoltPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(RiftTargetPayload.TYPE,RiftTargetPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(com.example.orbitalcannon.network.RelicStatePayload.TYPE,com.example.orbitalcannon.network.RelicStatePayload.CODEC);
         ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->RiftGuide.grant(handler.player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->OrbitalRemoteItem.forget(handler.player.getUUID()));
 

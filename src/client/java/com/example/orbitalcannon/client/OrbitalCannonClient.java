@@ -24,6 +24,9 @@ public final class OrbitalCannonClient implements ClientModInitializer {
         GpuProbe.initialize(settings);
         CelestialGpu.initialize(settings);
         SeraphArmorRenderer.register();
+        RelicTooltips.register();
+        ClientPlayNetworking.registerGlobalReceiver(com.example.orbitalcannon.network.RelicStatePayload.TYPE,(payload,context)->
+                context.client().execute(()->RelicPresentation.receive(context.client(),payload)));
         ClientPlayNetworking.registerGlobalReceiver(CelestialVisualPayload.TYPE,(payload,context)->
                 context.client().execute(()->CelestialGpu.receive(payload,context.client().level)));
         ClientPlayNetworking.registerGlobalReceiver(CelestialBoltPayload.TYPE,(payload,context)->
@@ -44,6 +47,7 @@ public final class OrbitalCannonClient implements ClientModInitializer {
                 KeyMapping.Category.register(Identifier.fromNamespaceAndPath("orbitalcannon","studio"))));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             TargetHudState.tick(mc);
+            RelicPresentation.tick(mc);
             TargetHudState.updateAim(mc);
             while(studioKey.consumeClick()){
                 if(mc.level!=null && mc.player!=null && mc.gui.screen()==null && mc.gui.overlay()==null)
@@ -54,6 +58,35 @@ public final class OrbitalCannonClient implements ClientModInitializer {
                 context.client().execute(() -> GpuProbe.receive(payload, context.client().level)));
         ClientPlayNetworking.registerGlobalReceiver(RiftTargetPayload.TYPE,(payload,context)->
                 context.client().execute(()->TargetHudState.receive(context.client(),payload)));
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("orbitalcannon","relic_hud"),(g,delta)->{
+            Minecraft mc=Minecraft.getInstance();
+            if(mc.player==null||mc.level==null||mc.gui.screen()!=null||mc.gui.overlay()!=null
+                    ||GpuProbe.holdingRemote(mc)||GpuProbe.realStrike()||GpuProbe.blackoutVisible()||GpuProbe.suppressVanillaHud())return;
+            int kind=RelicPresentation.held(mc);
+            if(kind<0)return;
+            int w=g.guiWidth(),h=g.guiHeight(),cx=w/2,cy=h/2;
+            if(w<120||h<150)return;
+            int event=RelicPresentation.event(kind);
+            boolean charge=RelicPresentation.charging(kind),error=event>=2;
+            int ink=error?0xEEFF9689:switch(kind){case 0->0xEED7F7FF;case 1->0xEE91E9E1;case 2->0xEEC2A7FF;default->0xEE9CBFFF;};
+            String name=switch(kind){case 0->"JUDGEMENT";case 1->"SERAPH HALO";case 2->"CHOIR CANNON";default->"CHERUB ARRAY";};
+            String state=switch(event){
+                case 0->charge?(kind==0?"EXECUTION CHARGING":"GRAVITY COMPRESSION"):
+                        switch(kind){case 0->"IMPACT";case 1->"CONTAINMENT ACTIVE";case 2->"SHOCKWAVE";default->"SENTINELS ACTIVE";};
+                case 1->"DISCHARGE COMPLETE";case 2->"CAST INTERRUPTED";case 3->"ARSENAL BUSY";
+                case 4->"NO TARGET";case 5->"TARGET UNLOADED";default->"RMB  ACTIVATE";
+            };
+            int y=Math.min(cy+30,h-74),half=Math.min(58,w/2-8);
+            g.text(mc.font,name,cx-mc.font.width(name)/2,y,ink,true);
+            g.text(mc.font,state,cx-mc.font.width(state)/2,y+11,error?ink:0xC4D9E4EC,true);
+            if(event==0||event==1){
+                int active=(int)Math.ceil(12*RelicPresentation.progress(kind));
+                for(int i=0;i<12;i++){
+                    int x0=cx-half+i*half*2/12,x1=cx-half+(i+1)*half*2/12-1;
+                    if(x1>x0)g.fill(x0,y+23,x1,y+25,i<active?ink:0x485D7184);
+                }
+            }
+        });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("orbitalcannon","target_hud"),(g,delta)->{
             Minecraft mc=Minecraft.getInstance();
             if(mc.player==null||mc.level==null||mc.gui.screen()!=null||mc.gui.overlay()!=null

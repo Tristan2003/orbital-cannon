@@ -25,6 +25,8 @@ public abstract class RiftKeyModelMixin {
         if(index!=126)return;
         int kind=OrbitalCannonMod.livingRelicKind(stack.getItem());
         if(kind<0)return;
+        int active=com.example.orbitalcannon.client.RelicPresentation.frame(stack,level,kind);
+        if(active>=0){cir.setReturnValue((float)active);return;}
         long period=switch(kind){case 0->2_400_000_000L;case 1->3_200_000_000L;case 2->1_600_000_000L;default->2_000_000_000L;};
         long time=Math.floorMod(System.nanoTime(),period);
         cir.setReturnValue((float)(time*16L/period));

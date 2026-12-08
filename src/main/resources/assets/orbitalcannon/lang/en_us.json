@@ -22,5 +22,18 @@
   "subtitles.orbitalcannon.relic_spear": "Judgement Spear awakens",
   "subtitles.orbitalcannon.relic_halo": "Seraph Halo resonates",
   "subtitles.orbitalcannon.relic_choir": "Choir Cannon charges",
-  "subtitles.orbitalcannon.relic_cherub": "Cherub Array deploys"
+  "subtitles.orbitalcannon.relic_cherub": "Cherub Array deploys",
+  "tooltip.orbitalcannon.relic.0.ability": "Judgement • orbital execution",
+  "tooltip.orbitalcannon.relic.0.damage": "Magic damage: %s–%s HP",
+  "tooltip.orbitalcannon.relic.0.range": "64-block targeting • 6-block blast • 1.2s charge",
+  "tooltip.orbitalcannon.relic.1.ability": "Containment • lift and deflect",
+  "tooltip.orbitalcannon.relic.1.damage": "Magic damage: %s HP per second",
+  "tooltip.orbitalcannon.relic.1.range": "48-block targeting • 9-block radius • 6s",
+  "tooltip.orbitalcannon.relic.2.ability": "Repulsion • gravitational shockwave",
+  "tooltip.orbitalcannon.relic.2.damage": "Magic damage: %s HP • heavy knockback",
+  "tooltip.orbitalcannon.relic.2.range": "72-block targeting • 18-block radius • 1.8s charge",
+  "tooltip.orbitalcannon.relic.3.ability": "Sentinels • autonomous defence",
+  "tooltip.orbitalcannon.relic.3.damage": "Magic damage: %s HP bolt / %s HP finisher",
+  "tooltip.orbitalcannon.relic.3.range": "24-block range • 6 sentinels • 12s",
+  "tooltip.orbitalcannon.relic.reusable": "Reusable • hostile targets • shared cast limit"
 }

@@ -1,6 +1,7 @@
 package com.example.orbitalcannon;
 
 import com.example.orbitalcannon.network.CelestialVisualPayload;
+import com.example.orbitalcannon.network.RelicStatePayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import java.util.ArrayList;
 import java.util.List;
@@ -70,11 +71,11 @@ final class CelestialArsenal {
         // No per-item or per-caster cooldown; overlapping casts are allowed.
         // Keep the existing global workload cap to bound concurrent entity scans.
         if(ACTIVE.size()>=MAX_CASTS){
-            Fx.sound(level,player.position(),OrbitalSounds.BEEP,.35f,.55f);return false;
+            Fx.sound(level,player.position(),OrbitalSounds.BEEP,.35f,.55f);feedback(player,kind,0,0,RelicStatePayload.BUSY);return false;
         }
         // Cherubs are summoned around the caster, even while looking at sky.
         if(kind==Kind.CHERUB){
-            ACTIVE.add(new Cast(level,player,kind,player.position(),null));
+            begin(new Cast(level,player,kind,player.position(),null));
             Fx.sound(level,player.position(),OrbitalSounds.RELIC_CHERUB,.85f,1f);
             return true;
         }
@@ -94,10 +95,10 @@ final class CelestialArsenal {
                 }
             }
         }
-        if(tracked==null&&!block){Fx.sound(level,player.position(),OrbitalSounds.BEEP,.35f,.55f);return false;}
+        if(tracked==null&&!block){Fx.sound(level,player.position(),OrbitalSounds.BEEP,.35f,.55f);feedback(player,kind,0,0,RelicStatePayload.NO_TARGET);return false;}
         Vec3 center=tracked!=null?tracked.position():end.add(0,.08,0);
-        if(!loaded(level,center))return false;
-        ACTIVE.add(new Cast(level,player,kind,center,tracked));
+        if(!loaded(level,center)){feedback(player,kind,0,0,RelicStatePayload.UNLOADED);return false;}
+        begin(new Cast(level,player,kind,center,tracked));
         Fx.sound(level,player.position(),switch(kind){
             case JUDGEMENT->OrbitalSounds.RELIC_SPEAR;
             case HALO->OrbitalSounds.RELIC_HALO;
@@ -110,9 +111,23 @@ final class CelestialArsenal {
         return level.hasChunkAt(new BlockPos((int)Math.floor(p.x),(int)Math.floor(p.y),(int)Math.floor(p.z)));
     }
     static void tick(MinecraftServer server){
-        ACTIVE.removeIf(CelestialArsenal::tickCast);
+        ACTIVE.removeIf(CelestialArsenal::tickWithFeedback);
     }
     static void clear(){ACTIVE.clear();}
+    private static void feedback(ServerPlayer player,Kind kind,int id,int age,int event){
+        if(ServerPlayNetworking.canSend(player,RelicStatePayload.TYPE))
+            ServerPlayNetworking.send(player,new RelicStatePayload(kind.ordinal(),id,age,kind.duration,event));
+    }
+    private static void begin(Cast c){
+        ACTIVE.add(c);
+        feedback(c.owner,c.kind,c.visualId,0,RelicStatePayload.ACTIVE);
+    }
+    private static boolean tickWithFeedback(Cast c){
+        boolean done=tickCast(c);
+        if(done&&c.owner.isAlive()&&c.owner.level()==c.level&&c.level.players().contains(c.owner))
+            feedback(c.owner,c.kind,c.visualId,c.age,c.age>=c.kind.duration?RelicStatePayload.FINISHED:RelicStatePayload.CANCELLED);
+        return done;
+    }
     private static boolean tickCast(Cast c){
         if(!c.owner.isAlive()||c.owner.level()!=c.level||!c.level.players().contains(c.owner))return true;
         if(c.kind==Kind.CHERUB){
@@ -165,6 +180,7 @@ final class CelestialArsenal {
     }
     private static void visualSnapshot(Cast c){
         if(c.age%4!=0 && c.age!=c.kind.duration-1 && c.age!=c.kind.duration)return;
+        if(c.age>0)feedback(c.owner,c.kind,c.visualId,c.age,RelicStatePayload.ACTIVE);
         int kind=switch(c.kind){case JUDGEMENT->0;case HALO->1;case CHOIR->2;case CHERUB->3;};
         // Attach only moving effects; Judgement locks to the impact coordinates on tick 24.
         int anchor=c.kind==Kind.CHERUB?c.owner.getId():
