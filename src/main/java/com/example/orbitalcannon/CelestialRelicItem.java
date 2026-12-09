@@ -13,6 +13,7 @@ final class CelestialRelicItem extends Item {
     private final CelestialArsenal.Kind kind;
     CelestialRelicItem(Properties properties,CelestialArsenal.Kind kind){super(properties);this.kind=kind;}
     @Override public InteractionResult use(Level level,Player player,InteractionHand hand){
+        if(kind==CelestialArsenal.Kind.JUDGEMENT)return InteractionResult.PASS;
         if(!(level instanceof ServerLevel server)||!(player instanceof ServerPlayer sp))return InteractionResult.SUCCESS;
         if(!CelestialArsenal.cast(server,sp,kind))return InteractionResult.FAIL;
         return InteractionResult.SUCCESS;

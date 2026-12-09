@@ -34,7 +34,7 @@ public class OrbitalRemoteItem extends Item {
         ServerPlayNetworking.send(p,new RiftTargetPayload(pos.getX(),pos.getY(),pos.getZ(),ticks,event));
     }
     private static void tone(ServerLevel level,ServerPlayer player,float pitch,float volume){
-        Fx.sound(level,new Vec3(player.getX(),player.getY(),player.getZ()),OrbitalSounds.BEEP,volume,pitch);
+        Fx.sound(level,new Vec3(player.getX(),player.getY(),player.getZ()),OrbitalSounds.RELIC_REJECT,volume,pitch);
     }
     @Override public InteractionResult use(Level level,Player player,InteractionHand hand){
         if(!(level instanceof ServerLevel server)||!(player instanceof ServerPlayer sp))return InteractionResult.SUCCESS;
@@ -48,35 +48,36 @@ public class OrbitalRemoteItem extends Item {
         if(player.isShiftKeyDown()){
             LOCKS.remove(id);
             feedback(sp,null,lock==null?RiftTargetPayload.IDLE:RiftTargetPayload.CANCELLED,now);
-            if(lock!=null)tone(server,sp,.64f,.42f);
+            if(lock!=null)Fx.sound(server,sp.position(),OrbitalSounds.RIFT_CANCEL,.70f,1f);
             return InteractionResult.SUCCESS;
         }
         if(lock==null){
             HitResult hit=player.pick(RANGE,1f,false);
             if(!(hit instanceof BlockHitResult block)||hit.getType()!=HitResult.Type.BLOCK){
-                feedback(sp,null,RiftTargetPayload.NO_TARGET,now);tone(server,sp,.53f,.35f);return InteractionResult.FAIL;
+                feedback(sp,null,RiftTargetPayload.NO_TARGET,now);tone(server,sp,1f,.55f);return InteractionResult.FAIL;
             }
             BlockPos hitPos=block.getBlockPos();
             if(!server.hasChunkAt(hitPos)){
-                feedback(sp,null,RiftTargetPayload.UNLOADED,now);tone(server,sp,.53f,.35f);return InteractionResult.FAIL;
+                feedback(sp,null,RiftTargetPayload.UNLOADED,now);tone(server,sp,1f,.55f);return InteractionResult.FAIL;
             }
             BlockPos pos=new BlockPos(hitPos.getX(),server.getHeight(Heightmap.Types.MOTION_BLOCKING,hitPos.getX(),hitPos.getZ()),hitPos.getZ());
             lock=new Lock(server,pos,now+LOCK_NS);
             LOCKS.put(id,lock);
-            feedback(sp,lock,RiftTargetPayload.LOCKED,now);tone(server,sp,.8f,1f);
+            feedback(sp,lock,RiftTargetPayload.LOCKED,now);Fx.sound(server,sp.position(),OrbitalSounds.RIFT_LOCK,.85f,1f);
             return InteractionResult.SUCCESS;
         }
         if(sp.distanceToSqr(new Vec3(lock.pos().getX()+.5,lock.pos().getY()+.5,lock.pos().getZ()+.5))>RANGE*RANGE){
-            LOCKS.remove(id);feedback(sp,null,RiftTargetPayload.OUT_OF_RANGE,now);tone(server,sp,.53f,.35f);return InteractionResult.FAIL;
+            LOCKS.remove(id);feedback(sp,null,RiftTargetPayload.OUT_OF_RANGE,now);tone(server,sp,1f,.55f);return InteractionResult.FAIL;
         }
         if(!server.hasChunkAt(lock.pos())){
-            feedback(sp,lock,RiftTargetPayload.UNLOADED,now);tone(server,sp,.53f,.35f);return InteractionResult.FAIL;
+            feedback(sp,lock,RiftTargetPayload.UNLOADED,now);tone(server,sp,1f,.55f);return InteractionResult.FAIL;
         }
         if(!OrbitalStrike.start(server,lock.pos(),sp)){
-            feedback(sp,lock,RiftTargetPayload.BUSY,now);tone(server,sp,.53f,.35f);return InteractionResult.FAIL;
+            feedback(sp,lock,RiftTargetPayload.BUSY,now);tone(server,sp,1f,.55f);return InteractionResult.FAIL;
         }
         LOCKS.remove(id);
         feedback(sp,null,RiftTargetPayload.COMMITTED,now);
+        Fx.sound(server,sp.position(),OrbitalSounds.RIFT_COMMIT,.85f,1f);
         return InteractionResult.SUCCESS;
     }
 }

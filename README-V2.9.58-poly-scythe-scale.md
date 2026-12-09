@@ -1,0 +1,2 @@
+# 2.9.58 — Larger Desolate Devil Scythe
+Increase the native polygon scythe's first-person scale from .55 to .7425 and third-person scale from .70 to .945 (35% in both held contexts). Preserve corrected rotation, grip translation, inventory, ground and fixed display transforms, imported mesh and texture, and all combat/visual behavior. Select poly locally using tools/switch_scythe_renderer.py poly. No reimport required. The GPU prototype is unchanged. Actual held framing still needs an in-game check.

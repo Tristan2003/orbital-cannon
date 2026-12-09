@@ -3,13 +3,33 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 25
+      - name: Import licensed weapon materials
+        if: github.ref == 'refs/heads/visuals/singularity-arsenal'
+        run: |
+          python3 -m pip install Pillow==11.3.0
+          python3 tools/import_weapon_materials.py --self-test
+          python3 tools/import_weapon_materials.py
       - run: chmod +x gradlew && ./gradlew build
+      - name: Eden Apple unified arsenal regression
+        run: |
+          python3 tests/validate_eden_apple.py
+          mkdir -p build/eden-mode-test
+          javac -d build/eden-mode-test src/main/java/com/example/orbitalcannon/EdenMode.java tests/EdenModeSmokeTest.java
+          java -cp build/eden-mode-test com.example.orbitalcannon.EdenModeSmokeTest
+          javac -cp build/eden-mode-test -d build/eden-mode-test src/client/java/com/example/orbitalcannon/client/EdenVisualStyle.java src/client/java/com/example/orbitalcannon/client/EdenLensPose.java src/client/java/com/example/orbitalcannon/client/EdenWheelLayout.java tests/EdenVisualSmokeTest.java
+          java -cp build/eden-mode-test com.example.orbitalcannon.client.EdenVisualSmokeTest
+          javac -d build/eden-mode-test src/client/java/com/example/orbitalcannon/client/EdenPlasmaDesign.java tests/EdenPlasmaDesignSmokeTest.java
+          java -cp build/eden-mode-test com.example.orbitalcannon.client.EdenPlasmaDesignSmokeTest
+      - name: Relic audio resource and duration regression
+        run: python3 tests/validate_relic_audio.py
       - name: Strike clock and audio schedule regression
         run: |
           mkdir -p build/timeline-test
@@ -39,19 +59,117 @@ jobs:
         run: python3 tests/validate_immersive_hud.py
       - name: Rift armour asset and immunity regression
         run: python3 tests/validate_rift_armor.py
+      - name: Divine arsenal regression
+        run: |
+          python3 tests/validate_divine_arsenal.py
+          mkdir -p build/divine-test
+          javac -d build/divine-test src/main/java/com/example/orbitalcannon/DivineBalance.java tests/DivineBalanceSmokeTest.java
+          java -cp build/divine-test com.example.orbitalcannon.DivineBalanceSmokeTest
       - name: Celestial arsenal regression
         run: |
           python3 tests/validate_celestial_arsenal.py
           mkdir -p build/celestial-test
           javac -d build/celestial-test src/main/java/com/example/orbitalcannon/CelestialPattern.java tests/CelestialPatternSmokeTest.java
           java -cp build/celestial-test com.example.orbitalcannon.CelestialPatternSmokeTest
+      - name: Celestial GPU mesh regression
+        run: |
+          mkdir -p build/celestial-mesh-test
+          javac -d build/celestial-mesh-test src/main/java/com/example/orbitalcannon/CelestialBalance.java tests/CelestialBalanceSmokeTest.java src/main/java/com/example/orbitalcannon/RelicTimeline.java tests/RelicTimelineSmokeTest.java src/client/java/com/example/orbitalcannon/client/CelestialMesh.java src/client/java/com/example/orbitalcannon/client/CelestialOptics.java src/client/java/com/example/orbitalcannon/client/CelestialVolumes.java src/client/java/com/example/orbitalcannon/client/CelestialPerformance.java tests/CelestialPerformanceSmokeTest.java tests/CelestialMeshSmokeTest.java tests/CelestialOpticsSmokeTest.java tests/CelestialVolumesSmokeTest.java
+          java -cp build/celestial-mesh-test com.example.orbitalcannon.client.CelestialMeshSmokeTest
+          java -cp build/celestial-mesh-test com.example.orbitalcannon.client.CelestialOpticsSmokeTest
+          java -cp build/celestial-mesh-test com.example.orbitalcannon.client.CelestialVolumesSmokeTest
+          java -cp build/celestial-mesh-test com.example.orbitalcannon.client.CelestialPerformanceSmokeTest
+          java -cp build/celestial-mesh-test com.example.orbitalcannon.CelestialBalanceSmokeTest
+          java -cp build/celestial-mesh-test com.example.orbitalcannon.RelicTimelineSmokeTest
       - name: Install headless OpenGL dependencies
         run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libgl1-mesa-dri libegl-mesa0
+      - name: Celestial radiance GLSL compile and link
+        run: python3 tests/validate_celestial_shader_gl.py
+      - name: Celestial depth-aware refraction regression
+        run: |
+          python3 tests/validate_celestial_refraction_gl.py
+          python3 tests/validate_celestial_refraction_gl.py --zero-to-one
+      - name: Celestial volumetric shader regression
+        run: |
+          python3 tests/validate_celestial_volume_gl.py
+          python3 tests/validate_celestial_volume_gl.py --zero-to-one
       - name: Main, secondary and collapse refraction shader regressions
         run: |
           python3 tests/validate_scene_resonance_gl.py --lensing-only
           python3 tests/validate_scene_resonance_gl.py --lensing-only --zero-to-one
+      - name: Verify restored animated models in built JAR
+        run: python3 tests/validate_default_arsenal.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: legacy-animated-arsenal
+          path: build/design-packs/event-horizon-legacy-arsenal.zip
       - uses: actions/upload-artifact@v4
         with:
           name: orbital-cannon-jar
           path: build/libs/*.jar
+      - name: Test direct scythe renderer switching
+        run: python3 tests/validate_scythe_switch.py
+      - name: Divine aim pitch regression
+        run: |
+          mkdir -p build/divine-aim-test
+          javac -d build/divine-aim-test src/client/java/com/example/orbitalcannon/client/DivineAimFrame.java tests/DivineAimFrameSmokeTest.java
+          java -cp build/divine-aim-test com.example.orbitalcannon.client.DivineAimFrameSmokeTest
+      - name: GPU Revenant scaffold regression
+        run: |
+          mkdir -p build/gpu-scythe-test
+          javac -d build/gpu-scythe-test src/client/java/com/example/orbitalcannon/client/GpuScytheDesign.java tests/GpuScytheDesignSmokeTest.java
+          java -cp build/gpu-scythe-test com.example.orbitalcannon.client.GpuScytheDesignSmokeTest
+      - name: GPU scythe shader compile and link
+        run: |
+          python3 tests/validate_gpu_scythe_gl.py
+          python3 tests/validate_gpu_scythe_gl.py --zero-to-one
+          python3 tests/validate_gpu_scythe_halo_gl.py
+          python3 tests/validate_gpu_scythe_halo_gl.py --zero-to-one
+          python3 tests/validate_eden_plasma_gl.py
+          python3 tests/validate_eden_plasma_gl.py --zero-to-one
+      - name: Package optional GPU scythe
+        run: |
+          mkdir -p build/design-packs
+          cd design-packs/gpu-scythe
+          zip -r ../../build/design-packs/event-horizon-gpu-scythe.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpu-scythe-experiment
+          path: build/design-packs/event-horizon-gpu-scythe.zip
+      - name: Native item mesh parser regression
+        run: |
+          mkdir -p build/weapon-mesh-test
+          javac -d build/weapon-mesh-test src/client/java/com/example/orbitalcannon/client/WeaponTriangleMesh.java tests/WeaponTriangleMeshSmokeTest.java
+          java -cp build/weapon-mesh-test com.example.orbitalcannon.client.WeaponTriangleMeshSmokeTest
+      - name: Package native scythe diagnostic
+        run: |
+          python3 -m pip install numpy Pillow trimesh
+          python3 tools/import_weapon_mesh.py --diagnostic
+          python3 tests/validate_eden_asset_studio.py
+          javac -cp build/weapon-mesh-test -d build/weapon-mesh-test src/client/java/com/example/orbitalcannon/client/EdenApotheosisPose.java src/client/java/com/example/orbitalcannon/client/EdenPolygonMesh.java tests/EdenPolygonMeshSmokeTest.java tests/EdenApotheosisPoseSmokeTest.java
+          java -cp build/weapon-mesh-test com.example.orbitalcannon.client.EdenPolygonMeshSmokeTest build/eden-animated-test/mesh.ehm build/eden-animated-test/rig.eha
+          java -cp build/weapon-mesh-test com.example.orbitalcannon.client.EdenApotheosisPoseSmokeTest
+          python3 tools/eden_asset_studio.py export --folder build/eden-asset-studio/blockbench
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-scythe-diagnostic-pack
+          path: build/design-packs/native-scythe-prototype.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eden-blockbench-workspace
+          path: build/eden-asset-studio/blockbench/
+      - name: Validate and package sourced arsenal preview
+        run: python3 tools/package_sourced_arsenal.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sourced-arsenal-resource-pack
+          path: build/design-packs/event-horizon-quaternius-arsenal.zip
+      - name: Publish verified weapon atlas to development branch
+        if: github.ref == 'refs/heads/visuals/singularity-arsenal'
+        run: |
+          git add src/main/resources/assets/orbitalcannon/textures/block/machined_relic.png src/main/resources/assets/orbitalcannon/weapon_materials.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Vendor verified CC0 ambientCG weapon material atlas"
+          git push origin HEAD:refs/heads/visuals/singularity-arsenal

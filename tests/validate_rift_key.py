@@ -4,6 +4,8 @@ root=Path('src/main/resources')
 a=root/'assets/orbitalcannon'
 def load(p):return json.loads(p.read_text())
 item=load(a/'items/orbital_remote.json')['model']
+assert item['index']==125
+item=item['fallback']
 assert item['type']=='minecraft:composite'
 dispatch=item['models'][1]
 assert dispatch['property']=='minecraft:custom_model_data' and dispatch['index']==127
@@ -16,7 +18,7 @@ for e in dispatch['entries']:
     rotors.append(model)
 assert len({json.dumps(r,sort_keys=True) for r in rotors})==24
 chassis=load(a/'models/item/rift_key_chassis.json')
-assert len(chassis['elements'])==32
+assert len(chassis['elements'])>=48
 assert 'firstperson_righthand' in chassis['display'] and 'gui' in chassis['display']
 for model in [chassis]+rotors:
     for e in model['elements']:

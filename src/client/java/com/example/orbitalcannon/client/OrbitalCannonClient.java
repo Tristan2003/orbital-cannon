@@ -1,6 +1,8 @@
 package com.example.orbitalcannon.client;
 
 import com.example.orbitalcannon.network.OrbitalBeamPayload;
+import com.example.orbitalcannon.network.CelestialVisualPayload;
+import com.example.orbitalcannon.network.CelestialBoltPayload;
 import com.example.orbitalcannon.network.RiftTargetPayload;
 import com.example.orbitalcannon.LockedPreset;
 import net.minecraft.core.BlockPos;
@@ -18,7 +20,26 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
 public final class OrbitalCannonClient implements ClientModInitializer {
     @Override public void onInitializeClient() {
-        GpuProbe.initialize(RenderSettings.load());
+        var settings=RenderSettings.load();
+        GpuProbe.initialize(settings);
+        CelestialGpu.initialize(settings);
+        SeraphArmorRenderer.register();
+        EdenAppleRenderer.register();
+        EdenPolygonSpecialRenderer.register();
+        if(settings.mode()!=RenderSettings.Mode.VANILLA)EdenPlasmaRenderer.register();
+        WeaponMeshRenderer.register(); // Optional Blender polygon preview packs.
+        RelicTooltips.register();
+        RelicPreferences.load();
+        ClientPlayNetworking.registerGlobalReceiver(com.example.orbitalcannon.network.RelicStatePayload.TYPE,(payload,context)->
+                context.client().execute(()->RelicPresentation.receive(context.client(),payload)));
+        ClientPlayNetworking.registerGlobalReceiver(CelestialVisualPayload.TYPE,(payload,context)->
+                context.client().execute(()->CelestialGpu.receive(payload,context.client().level)));
+        ClientPlayNetworking.registerGlobalReceiver(CelestialBoltPayload.TYPE,(payload,context)->
+                context.client().execute(()->CelestialGpu.receive(payload,context.client().level)));
+        ClientPlayNetworking.registerGlobalReceiver(com.example.orbitalcannon.network.AegisStatePayload.TYPE,(payload,context)->
+                context.client().execute(()->CelestialGpu.receive(payload,context.client().level)));
+        ClientPlayNetworking.registerGlobalReceiver(com.example.orbitalcannon.network.DivineVisualPayload.TYPE,(payload,context)->
+                context.client().execute(()->CelestialGpu.receive(payload,context.client().level)));
         // Verified against the Fabric render API dump. Keep other mods'
         // wrappers intact and never alter the player's F1 preference.
         for(Identifier id:new Identifier[]{VanillaHudElements.CROSSHAIR,VanillaHudElements.HOTBAR,
@@ -30,12 +51,30 @@ public final class OrbitalCannonClient implements ClientModInitializer {
                 if(!GpuProbe.suppressVanillaHud())original.extractRenderState(g,delta);
             });
         }
+        var category=KeyMapping.Category.register(Identifier.fromNamespaceAndPath("orbitalcannon","studio"));
         var studioKey=KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.orbitalcannon.studio",InputConstants.Type.KEYBOARD,InputConstants.KEY_F8,
-                KeyMapping.Category.register(Identifier.fromNamespaceAndPath("orbitalcannon","studio"))));
+                "key.orbitalcannon.studio",InputConstants.Type.KEYBOARD,InputConstants.KEY_F8,category));
+        var inspectKey=KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.orbitalcannon.inspect",InputConstants.Type.KEYBOARD,InputConstants.KEY_I,category));
+        var hudKey=KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.orbitalcannon.relic_hud",InputConstants.Type.KEYBOARD,InputConstants.KEY_F9,category));
+        var edenKey=KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.orbitalcannon.eden_wheel",InputConstants.Type.KEYBOARD,InputConstants.KEY_R,category));
+        var lensKey=KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.orbitalcannon.eden_lensing",InputConstants.Type.KEYBOARD,InputConstants.KEY_F10,category));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            while(lensKey.consumeClick())if(mc.gui.screen()==null&&mc.gui.overlay()==null)RelicPreferences.toggleEdenLensing();
+            while(edenKey.consumeClick()){
+                if(mc.level!=null&&mc.player!=null&&mc.gui.screen()==null&&mc.gui.overlay()==null
+                        &&!mc.player.isUsingItem()&&com.example.orbitalcannon.EdenAppleItem.isApple(mc.player.getMainHandItem())
+                        &&!GpuProbe.realStrike()&&!GpuProbe.blackoutVisible())
+                    mc.gui.setScreen(new EdenWheel());
+            }
             TargetHudState.tick(mc);
+            RelicPresentation.tick(mc);
             TargetHudState.updateAim(mc);
+            while(inspectKey.consumeClick())RelicPresentation.inspect(mc);
+            while(hudKey.consumeClick())if(mc.gui.screen()==null&&mc.gui.overlay()==null)RelicPreferences.toggleHud();
             while(studioKey.consumeClick()){
                 if(mc.level!=null && mc.player!=null && mc.gui.screen()==null && mc.gui.overlay()==null)
                     mc.gui.setScreen(new StudioScreen());
@@ -45,6 +84,48 @@ public final class OrbitalCannonClient implements ClientModInitializer {
                 context.client().execute(() -> GpuProbe.receive(payload, context.client().level)));
         ClientPlayNetworking.registerGlobalReceiver(RiftTargetPayload.TYPE,(payload,context)->
                 context.client().execute(()->TargetHudState.receive(context.client(),payload)));
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("orbitalcannon","eden_hud"),(g,delta)->{
+            Minecraft mc=Minecraft.getInstance();
+            if(mc.player==null||mc.level==null||mc.gui.screen()!=null||mc.gui.overlay()!=null||GpuProbe.realStrike()||GpuProbe.blackoutVisible()||GpuProbe.suppressVanillaHud())return;
+            var stack=mc.player.getMainHandItem();
+            if(!com.example.orbitalcannon.EdenAppleItem.isApple(stack))return;
+            var mode=com.example.orbitalcannon.EdenAppleItem.mode(stack);
+            String title="EDEN APPLE / "+mode.label.toUpperCase(Locale.ROOT);
+            String hint=mode.control+"  •  R  WHEEL";
+            int x=g.guiWidth()/2,y=g.guiHeight()/2+30;
+            g.text(mc.font,title,x-mc.font.width(title)/2,y,EdenVisualStyle.color(mode),true);
+            g.text(mc.font,hint,x-mc.font.width(hint)/2,y+11,0xFFB8DFFF,true);
+        });
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("orbitalcannon","relic_hud"),(g,delta)->{
+            Minecraft mc=Minecraft.getInstance();
+            if(mc.player==null||mc.level==null||mc.gui.screen()!=null||mc.gui.overlay()!=null
+                    ||GpuProbe.holdingRemote(mc)||GpuProbe.realStrike()||GpuProbe.blackoutVisible()||GpuProbe.suppressVanillaHud())return;
+            if(!RelicPreferences.hud()||RelicPresentation.inspecting())return;
+            int kind=RelicPresentation.held(mc);
+            if(kind<0)return;
+            int w=g.guiWidth(),h=g.guiHeight(),cx=w/2,cy=h/2;
+            if(w<120||h<150)return;
+            int event=RelicPresentation.event(kind);
+            boolean charge=RelicPresentation.charging(kind),error=event>=2;
+            int ink=error?0xEEFF9689:switch(kind){case 0->0xEED7F7FF;case 1->0xEE91E9E1;case 2->0xEEC2A7FF;default->0xEE9CBFFF;};
+            String name=switch(kind){case 0->"JUDGEMENT";case 1->"SERAPH HALO";case 2->"CHOIR CANNON";default->"CHERUB ARRAY";};
+            String state=switch(event){
+                case 0->charge?(kind==0?"EXECUTION CHARGING":"GRAVITY COMPRESSION"):
+                        switch(kind){case 0->"IMPACT";case 1->"CONTAINMENT ACTIVE";case 2->"SHOCKWAVE";default->"SENTINELS ACTIVE";};
+                case 1->"DISCHARGE COMPLETE";case 2->"CAST INTERRUPTED";case 3->"ARSENAL BUSY";
+                case 4->"NO TARGET";case 5->"TARGET UNLOADED";default->kind==0?"LMB  ACTIVATE":"RMB  ACTIVATE";
+            };
+            int y=Math.min(cy+30,h-74),half=Math.min(58,w/2-8);
+            g.text(mc.font,name,cx-mc.font.width(name)/2,y,ink,true);
+            g.text(mc.font,state,cx-mc.font.width(state)/2,y+11,error?ink:0xC4D9E4EC,true);
+            if(event==0||event==1){
+                int active=(int)Math.ceil(12*RelicPresentation.progress(kind));
+                for(int i=0;i<12;i++){
+                    int x0=cx-half+i*half*2/12,x1=cx-half+(i+1)*half*2/12-1;
+                    if(x1>x0)g.fill(x0,y+23,x1,y+25,i<active?ink:0x485D7184);
+                }
+            }
+        });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("orbitalcannon","target_hud"),(g,delta)->{
             Minecraft mc=Minecraft.getInstance();
             if(mc.player==null||mc.level==null||mc.gui.screen()!=null||mc.gui.overlay()!=null

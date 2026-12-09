@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "NNS",
+    "  N",
+    " B "
+  ],
+  "key": {
+    "N": "minecraft:netherite_ingot",
+    "S": "minecraft:nether_star",
+    "B": "minecraft:blaze_rod"
+  },
+  "result": {
+    "id": "orbitalcannon:void_scythe",
+    "count": 1
+  }
+}

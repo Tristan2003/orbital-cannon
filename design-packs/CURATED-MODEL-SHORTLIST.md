@@ -1,0 +1,18 @@
+# Curated arsenal model shortlist — design research for 2.9.47
+
+Status: candidates only. No asset bytes acquired, no licence files inspected inside downloads, no renderer changes. Keep 2.9.46 original animated models and ambientCG atlas as default. Source listings advertise free downloads under CC Attribution as observed 2026-12-08. Confirm the exact licence version, author ownership, source archive contents, any third-party components and attribution requirements before vendoring. Never redistribute ripped game models or NC/ND assets.
+
+| Relic | Candidate and creator | Source | Listed geometry / texture | Proposed adaptation |
+|---|---|---|---|---|
+| Void Scythe | Desolate Devil Scythe — nodgerty | https://sketchfab.com/3d-models/free-desolate-devil-scythe-gameready-476cab8e624a4875a8d722b8578ffc93 | 3.9k triangles; 4K PBR | Primary mesh prototype; black steel, silver edges, violet emission |
+| Seraph Blade | Dark Fantasy Sword — Igor.Jop | https://sketchfab.com/3d-models/dark-fantasy-sword-d1ca6f033a5f4378a085091b63bf1ce4 | 5.4k triangles; five 2K maps | Dark steel; preserve pattern, recolor energy |
+| Judgement Spear | Winterbite — Peter Nox | https://sketchfab.com/3d-models/winterbite-spear-of-the-frozen-north-97e562017446407ea4e26ba30db69805 | Not confirmed | Corrupted celestial spear; inspect silhouette |
+| Event Horizon Bow | Elven Assassin Weapon Set — nodgerty | https://sketchfab.com/3d-models/free-elven-assassin-weapon-set-bow-dagger-b8e64cc0c7df472c9f0cb5d6e1acdd3f | 10.3k triangles for combined set | Isolate bow; separate string and limb animation |
+| Aegis Shield | Dark Angel Shield — Leonardo Carvalho | https://sketchfab.com/3d-models/low-poly-dark-angel-shield-4d22b60d95b442308e662f356772f2f2 | 1278 triangles; 4K PBR | Blacken plating; retain ward effect; AI-inspired concept disclosed by creator |
+| Choir Cannon | Heavy Infiltrator Cannon — Bl4ckGh0st | https://sketchfab.com/3d-models/heavy-infiltrator-cannon-3d5952eeb6d44ee2b9ffc16a6aa378d8 | 50.8k triangles; 4K textures | Turret-to-held adaptation and decimation required |
+| Seraph Halo | Sci Fi Energy Core 1 — Filip Zelinka | https://sketchfab.com/3d-models/sci-fi-energy-core-1-a5aefe7b281f46529aed2ec9d873bc52 | Not confirmed | Ring/containment design candidate |
+| Cherub Array | Spherical Drone B — sc8di | https://sketchfab.com/3d-models/spherical-drone-b-e85c772038bd4d11911c5c7cffd0110d | Not confirmed | Sentinel design candidate |
+| Rift Key | Lost Alien Technology — Citron Legacy | https://sketchfab.com/3d-models/lost-alien-technology-c56fc34b2bd74b098b7ea68b6bcf215c | Not confirmed | Alien handheld relic candidate |
+
+## Acquisition and renderer acceptance
+Official Sketchfab download flow: https://sketchfab.com/developers/download-api/downloading-models (authenticated access; prefer GLB/glTF). Do not scrape viewer data or bypass authentication. User can download from the candidate pages and supply the actual archives. Record author, model URL, licence text/version, modification notes, archive hash and mesh hash. Preserve source positions, normals, UVs and materials; use base color/emission first, add PBR support only after compatibility testing. No conversion to cuboids. Initial proposed budgets: 2–12k triangles per weapon, 1K–2K runtime texture maps, optional original-resolution assets offline. Validate first-/third-person, inventory, dropped items, lighting/glint, reload, Iris/Sodium compatibility, and fallback to original baked model. Existing combat, keybindings, all-mob targeting, zero item cooldowns and eternal Aegis remain untouched. No implementation claims until tested.

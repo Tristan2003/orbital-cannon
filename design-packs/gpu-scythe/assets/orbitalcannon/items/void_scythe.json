@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "orbitalcannon:item/void_scythe_gpu_display",
+    "model": {
+      "type": "orbitalcannon:gpu_scythe"
+    }
+  }
+}

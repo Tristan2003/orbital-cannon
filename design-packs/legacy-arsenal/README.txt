@@ -1,0 +1,1 @@
+Optional compatibility pack for Event Horizon. Restores the original nine weapon item definitions and all their original animations. All referenced models and textures remain in the mod JAR. Place this folder or ZIP in resourcepacks and enable above other weapon packs. Disable to see the sourced models.\n

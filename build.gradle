@@ -23,12 +23,14 @@ base {
 
 repositories {
     mavenCentral()
+    maven { url = uri('https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'); content { includeGroup 'com.geckolib' } }
 }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    implementation "com.geckolib:geckolib-fabric-26.3:5.5.7"
 }
 
 processResources {
@@ -185,9 +187,17 @@ def generateAnimeAudio = tasks.register('generateAnimeAudio') {
         File out = new File(animeResources.get().asFile,'assets/orbitalcannon/sounds/anime')
         File javaExe = new File(System.getProperty('java.home'),'bin/java' + (windows ? '.exe' : ''))
         def command = [javaExe.absolutePath, file('tools/AnimeAudio.java').absolutePath, out.absolutePath, ffmpeg]
-        int code = new ProcessBuilder(command).inheritIO().start().waitFor()
-        if (code != 0) throw new GradleException("Anime audio generator failed (exit ${code}).")
-        if (out.listFiles()?.count { it.name.endsWith('.ogg') } != 12) throw new GradleException('Expected twelve sound assets')
+        def process = new ProcessBuilder(command).redirectErrorStream(true).start()
+        def output = new StringBuilder()
+        process.inputStream.withReader('UTF-8') { reader ->
+            reader.eachLine { line ->
+                logger.lifecycle(line)
+                output.append(line).append('\n')
+            }
+        }
+        int code = process.waitFor()
+        if (code != 0) throw new GradleException("Anime audio generator failed (exit ${code}).\n${output}")
+        if (out.listFiles()?.count { it.name.endsWith('.ogg') } != 34) throw new GradleException('Expected 34 sound assets')
     }
 }
 sourceSets.main.resources.srcDir(animeResources)

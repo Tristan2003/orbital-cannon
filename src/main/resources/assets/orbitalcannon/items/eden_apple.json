@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "orbitalcannon:item/eden_apple",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  },
+  "hand_animation_on_swap": false
+}

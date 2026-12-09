@@ -23,10 +23,10 @@ final class RiftGuide {
         "06 / STUDIO\n\nF8 opens the locked preset. No cooldown, but only one strike can run at a time. The aiming preview cannot fire.\n\nCamera shake can be disabled in the render configuration.",
         "07 / SURVIVAL\n\nThe key is reusable. Back up important worlds before firing. Do not aim at your home or other players unless you intend to destroy the area.\n\nThe world does not recover automatically.",
         "08 / RIFT ARMOUR\n\nCraft each piece from matching netherite armour, a Nether Star and crying obsidian in one row. Wear all four to resist the Rift. The suit extracts you from the cut if safe ground is available.",
-        "09 / JUDGEMENT\n\nAim at a hostile mob or block within 64 blocks. Right-click to call a light spear after a brief charge. It strikes nearby hostile mobs, without cutting terrain. No cooldown.",
-        "10 / SERAPH HALO\n\nAim at a block within 48 blocks. Right-click to create a 6s prison. It lifts hostile mobs and redirects hostile projectiles. No cooldown or terrain damage.",
-        "11 / CHOIR CANNON\n\nAim at terrain up to 72 blocks away. Six nodes converge in 1.8s, then a wave expands to 18 blocks. Hostile mobs take damage and knockback. No cooldown.",
-        "12 / CHERUB ARRAY\n\nRight-click to summon six orbiting light sentinels for 12s. They fire in turn at visible hostile mobs within 24 blocks, then combine for a final burst. No cooldown."
+        "09 / EDEN APPLE: JUDGEMENT\n\nHold Eden Apple, press R and choose Judgement. Aim at a mob or block within 64 blocks. Left-click to call a light spear after a brief charge. A 6-block blast damages and throws mobs of any disposition. Terrain stays intact. Players are excluded; pets and villagers are not protected unless wearing full Rift armour. No cooldown.",
+        "10 / SERAPH HALO\n\nSelect Halo in the Eden Apple wheel. Aim at a block within 48 blocks. Right-click to create a 6s prison. It lifts and damages mobs of any disposition and strongly redirects mob-fired projectiles. No cooldown or terrain damage.",
+        "11 / CHOIR CANNON\n\nSelect Choir in the Eden Apple wheel. Aim at terrain up to 72 blocks away. Six nodes converge in 1.8s, then a wave expands to 18 blocks. Hostile mobs take 36 damage and powerful knockback. No cooldown.",
+        "12 / CHERUB ARRAY\n\nSelect Cherub in the Eden Apple wheel. Right-click to summon six orbiting light sentinels for 12s. They fire in turn at visible mobs of any disposition within 24 blocks, then combine for a 36-damage final burst. No cooldown."
     };
     static void grant(ServerPlayer player){
         // addTag returns false when this persistent marker already exists.

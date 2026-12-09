@@ -1,0 +1,2 @@
+# 3.0.0-alpha.6 — polygon rotation compatibility
+Minecraft 26.3 PoseStack.mulPose accepts Matrix4fc or Transformation, not Quaternionf. Supply a JOML Matrix4f axis-angle rotation with the same GeckoLib driver angle and normalized ring axis. No geometry, rig sidecar, network, gameplay or resource pack format changes. Existing animated Eden pack can be reused. CI and in-game rendering must be verified separately.

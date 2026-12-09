@@ -4,7 +4,8 @@
   "textures": {
     "particle": "orbitalcannon:block/rift_controller_palette",
     "palette": "orbitalcannon:block/rift_controller_palette",
-    "energy": "orbitalcannon:block/rift_key_energy"
+    "energy": "orbitalcannon:block/rift_key_energy",
+    "machined": "orbitalcannon:block/machined_relic"
   },
   "display": {
     "gui": {
@@ -2303,6 +2304,1110 @@
             3.25
           ],
           "texture": "#palette"
+        }
+      }
+    },
+    {
+      "name": "Forged mantle",
+      "from": [
+        3.425,
+        5.75,
+        4.5
+      ],
+      "to": [
+        4.475,
+        10.45,
+        17.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            0.2,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            0.9,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Iron inset",
+      "from": [
+        3.15,
+        6.5,
+        5.15
+      ],
+      "to": [
+        3.55,
+        9.7,
+        16.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.25,
+            0.2,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.25,
+            0.9,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Silver mantle edge",
+      "from": [
+        2.955,
+        9.225,
+        5.25
+      ],
+      "to": [
+        3.205,
+        9.875,
+        16.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.25,
+            0.2,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.25,
+            0.9,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Layered armour rib",
+      "from": [
+        2.79,
+        7.05,
+        12.575
+      ],
+      "to": [
+        3.31,
+        9.55,
+        13.425
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            0.2,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            0.9,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Layered armour rib",
+      "from": [
+        2.79,
+        7.05,
+        14.275
+      ],
+      "to": [
+        3.31,
+        9.55,
+        15.125
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            0.2,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            0.9,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Layered armour rib",
+      "from": [
+        2.79,
+        7.05,
+        15.975
+      ],
+      "to": [
+        3.31,
+        9.55,
+        16.825
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            0.2,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            0.9,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Violet seam",
+      "from": [
+        3.02,
+        7.34,
+        5.2
+      ],
+      "to": [
+        3.18,
+        7.86,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            8.4,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            8.4,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            8.4,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            8.4,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            8.2,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            8.9,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Cyan seal",
+      "from": [
+        2.905,
+        7.75,
+        9.55
+      ],
+      "to": [
+        3.055,
+        8.45,
+        10.45
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            12.25,
+            0.2,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            12.25,
+            0.9,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Forged mantle",
+      "from": [
+        11.525,
+        5.75,
+        4.5
+      ],
+      "to": [
+        12.575,
+        10.45,
+        17.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            0.2,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            0.9,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Iron inset",
+      "from": [
+        12.45,
+        6.5,
+        5.15
+      ],
+      "to": [
+        12.85,
+        9.7,
+        16.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            4.25,
+            0.4,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            4.25,
+            0.2,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            4.25,
+            0.9,
+            7.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Silver mantle edge",
+      "from": [
+        12.795,
+        9.225,
+        5.25
+      ],
+      "to": [
+        13.045,
+        9.875,
+        16.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            0.4,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            8.25,
+            0.2,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            8.25,
+            0.9,
+            11.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Layered armour rib",
+      "from": [
+        12.69,
+        7.05,
+        12.575
+      ],
+      "to": [
+        13.21,
+        9.55,
+        13.425
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            0.2,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            0.9,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Layered armour rib",
+      "from": [
+        12.69,
+        7.05,
+        14.275
+      ],
+      "to": [
+        13.21,
+        9.55,
+        15.125
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            0.2,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            0.9,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Layered armour rib",
+      "from": [
+        12.69,
+        7.05,
+        15.975
+      ],
+      "to": [
+        13.21,
+        9.55,
+        16.825
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            0.4,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            0.2,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            0.9,
+            3.75,
+            7.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Violet seam",
+      "from": [
+        12.82,
+        7.34,
+        5.2
+      ],
+      "to": [
+        12.98,
+        7.86,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            8.4,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            8.4,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            0.25,
+            8.4,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            8.4,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            8.2,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            0.25,
+            8.9,
+            3.75,
+            15.6
+          ],
+          "texture": "#machined"
+        }
+      }
+    },
+    {
+      "name": "Cyan seal",
+      "from": [
+        12.945,
+        7.75,
+        9.55
+      ],
+      "to": [
+        13.095,
+        8.45,
+        10.45
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "south": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "east": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "west": {
+          "uv": [
+            12.25,
+            0.4,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "up": {
+          "uv": [
+            12.25,
+            0.2,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
+        },
+        "down": {
+          "uv": [
+            12.25,
+            0.9,
+            15.75,
+            7.6
+          ],
+          "texture": "#machined"
         }
       }
     }
