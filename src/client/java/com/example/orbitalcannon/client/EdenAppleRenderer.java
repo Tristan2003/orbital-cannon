@@ -42,6 +42,7 @@ final class EdenAppleRenderer extends GeoItemRenderer<EdenAppleItem>{
             super.submitRenderTasks(pass,tasks,renderType);return;
         }
         int overlay=pass.packedOverlay(),tint=pass.renderColor();
+        var state=pass.getOrDefaultGeckolibData(EdenPolygonSpecialRenderer.APOTHEOSIS,new EdenApotheosisPose.State(0,false,false));
         var context=pass.getOrDefaultGeckolibData(DataTickets.ITEM_RENDER_PERSPECTIVE,net.minecraft.world.item.ItemDisplayContext.NONE);
         for(int i=0;i<polygon.mesh.parts.size();i++){
             var part=polygon.mesh.parts.get(i);var rig=polygon.rigs.get(i);
@@ -57,10 +58,12 @@ final class EdenAppleRenderer extends GeoItemRenderer<EdenAppleItem>{
                 pose.translate(.5f,.94f,.5f);
                 if(root!=null){root.rotate(pose);root.scale(pose);}
                 var driver=snapshot(pass,EdenPolygonMesh.DRIVERS[rig.role()]);
+                var style=EdenApotheosisPose.sample(state,rig.style(),root==null?1:root.getScaleY(),tint);
                 if(driver!=null&&rig.role()!=0)
-                    pose.mulPose(new Matrix4f().rotation(driver.getRotY()*rig.turns(),rig.x(),rig.y(),rig.z()));
+                    pose.mulPose(new Matrix4f().rotation(driver.getRotY()*rig.turns()+style.twist(),rig.x(),rig.y(),rig.z()));
+                if(style.scale()!=1)pose.scale(style.scale(),style.scale(),style.scale());
                 pose.translate(-.5f,-.94f,-.5f);
-                int color=rig.role()==0?0xFFFFFFFF:tint;
+                int color=rig.role()==0?0xFFFFFFFF:style.color();
                 var vs=part.vertices();
                 for(int v=0;v<vs.size();v+=3){
                     vertex(pose.last(),out,vs.get(v),color,overlay);

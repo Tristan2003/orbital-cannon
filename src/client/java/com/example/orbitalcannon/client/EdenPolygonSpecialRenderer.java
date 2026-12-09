@@ -21,18 +21,27 @@ import org.slf4j.LoggerFactory;
  * Mesh is attached to the immutable per-pass render data at model bake/extraction. */
 final class EdenPolygonSpecialRenderer extends GeckolibItemSpecialRenderer<EdenAppleItem> {
     static final DataTicket<EdenPolygonMesh> POLYGON=DataTicket.create("event_horizon_eden_polygon",EdenPolygonMesh.class);
+    static final DataTicket<EdenApotheosisPose.State> APOTHEOSIS=DataTicket.create("event_horizon_eden_apotheosis",EdenApotheosisPose.State.class);
     private final EdenPolygonMesh polygon;
     EdenPolygonSpecialRenderer(EdenPolygonMesh polygon){this.polygon=polygon;}
     static void register(){SpecialModelRenderers.ID_MAPPER.put(Identifier.fromNamespaceAndPath("orbitalcannon","eden_polygon"),Unbaked.CODEC);}
     @Override public RenderData<EdenAppleItem> extractArgument(ItemStack stack,ItemStackRenderState state,ItemDisplayContext context,ClientLevel level,ItemOwner owner){
         if(!EdenAppleItem.isApple(stack))return null;
         var data=super.extractArgument(stack,state,context,level,owner);
-        if(data!=null&&polygon!=null)data.renderState().addGeckolibData(POLYGON,polygon);
+        if(data!=null&&polygon!=null){
+            data.renderState().addGeckolibData(POLYGON,polygon);
+            boolean charging=false,guarding=false;
+            if(owner instanceof net.minecraft.world.entity.player.Player player){
+                charging=player.isUsingItem()&&EdenAppleItem.isApple(player.getUseItem());
+                guarding=player.isShiftKeyDown();
+            }
+            data.renderState().addGeckolibData(APOTHEOSIS,new EdenApotheosisPose.State(EdenAppleItem.mode(stack).ordinal(),charging,guarding));
+        }
         return data;
     }
     @Override public void getExtents(Consumer<Vector3fc> out){
         // Conservative bounds for rotation, hover and triggered expansion.
-        for(int i=0;i<8;i++)out.accept(new Vector3f((i&1)==0?-.18f:1.18f,(i&2)==0?.18f:1.70f,(i&4)==0?-.18f:1.18f));
+        for(int i=0;i<8;i++)out.accept(new Vector3f((i&1)==0?-.38f:1.38f,(i&2)==0?-.02f:1.90f,(i&4)==0?-.38f:1.38f));
     }
     record Unbaked(Identifier mesh,Identifier rig) implements SpecialModelRenderer.Unbaked<RenderData<EdenAppleItem>>{
         static final MapCodec<Unbaked> CODEC=RecordCodecBuilder.mapCodec(i->i.group(Identifier.CODEC.fieldOf("mesh").forGetter(Unbaked::mesh),Identifier.CODEC.fieldOf("rig").forGetter(Unbaked::rig)).apply(i,Unbaked::new));
